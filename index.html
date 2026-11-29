@@ -1434,6 +1434,125 @@
       .pf-total-usd { font-size: 30px; }
       .pf-row-actions { display: none; }
     }
+
+    /* MODALES UNIFICADOS ENVIAR / RECIBIR DEL PORTFOLIO */
+    .pf-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9500;
+      padding: 16px;
+    }
+    .pf-modal-backdrop.open { display: flex; }
+    .pf-modal-card {
+      width: 100%;
+      max-width: 470px;
+      background: #0d121d;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .pf-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pf-modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pf-modal-close {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .pf-modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+    .pf-field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pf-input {
+      width: 100%;
+      background: #05080f;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      margin-top: 5px;
+      outline: none;
+    }
+    .pf-input:focus { border-color: #38bdf8; }
+    .pf-fee-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .pf-fee-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      font-size: 11px;
+      transition: all 0.15s ease;
+    }
+    .pf-fee-btn.active {
+      background: rgba(0, 82, 255, 0.2);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .pf-seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .pf-seg-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pf-seg-tab.active {
+      background: var(--blue);
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -1511,6 +1630,7 @@
               <div id="pfStatusLine" class="pf-status-sub">Configura tus direcciones públicas abajo o sincroniza tu ESP32.</div>
             </div>
             <div class="pf-actions">
+              <button type="button" class="aux-btn" style="background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); font-weight: 700;" onclick="pfOpenReceiveModal()">Recibir</button>
               <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfRefreshAll()">Actualizar</button>
               <button type="button" class="aux-btn" onclick="pfSyncFromEsp32()">Sincronizar ESP32</button>
             </div>
@@ -1560,6 +1680,10 @@
             <div>
               <label style="font-size: 11px; color: var(--text-dim);">Dirección Solana (Base58)</label>
               <input id="pfInputSol" type="text" placeholder="Ej: HAgk14..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">RPC Solana personalizado (Opcional — ej. tu endpoint Helius, solo local)</label>
+              <input id="pfInputSolRpc" type="text" placeholder="https://solana-rpc.publicnode.com (por defecto)" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfSaveAndRefresh()">Guardar y Consultar</button>
@@ -1922,9 +2046,108 @@
     <!-- FOOTER INSTITUCIONAL -->
     <footer class="page-footer">
       <div>Sivar Cold Wallet Suite · Desarrollado para la soberanía financiera en El Salvador.</div>
-      <div>Tus llaves privadas nunca salen del silicio del ESP32 · Sin custodios ni intermediarios.</div>
+      <div>Tus llaves privadas nunca salen del silicio del ESP32 · Bitcoin PSBT 100% offline · Portfolio y envíos automáticos consultan RPCs públicos.</div>
     </footer>
 
+  </div>
+
+  <!-- MODAL UNIFICADO: RECIBIR (QR) -->
+  <div id="pfReceiveModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseReceiveModal()">
+    <div class="pf-modal-card">
+      <div class="pf-modal-header">
+        <div class="pf-modal-title-wrap">
+          <div style="font-size: 15px; font-weight: 800; color: #fff;">Recibir en Sivar Cold Wallet</div>
+        </div>
+        <button type="button" class="pf-modal-close" onclick="pfCloseReceiveModal()">×</button>
+      </div>
+      <div class="pf-seg-tabs">
+        <button type="button" class="pf-seg-tab active" data-rec="btc" onclick="pfSelectReceiveTab('btc')">Bitcoin</button>
+        <button type="button" class="pf-seg-tab" data-rec="sol" onclick="pfSelectReceiveTab('sol')">Solana</button>
+        <button type="button" class="pf-seg-tab" data-rec="evm" onclick="pfSelectReceiveTab('evm')">EVM (6 redes)</button>
+      </div>
+      <div id="pfRecSubtitle" style="font-size: 11.5px; color: var(--text-muted); text-align: center;"></div>
+      <div style="display: flex; justify-content: center; padding: 8px 0;">
+        <div id="pfRecQrBox" style="background: #fff; padding: 12px; border-radius: 14px; min-width: 196px; min-height: 196px; display: flex; align-items: center; justify-content: center;"></div>
+      </div>
+      <div id="pfRecAddrText" style="font-family: var(--mono); font-size: 12px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center;"></div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfCopyReceiveAddr()">Copiar Dirección</button>
+        <button type="button" class="aux-btn" onclick="pfCloseReceiveModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UNIFICADO: ENVIAR DESDE PORTFOLIO (BTC / SOLANA / EVM) -->
+  <div id="pfSendModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseSendModal()">
+    <div class="pf-modal-card">
+      <div class="pf-modal-header">
+        <div class="pf-modal-title-wrap">
+          <div id="pfSendIcon" class="pf-icon-wrap"></div>
+          <div>
+            <div id="pfSendTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Enviar</div>
+            <div id="pfSendAvail" style="font-size: 11.5px; color: var(--text-muted); font-family: var(--mono);">Disponible: 0</div>
+          </div>
+        </div>
+        <button type="button" class="pf-modal-close" onclick="pfCloseSendModal()">×</button>
+      </div>
+
+      <!-- BARRA CONEXIÓN ESP32 SI ESTÁ DESCONECTADO -->
+      <div id="pfSendConnBar" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 10px 12px; flex-direction: column; gap: 8px;">
+        <div style="font-size: 11.5px; color: #fbbf24; font-weight: 700;">Conecta tu Sivar Cold Wallet (ESP32) para firmar esta transacción:</div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleUsb()">Conectar USB</button>
+          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleBle()">Conectar Bluetooth</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="pf-field-label">
+          <span>Dirección Destino</span>
+          <span id="pfSendNetTag" style="color: #60a5fa;"></span>
+        </div>
+        <input id="pfSendDest" class="pf-input" type="text" placeholder="Dirección destino..." oninput="pfOnSendInputChange()">
+      </div>
+
+      <div>
+        <div class="pf-field-label">
+          <span>Monto</span>
+          <button type="button" style="background: none; border: none; color: #38bdf8; font-size: 11px; font-weight: 700; cursor: pointer;" onclick="pfFillSendMax()">Usar Máximo</button>
+        </div>
+        <input id="pfSendAmt" class="pf-input" type="text" placeholder="0.00" oninput="pfOnSendInputChange()">
+        <div id="pfSendUsdHint" style="font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-top: 4px;">≈ $0.00 USD</div>
+      </div>
+
+      <!-- SELECTOR DE COMISIÓN SOLO PARA BITCOIN -->
+      <div id="pfSendBtcFeeWrap" style="display: none;">
+        <div class="pf-field-label">
+          <span>Prioridad de Red Bitcoin</span>
+          <span id="pfSendBtcFeeEst" style="color: #94a3b8; font-family: var(--mono);"></span>
+        </div>
+        <div class="pf-fee-grid">
+          <button type="button" class="pf-fee-btn" data-fee="hour" onclick="pfSelectBtcFee('hour')"><div style="font-weight:700;">Económico</div><div id="pfFeeHour">-- sat/vB</div></button>
+          <button type="button" class="pf-fee-btn active" data-fee="half" onclick="pfSelectBtcFee('half')"><div style="font-weight:700;">Normal</div><div id="pfFeeHalf">-- sat/vB</div></button>
+          <button type="button" class="pf-fee-btn" data-fee="fast" onclick="pfSelectBtcFee('fast')"><div style="font-weight:700;">Rápido</div><div id="pfFeeFast">-- sat/vB</div></button>
+        </div>
+      </div>
+
+      <!-- AVISO ATA SOLANA -->
+      <div id="pfSendAtaBox" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11px; color: #e2e8f0; line-height: 1.5;"></div>
+
+      <!-- ESTADO EN VIVO -->
+      <div id="pfSendStatus" style="display: none; background: rgba(0, 82, 255, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #e2e8f0; line-height: 1.5;"></div>
+
+      <!-- RESULTADO TXID -->
+      <div id="pfSendResult" style="display: none; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; padding: 12px; font-size: 12px; color: #fff; line-height: 1.5;">
+        <div style="font-weight: 800; color: #34d399; margin-bottom: 4px;">Transacción Transmitida con Éxito</div>
+        <div id="pfSendTxidText" style="font-family: var(--mono); font-size: 11px; word-break: break-all; color: #cbd5e1;"></div>
+        <a id="pfSendTxidLink" href="#" target="_blank" style="display: inline-block; margin-top: 8px; color: #60a5fa; text-decoration: underline; font-weight: 700;">Ver transacción en el Explorador</a>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 2px;">
+        <button id="pfSendSubmitBtn" type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 800; padding: 11px;" onclick="pfSubmitSendModal()">Firmar en ESP32 y Enviar</button>
+        <button type="button" class="aux-btn" onclick="pfCloseSendModal()">Cancelar</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -2128,10 +2351,12 @@
         document.getElementById("btnUsb").querySelector(".comm-btn-head span").textContent = "🔌 USB Conectado: SIVAR-COLD-WALLET";
         document.getElementById("btnBle").disabled = true;
       }
+      if (typeof pfSyncSendConnBar === "function") pfSyncSendConnBar();
     }
 
     function setDisconnectedUI() {
       connMode = null;
+      if (typeof pfSyncSendConnBar === "function") pfSyncSendConnBar();
       const badge = document.getElementById("connBadge");
       badge.className = "hw-status-pill";
       document.getElementById("connText").textContent = "DESCONECTADO";
@@ -2359,10 +2584,15 @@
       if (line.includes("PSBT_LOADED")) {
         updateStepper(2);
         log("Transacción cargada en el ESP32. Revisa pantalla e ingresa tu PIN.");
+        if (window._pfModalTxActive === "btc") pfSetSendStatus("PSBT cargado en el ESP32. Revisa el monto, comisión y destino en la pantalla OLED e ingresa tu PIN.");
       } else if (line.startsWith("SIGNED_PSBT:")) {
         const signed = line.substring(12).trim();
         signedPsbt = signed;
         unsignedPsbt = null;
+        if (window._pfModalTxActive === "btc") {
+          window._pfModalTxActive = null;
+          pfFinalizeAndBroadcastBtc(signed);
+        }
 
         updateStepper(3);
 
@@ -2475,6 +2705,7 @@
       } else if (line === "SOL_UNLOCK_PIN") {
         const st = document.getElementById("mcSolStatusText");
         if (st) st.textContent = "Ingresa tu PIN y Passphrase en el ESP32 (sin limite de tiempo)...";
+        if (window._pfModalTxActive === "sol") pfSetSendStatus("Ingresa tu PIN y Passphrase en el ESP32 (sin límite de tiempo)...");
         log("Esperando PIN y Passphrase en el ESP32 antes de solicitar blockhash fresco...");
       } else if (line === "SOL_READY") {
         mcDispatchPendingSolTx();
@@ -2919,6 +3150,10 @@
       document.getElementById("mcEvmResultBox").style.display = "block";
       if (st) st.textContent = "Firmado. Pulsa 'Transmitir a la Red' para enviar.";
       log("Transacción EVM EIP-1559 firmada y ensamblada lista para transmitir.");
+      if (window._pfModalTxActive === "evm") {
+        pfSetSendStatus("Firmado en ESP32. Transmitiendo a la red...");
+        mcBroadcastEvmTx();
+      }
     }
 
     async function mcBroadcastEvmTx() {
@@ -2942,18 +3177,32 @@
           linkBox.style.display = "block";
         }
         if (st) st.textContent = `Enviado con éxito en ${cfg.name}.`;
-        showModal({ title: "Enviado en " + cfg.name, message: "TX Hash:\n" + j.result, icon: "OK", type: "success" });
+        if (window._pfModalTxActive === "evm") {
+          window._pfModalTxActive = null;
+          pfShowSendSuccess(j.result, cfg.explorer + j.result);
+        } else {
+          showModal({ title: "Enviado en " + cfg.name, message: "TX Hash:\n" + j.result, icon: "OK", type: "success" });
+        }
         log(`Broadcast ${cfg.name} OK: ${cfg.explorer}${j.result}`);
-        setTimeout(() => mcFetchEvmBalances(), 5000);
+        setTimeout(() => { mcFetchEvmBalances(); pfRefreshAll(); }, 5000);
       } catch (e) {
         if (st) st.textContent = "Error de broadcast: " + e.message;
-        showModal({ title: "Error de Broadcast", message: e.message, icon: "ERR", type: "error" });
+        if (window._pfModalTxActive === "evm") {
+          window._pfModalTxActive = null;
+          pfSetSendStatus("Error al transmitir: " + e.message, true);
+        } else {
+          showModal({ title: "Error de Broadcast", message: e.message, icon: "ERR", type: "error" });
+        }
       }
     }
 
     // =========================================================================
     // SOLANA LEGACY TX BUILDER + ATA PDA + RPC BROADCAST (100% PURO JS)
     // =========================================================================
+    function pfGetSolRpc() {
+      const custom = (localStorage.getItem("sivar_custom_sol_rpc") || "").trim();
+      return (custom && /^https?:\/\//i.test(custom)) ? custom : "https://solana-rpc.publicnode.com";
+    }
     const MC_SOL_RPC = "https://solana-rpc.publicnode.com";
     const MC_SOL_SYSTEM_PROG = "11111111111111111111111111111111";
     const MC_SOL_TOKEN_PROG  = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -3147,7 +3396,7 @@
     }
 
     async function mcSolRpc(method, params) {
-      const r = await fetch(MC_SOL_RPC, {
+      const r = await fetch(pfGetSolRpc(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
@@ -3168,7 +3417,7 @@
       try {
         const usdcAta = mcSolFindAta(window._mcSolAddr, MC_SOL_MINTS.USDC.mint);
         const usdtAta = mcSolFindAta(window._mcSolAddr, MC_SOL_MINTS.USDT.mint);
-        const r = await fetch(MC_SOL_RPC, {
+        const r = await fetch(pfGetSolRpc(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify([
@@ -3308,10 +3557,12 @@
         const msgHex = mcBytesToHex(msgBytes);
         await sendData(`SIGN_SOL:${msgHex}\n`);
         if (st) st.textContent = "Confirma el monto y destino en el boton del ESP32...";
+        if (window._pfModalTxActive === "sol") pfSetSendStatus("Blockhash fresco generado. Confirma el monto y destino en el botón físico del ESP32...");
         log(`Transacción Solana (${plan.amtStr} ${plan.asset}) con blockhash fresco enviada al ESP32. Confirma en pantalla.`);
       } catch (e) {
         if (st) st.textContent = "";
-        showModal({ title: "Error obteniendo blockhash", message: e.message, icon: "ERR", type: "error" });
+        if (window._pfModalTxActive === "sol") { window._pfModalTxActive = null; pfSetSendStatus("Error: " + e.message, true); }
+        else showModal({ title: "Error obteniendo blockhash", message: e.message, icon: "ERR", type: "error" });
       }
     }
 
@@ -3333,6 +3584,7 @@
         if (btnBc) btnBc.style.display = "inline-flex";
         if (box) box.style.display = "block";
         if (st) st.textContent = "Transmitiendo automáticamente a Solana...";
+        if (window._pfModalTxActive === "sol") pfSetSendStatus("Firmado en ESP32. Transmitiendo automáticamente a Solana...");
         log("Transacción Solana firmada. Transmitiendo a la red...");
         mcBroadcastSolTx();
       } else {
@@ -3360,13 +3612,23 @@
           linkBox.style.display = "block";
         }
         if (st) st.textContent = "Enviado con éxito a Solana.";
-        showModal({ title: "Transacción Enviada en Solana", message: "TXID:\n" + txSig + "\n\nPuedes verificarla en el enlace de Solscan.", icon: "OK", type: "success" });
+        if (window._pfModalTxActive === "sol") {
+          window._pfModalTxActive = null;
+          pfShowSendSuccess(txSig, `https://solscan.io/tx/${txSig}`);
+        } else {
+          showModal({ title: "Transacción Enviada en Solana", message: "TXID:\n" + txSig + "\n\nPuedes verificarla en el enlace de Solscan.", icon: "OK", type: "success" });
+        }
         log(`Broadcast Solana OK: https://solscan.io/tx/${txSig}`);
         _mcSignedSolTxB64 = null;
-        setTimeout(() => mcFetchSolBalances(), 4000);
+        setTimeout(() => { mcFetchSolBalances(); pfRefreshAll(); }, 4000);
       } catch (e) {
         if (st) st.textContent = "Error al transmitir: " + e.message;
-        showModal({ title: "Error al Transmitir a Solana", message: e.message, icon: "ERR", type: "error" });
+        if (window._pfModalTxActive === "sol") {
+          window._pfModalTxActive = null;
+          pfSetSendStatus("Error al transmitir: " + e.message, true);
+        } else {
+          showModal({ title: "Error al Transmitir a Solana", message: e.message, icon: "ERR", type: "error" });
+        }
         log("Error broadcast Solana: " + e.message);
       }
     }
@@ -3509,19 +3771,24 @@
       if (raw.length !== 82) throw new Error("ZPUB inválido (longitud incorrecta)");
       const chain = raw.slice(13, 45);
       const pub = raw.slice(45, 78);
-      const out = { external: [], change: [] };
+      const out = { external: [], change: [], externalMeta: [], changeMeta: [] };
       const extNode = await pfCkdPub(pub, chain, 0);
       for (let i = 0; i < extCount; i++) {
         const child = await pfCkdPub(extNode.pub, extNode.chain, i);
         const h160 = pfRipemd160(mcSha256(child.pub));
-        out.external.push(pfToBech32Segwit(h160));
+        const addr = pfToBech32Segwit(h160);
+        out.external.push(addr);
+        out.externalMeta.push({ addr, pub: child.pub, h160, change: 0, idx: i });
       }
       const chgNode = await pfCkdPub(pub, chain, 1);
       for (let i = 0; i < chgCount; i++) {
         const child = await pfCkdPub(chgNode.pub, chgNode.chain, i);
         const h160 = pfRipemd160(mcSha256(child.pub));
-        out.change.push(pfToBech32Segwit(h160));
+        const addr = pfToBech32Segwit(h160);
+        out.change.push(addr);
+        out.changeMeta.push({ addr, pub: child.pub, h160, change: 1, idx: i });
       }
+      window._pfBtcMetaCache = out;
       return out;
     }
 
@@ -3533,13 +3800,15 @@
       const z = localStorage.getItem("sivar_watch_zpub") || "";
       const e = localStorage.getItem("sivar_watch_evm") || "";
       const s = localStorage.getItem("sivar_watch_sol") || "";
+      const r = localStorage.getItem("sivar_custom_sol_rpc") || "";
       const iz = document.getElementById("pfInputZpub");
       const ie = document.getElementById("pfInputEvm");
       const is = document.getElementById("pfInputSol");
+      const ir = document.getElementById("pfInputSolRpc");
       if (iz) iz.value = z;
       if (ie) ie.value = e;
       if (is) is.value = s;
-      // Pre-poblar también la pestaña Multi-Chain si no está conectada aún
+      if (ir) ir.value = r;
       if (e && !window._mcEvmAddr) {
         window._mcEvmAddr = e;
         const el = document.getElementById("mcEvmAddr");
@@ -3558,9 +3827,11 @@
       const z = (document.getElementById("pfInputZpub")?.value || "").trim();
       const e = (document.getElementById("pfInputEvm")?.value || "").trim();
       const s = (document.getElementById("pfInputSol")?.value || "").trim();
+      const r = (document.getElementById("pfInputSolRpc")?.value || "").trim();
       if (z) localStorage.setItem("sivar_watch_zpub", z); else localStorage.removeItem("sivar_watch_zpub");
       if (e) localStorage.setItem("sivar_watch_evm", e); else localStorage.removeItem("sivar_watch_evm");
       if (s) localStorage.setItem("sivar_watch_sol", s); else localStorage.removeItem("sivar_watch_sol");
+      if (r) localStorage.setItem("sivar_custom_sol_rpc", r); else localStorage.removeItem("sivar_custom_sol_rpc");
       const det = document.getElementById("pfConfigDetails");
       if (det) det.open = false;
       pfRefreshAll();
@@ -3592,18 +3863,487 @@
     let _pfBtcUtxos = [];
 
     function pfQuickSend(type, chainId, assetSym) {
-      if (type === "btc") {
-        switchSuiteTab("sign");
-      } else if (type === "sol") {
-        switchSuiteTab("mc");
-        const sel = document.getElementById("mcSolAsset");
-        if (sel) sel.value = assetSym;
-      } else if (type === "evm") {
-        switchSuiteTab("mc");
-        const cSel = document.getElementById("mcEvmChain");
-        const aSel = document.getElementById("mcEvmAsset");
-        if (cSel && chainId) cSel.value = String(chainId);
-        if (aSel) aSel.value = (assetSym === "USDC" || assetSym === "USDT") ? assetSym : "NATIVE";
+      const asset = _pfLastAssets.find(a => a.type === type && a.symbol === assetSym && String(a.chainId || "") === String(chainId || ""));
+      if (!asset) return;
+      pfOpenSendModal(asset);
+    }
+
+    // =========================================================================
+    // BITCOIN BIP-174 PSBT BUILDER + BIP-141 FINALIZER + BROADCAST (PURO JS)
+    // =========================================================================
+    function pfVarInt(n) {
+      if (n < 0xfd) return [n];
+      if (n <= 0xffff) return [0xfd, n & 0xff, (n >> 8) & 0xff];
+      return [0xfe, n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, (n >>> 24) & 0xff];
+    }
+    function pfU32LE(n) { return [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, (n >>> 24) & 0xff]; }
+    function pfU64LE(n) {
+      const b = BigInt(n);
+      const out = [];
+      for (let i = 0; i < 8; i++) out.push(Number((b >> BigInt(i * 8)) & 0xffn));
+      return out;
+    }
+    function pfBech32Decode(addr) {
+      const CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+      const low = addr.toLowerCase();
+      const pos = low.lastIndexOf("1");
+      if (pos < 1 || pos + 7 > low.length) throw new Error("Dirección Bech32 inválida");
+      const hrp = low.slice(0, pos);
+      const data = [];
+      for (let i = pos + 1; i < low.length; i++) {
+        const d = CS.indexOf(low[i]);
+        if (d < 0) throw new Error("Caracter Bech32 inválido");
+        data.push(d);
+      }
+      const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+      const polymod = (vals) => {
+        let chk = 1;
+        for (const v of vals) {
+          const b = chk >> 25;
+          chk = ((chk & 0x1ffffff) << 5) ^ v;
+          for (let i = 0; i < 5; i++) if ((b >> i) & 1) chk ^= GEN[i];
+        }
+        return chk;
+      };
+      const exp = [...[...hrp].map(c => c.charCodeAt(0) >> 5), 0, ...[...hrp].map(c => c.charCodeAt(0) & 31)];
+      const pm = polymod([...exp, ...data]);
+      const ver = data[0];
+      if ((ver === 0 && pm !== 1) || (ver > 0 && pm !== 0x2bc830a3)) throw new Error("Checksum Bech32/Bech32m inválido");
+      const prog5 = data.slice(1, -6);
+      const out = [];
+      let acc = 0, bits = 0;
+      for (const v of prog5) {
+        acc = (acc << 5) | v; bits += 5;
+        while (bits >= 8) { bits -= 8; out.push((acc >> bits) & 0xff); }
+      }
+      if (bits >= 5 || ((acc << (8 - bits)) & 0xff)) throw new Error("Padding Bech32 inválido");
+      return { hrp, ver, prog: new Uint8Array(out) };
+    }
+    function pfBtcAddrToScript(addr) {
+      const a = addr.trim();
+      if (/^(bc1)/i.test(a)) {
+        const { hrp, ver, prog } = pfBech32Decode(a);
+        if (hrp !== "bc" || prog.length < 2 || prog.length > 40) throw new Error("Dirección Bitcoin SegWit inválida");
+        const opVer = ver === 0 ? 0x00 : (0x50 + ver);
+        return new Uint8Array([opVer, prog.length, ...prog]);
+      }
+      const raw = mcB58Decode(a);
+      if (raw.length !== 25) throw new Error("Dirección Bitcoin Base58 inválida");
+      const payload = raw.slice(0, 21);
+      const chk = mcSha256(mcSha256(payload));
+      for (let i = 0; i < 4; i++) if (chk[i] !== raw[21 + i]) throw new Error("Checksum de dirección Bitcoin inválido");
+      const hash20 = payload.slice(1, 21);
+      if (payload[0] === 0x00) return new Uint8Array([0x76, 0xa9, 0x14, ...hash20, 0x88, 0xac]); // P2PKH
+      if (payload[0] === 0x05) return new Uint8Array([0xa9, 0x14, ...hash20, 0x87]); // P2SH
+      throw new Error("Tipo de dirección Bitcoin no soportado");
+    }
+    function pfBuildSegwitPsbt(utxos, outputs, changeMeta) {
+      // 1. Unsigned legacy tx
+      const tx = [];
+      tx.push(...pfU32LE(2)); // version 2
+      tx.push(...pfVarInt(utxos.length));
+      for (const u of utxos) {
+        const txidRev = Array.from(mcHexToBytes(u.txid)).reverse();
+        tx.push(...txidRev, ...pfU32LE(u.vout), 0x00, 0xfd, 0xff, 0xff, 0xff); // RBF sequence
+      }
+      tx.push(...pfVarInt(outputs.length));
+      for (const o of outputs) {
+        tx.push(...pfU64LE(o.sats), ...pfVarInt(o.script.length), ...o.script);
+      }
+      tx.push(...pfU32LE(0)); // locktime
+
+      // 2. PSBT BIP-174
+      const psbt = [0x70, 0x73, 0x62, 0x74, 0xff]; // "psbt\xff"
+      // Global: 0x00 unsigned tx
+      psbt.push(0x01, 0x00, ...pfVarInt(tx.length), ...tx, 0x00);
+
+      // Inputs
+      for (const u of utxos) {
+        const spk = new Uint8Array([0x00, 0x14, ...u.meta.h160]);
+        const wUtxo = [...pfU64LE(u.value), ...pfVarInt(spk.length), ...spk];
+        // 0x01 WITNESS_UTXO
+        psbt.push(0x01, 0x01, ...pfVarInt(wUtxo.length), ...wUtxo);
+        // 0x06 BIP32_DERIVATION: key = [0x06, pub33], val = [mfp(4), 84', 0', 0', change, idx]
+        const keyDeriv = [0x06, ...u.meta.pub];
+        const valDeriv = [
+          0, 0, 0, 0,
+          ...pfU32LE(0x80000054), ...pfU32LE(0x80000000), ...pfU32LE(0x80000000),
+          ...pfU32LE(u.meta.change), ...pfU32LE(u.meta.idx)
+        ];
+        psbt.push(...pfVarInt(keyDeriv.length), ...keyDeriv, ...pfVarInt(valDeriv.length), ...valDeriv);
+        psbt.push(0x00); // end input map
+      }
+
+      // Outputs
+      for (const o of outputs) {
+        if (o.isChange && changeMeta) {
+          // 0x02 PSBT_OUT_BIP32_DERIVATION
+          const keyDeriv = [0x02, ...changeMeta.pub];
+          const valDeriv = [
+            0, 0, 0, 0,
+            ...pfU32LE(0x80000054), ...pfU32LE(0x80000000), ...pfU32LE(0x80000000),
+            ...pfU32LE(changeMeta.change), ...pfU32LE(changeMeta.idx)
+          ];
+          psbt.push(...pfVarInt(keyDeriv.length), ...keyDeriv, ...pfVarInt(valDeriv.length), ...valDeriv);
+        }
+        psbt.push(0x00); // end output map
+      }
+
+      let bin = "";
+      for (let i = 0; i < psbt.length; i++) bin += String.fromCharCode(psbt[i]);
+      return btoa(bin);
+    }
+    function pfFinalizeSegwitPsbt(signedB64) {
+      const bin = atob(signedB64.trim());
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      let pos = 5; // skip "psbt\xff"
+      const readVI = () => {
+        const b = buf[pos++];
+        if (b < 0xfd) return b;
+        if (b === 0xfd) { const v = buf[pos] | (buf[pos+1] << 8); pos += 2; return v; }
+        const v = (buf[pos] | (buf[pos+1] << 8) | (buf[pos+2] << 16) | (buf[pos+3] << 24)) >>> 0; pos += 4; return v;
+      };
+      const readMap = () => {
+        const map = [];
+        while (pos < buf.length) {
+          const klen = readVI();
+          if (klen === 0) break;
+          const k = buf.slice(pos, pos + klen); pos += klen;
+          const vlen = readVI();
+          const v = buf.slice(pos, pos + vlen); pos += vlen;
+          map.push({ k, v });
+        }
+        return map;
+      };
+      const gMap = readMap();
+      const txItem = gMap.find(x => x.k.length === 1 && x.k[0] === 0x00);
+      if (!txItem) throw new Error("PSBT firmado sin transacción global");
+      const rawTx = txItem.v;
+      // Contar inputs en rawTx (offset 4)
+      let tpos = 4;
+      const tReadVI = () => {
+        const b = rawTx[tpos++];
+        if (b < 0xfd) return b;
+        if (b === 0xfd) { const v = rawTx[tpos] | (rawTx[tpos+1] << 8); tpos += 2; return v; }
+        const v = (rawTx[tpos] | (rawTx[tpos+1] << 8) | (rawTx[tpos+2] << 16) | (rawTx[tpos+3] << 24)) >>> 0; tpos += 4; return v;
+      };
+      const numIn = tReadVI();
+      const witnesses = [];
+      for (let i = 0; i < numIn; i++) {
+        const inMap = readMap();
+        const sigItem = inMap.find(x => x.k.length === 34 && x.k[0] === 0x02);
+        if (!sigItem) throw new Error(`Falta firma parcial en input #${i}`);
+        const pub33 = sigItem.k.slice(1);
+        const sig = sigItem.v;
+        witnesses.push([0x02, ...pfVarInt(sig.length), ...sig, ...pfVarInt(pub33.length), ...pub33]);
+      }
+      // Ensamblar BIP-141: version(4) + [0x00, 0x01] + body(inputs+outputs) + witnesses + locktime(4)
+      const version = rawTx.slice(0, 4);
+      const body = rawTx.slice(4, rawTx.length - 4);
+      const locktime = rawTx.slice(rawTx.length - 4);
+      const finalBytes = [...version, 0x00, 0x01, ...body];
+      for (const w of witnesses) finalBytes.push(...w);
+      finalBytes.push(...locktime);
+      return mcBytesToHex(new Uint8Array(finalBytes));
+    }
+
+    // =========================================================================
+    // MODALES UNIFICADOS: RECIBIR (QR) Y ENVIAR (BTC / SOLANA / EVM)
+    // =========================================================================
+    let _pfRecActiveTab = "btc";
+    let _pfRecCurrentAddr = "";
+    function pfOpenReceiveModal() {
+      document.getElementById("pfReceiveModal").classList.add("open");
+      pfSelectReceiveTab("btc");
+    }
+    function pfCloseReceiveModal() {
+      document.getElementById("pfReceiveModal").classList.remove("open");
+    }
+    async function pfSelectReceiveTab(tab) {
+      _pfRecActiveTab = tab;
+      document.querySelectorAll(".pf-seg-tab[data-rec]").forEach(b => b.classList.toggle("active", b.dataset.rec === tab));
+      const sub = document.getElementById("pfRecSubtitle");
+      const qrBox = document.getElementById("pfRecQrBox");
+      const addrEl = document.getElementById("pfRecAddrText");
+      qrBox.innerHTML = "";
+      let addr = "";
+      if (tab === "btc") {
+        sub.textContent = "Red Bitcoin Mainnet (Native SegWit bc1q...)";
+        const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
+        if (zpub) {
+          const meta = window._pfBtcMetaCache || await pfDeriveBtcAddresses(zpub, 12, 6);
+          addr = meta.external[0] || "";
+        }
+      } else if (tab === "sol") {
+        sub.textContent = "Red Solana Mainnet (SOL, USDC y USDT SPL)";
+        addr = (localStorage.getItem("sivar_watch_sol") || window._mcSolAddr || "").trim();
+      } else {
+        sub.textContent = "Misma dirección 0x para Ethereum, Base, Arbitrum, Polygon, Optimism y BSC";
+        addr = (localStorage.getItem("sivar_watch_evm") || window._mcEvmAddr || "").trim();
+      }
+      _pfRecCurrentAddr = addr;
+      if (!addr) {
+        addrEl.textContent = "Sincroniza tu ESP32 o guarda tus direcciones públicas primero.";
+        qrBox.innerHTML = `<span style="color:#64748b; font-size:11px; padding:12px;">Sin dirección</span>`;
+        return;
+      }
+      addrEl.textContent = addr;
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, { text: addr, width: 172, height: 172, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+    function pfCopyReceiveAddr() {
+      if (!_pfRecCurrentAddr) return;
+      navigator.clipboard.writeText(_pfRecCurrentAddr);
+      showToast({ title: "Dirección copiada", desc: _pfRecCurrentAddr.slice(0, 16) + "...", type: "success" });
+    }
+
+    let _pfSendAsset = null;
+    let _pfBtcFeeRates = { hour: 2, half: 4, fast: 8 };
+    let _pfBtcSelectedFee = "half";
+    window._pfModalTxActive = null;
+
+    function pfSetSendStatus(msg, isError = false) {
+      const el = document.getElementById("pfSendStatus");
+      if (!el) return;
+      el.style.display = msg ? "block" : "none";
+      el.style.borderColor = isError ? "rgba(239, 68, 68, 0.5)" : "rgba(56, 189, 248, 0.35)";
+      el.style.color = isError ? "#fca5a5" : "#e2e8f0";
+      el.textContent = msg;
+    }
+    function pfShowSendSuccess(txid, explorerUrl) {
+      pfSetSendStatus("");
+      const box = document.getElementById("pfSendResult");
+      document.getElementById("pfSendTxidText").textContent = txid;
+      document.getElementById("pfSendTxidLink").href = explorerUrl;
+      box.style.display = "block";
+      document.getElementById("pfSendSubmitBtn").disabled = false;
+    }
+    function pfSyncSendConnBar() {
+      const bar = document.getElementById("pfSendConnBar");
+      if (bar) bar.style.display = connMode ? "none" : "flex";
+    }
+    async function pfOpenSendModal(asset) {
+      _pfSendAsset = asset;
+      window._pfModalTxActive = null;
+      const icSvg = PF_COIN_ICONS[asset.symbol] || PF_COIN_ICONS.ETH;
+      const badge = asset.showNetBadge && PF_NET_BADGES[asset.network]
+        ? `<span class="pf-net-badge" style="background:transparent; overflow:hidden;">${PF_NET_BADGES[asset.network]}</span>` : "";
+      document.getElementById("pfSendIcon").innerHTML = `<div class="pf-icon-main">${icSvg}</div>${badge}`;
+      document.getElementById("pfSendTitle").textContent = `Enviar ${asset.name} (${asset.symbol})`;
+      document.getElementById("pfSendAvail").textContent = `Disponible: ${asset.amount.toFixed(asset.decimalsShow)} ${asset.symbol} (${pfFmtUsd(asset.usd)})`;
+      document.getElementById("pfSendNetTag").textContent = asset.network;
+      document.getElementById("pfSendDest").value = "";
+      document.getElementById("pfSendAmt").value = "";
+      document.getElementById("pfSendUsdHint").textContent = "≈ $0.00 USD";
+      document.getElementById("pfSendAtaBox").style.display = "none";
+      document.getElementById("pfSendResult").style.display = "none";
+      document.getElementById("pfSendSubmitBtn").disabled = false;
+      pfSetSendStatus("");
+      pfSyncSendConnBar();
+
+      const destInput = document.getElementById("pfSendDest");
+      const feeWrap = document.getElementById("pfSendBtcFeeWrap");
+      if (asset.type === "btc") {
+        destInput.placeholder = "bc1q... / bc1p... / 1... / 3...";
+        feeWrap.style.display = "block";
+        pfLoadBtcFeeRates();
+      } else if (asset.type === "sol") {
+        destInput.placeholder = "Dirección Solana (Base58)...";
+        feeWrap.style.display = "none";
+      } else {
+        destInput.placeholder = "0x...";
+        feeWrap.style.display = "none";
+      }
+      document.getElementById("pfSendModal").classList.add("open");
+    }
+    function pfCloseSendModal() {
+      window._pfModalTxActive = null;
+      document.getElementById("pfSendModal").classList.remove("open");
+    }
+    async function pfLoadBtcFeeRates() {
+      try {
+        const r = await fetch("https://mempool.space/api/v1/fees/recommended");
+        if (r.ok) {
+          const j = await r.json();
+          _pfBtcFeeRates = {
+            hour: Math.max(1, j.hourFee || 2),
+            half: Math.max(1, j.halfHourFee || 4),
+            fast: Math.max(1, j.fastestFee || 8)
+          };
+        }
+      } catch (_) {}
+      document.getElementById("pfFeeHour").textContent = `${_pfBtcFeeRates.hour} sat/vB`;
+      document.getElementById("pfFeeHalf").textContent = `${_pfBtcFeeRates.half} sat/vB`;
+      document.getElementById("pfFeeFast").textContent = `${_pfBtcFeeRates.fast} sat/vB`;
+      pfSelectBtcFee(_pfBtcSelectedFee);
+    }
+    function pfSelectBtcFee(level) {
+      _pfBtcSelectedFee = level;
+      document.querySelectorAll(".pf-fee-btn").forEach(b => b.classList.toggle("active", b.dataset.fee === level));
+      const rate = _pfBtcFeeRates[level] || 4;
+      const estSats = rate * 141; // 1-in 2-out P2WPKH aprox 141 vB
+      const estUsd = (estSats / 1e8) * (_pfSendAsset?.price || 0);
+      document.getElementById("pfSendBtcFeeEst").textContent = `~${estSats} sats (${pfFmtUsd(estUsd)})`;
+    }
+    function pfFillSendMax() {
+      if (!_pfSendAsset) return;
+      let maxVal = _pfSendAsset.amount;
+      if (_pfSendAsset.type === "btc") {
+        const feeBtc = ((_pfBtcFeeRates[_pfBtcSelectedFee] || 4) * 141) / 1e8;
+        maxVal = Math.max(0, maxVal - feeBtc);
+      } else if (_pfSendAsset.type === "sol" && _pfSendAsset.symbol === "SOL") {
+        maxVal = Math.max(0, maxVal - 0.001);
+      }
+      document.getElementById("pfSendAmt").value = maxVal > 0 ? maxVal.toFixed(_pfSendAsset.decimalsShow) : "0";
+      pfOnSendInputChange();
+    }
+    function pfOnSendInputChange() {
+      if (!_pfSendAsset) return;
+      const amt = parseFloat((document.getElementById("pfSendAmt").value || "0").replace(",", ".")) || 0;
+      document.getElementById("pfSendUsdHint").textContent = `≈ ${pfFmtUsd(amt * (_pfSendAsset.price || 0))} USD`;
+      const ataBox = document.getElementById("pfSendAtaBox");
+      if (_pfSendAsset.type === "sol" && (_pfSendAsset.symbol === "USDC" || _pfSendAsset.symbol === "USDT")) {
+        const dest = document.getElementById("pfSendDest").value.trim();
+        try {
+          if (dest.length >= 32 && mcB58Decode(dest).length === 32) {
+            const cfg = MC_SOL_MINTS[_pfSendAsset.symbol];
+            const dstAta = mcSolFindAta(dest, cfg.mint);
+            ataBox.innerHTML = `<b>Cuenta Token ${_pfSendAsset.symbol} (ATA) que verás en el ESP32:</b><br><span style="font-family:var(--mono); color:#38bdf8; word-break:break-all;">${dstAta}</span><br><a href="https://solscan.io/account/${dstAta}" target="_blank" style="color:#93c5fd; text-decoration:underline; font-weight:700;">Verificar propietario (Owner) en Solscan</a>`;
+            ataBox.style.display = "block";
+            return;
+          }
+        } catch (_) {}
+      }
+      ataBox.style.display = "none";
+    }
+
+    async function pfSubmitSendModal() {
+      if (!_pfSendAsset) return;
+      pfSyncSendConnBar();
+      if (!connMode) {
+        pfSetSendStatus("Conecta primero tu ESP32 por USB o Bluetooth arriba.", true);
+        return;
+      }
+      const dest = document.getElementById("pfSendDest").value.trim();
+      const amtStr = document.getElementById("pfSendAmt").value.trim().replace(",", ".");
+      const amtNum = parseFloat(amtStr);
+      if (!dest || !(amtNum > 0)) {
+        pfSetSendStatus("Ingresa una dirección destino y un monto válido mayor a 0.", true);
+        return;
+      }
+      document.getElementById("pfSendResult").style.display = "none";
+      document.getElementById("pfSendSubmitBtn").disabled = true;
+
+      if (_pfSendAsset.type === "sol") {
+        window._pfModalTxActive = "sol";
+        document.getElementById("mcSolAsset").value = _pfSendAsset.symbol;
+        document.getElementById("mcSolAmount").value = amtStr;
+        document.getElementById("mcSolTo").value = dest;
+        if (!window._mcSolAddr) window._mcSolAddr = (localStorage.getItem("sivar_watch_sol") || "").trim();
+        pfSetSendStatus("Preparando envío en Solana y solicitando desbloqueo en tu ESP32...");
+        await mcBuildAndSignSolTx();
+        if (!window._pfModalTxActive) document.getElementById("pfSendSubmitBtn").disabled = false;
+      } else if (_pfSendAsset.type === "evm") {
+        window._pfModalTxActive = "evm";
+        document.getElementById("mcEvmChain").value = String(_pfSendAsset.chainId);
+        document.getElementById("mcEvmAsset").value = (_pfSendAsset.symbol === "USDC" || _pfSendAsset.symbol === "USDT") ? _pfSendAsset.symbol : "NATIVE";
+        document.getElementById("mcEvmAmount").value = amtStr;
+        document.getElementById("mcEvmTo").value = dest;
+        if (!window._mcEvmAddr) window._mcEvmAddr = (localStorage.getItem("sivar_watch_evm") || "").trim();
+        const autoEl = document.getElementById("mcEvmAutoParams");
+        if (autoEl) autoEl.checked = true;
+        pfSetSendStatus(`Calculando Nonce/Gas en ${_pfSendAsset.network} y enviando al ESP32...`);
+        await mcSignEvmTx();
+      } else if (_pfSendAsset.type === "btc") {
+        try {
+          window._pfModalTxActive = "btc";
+          const destScript = pfBtcAddrToScript(dest);
+          const sendSats = Math.round(amtNum * 1e8);
+          if (sendSats < 546) throw new Error("El monto mínimo de Bitcoin es 546 sats (0.00000546 BTC).");
+
+          pfSetSendStatus("Consultando UTXOs disponibles en Bitcoin Mainnet...");
+          const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
+          if (!zpub) throw new Error("Falta ZPUB configurado.");
+          const meta = window._pfBtcMetaCache || await pfDeriveBtcAddresses(zpub, 12, 6);
+          const allMeta = [...meta.externalMeta, ...meta.changeMeta];
+          const fundedSet = new Set(_pfBtcUtxos.map(x => x.addr));
+          const utxoCandidates = [];
+
+          for (const m of allMeta) {
+            if (fundedSet.size > 0 && !fundedSet.has(m.addr)) continue;
+            let list = null;
+            for (const url of [`https://mempool.space/api/address/${m.addr}/utxo`, `https://blockstream.info/api/address/${m.addr}/utxo`]) {
+              try { const r = await fetch(url); if (r.ok) { list = await r.json(); break; } } catch (_) {}
+            }
+            if (Array.isArray(list)) {
+              for (const u of list) utxoCandidates.push({ txid: u.txid, vout: u.vout, value: u.value, meta: m });
+            }
+          }
+          if (utxoCandidates.length === 0) throw new Error("No se encontraron UTXOs gastables en tu bóveda.");
+
+          // Seleccionar UTXOs mayores primero
+          utxoCandidates.sort((a, b) => b.value - a.value);
+          const feeRate = _pfBtcFeeRates[_pfBtcSelectedFee] || 4;
+          const selected = [];
+          let totalIn = 0;
+          let feeSats = 0;
+          for (const u of utxoCandidates) {
+            selected.push(u);
+            totalIn += u.value;
+            const vbytes = 11 + selected.length * 68 + 2 * 31;
+            feeSats = Math.ceil(vbytes * feeRate);
+            if (totalIn >= sendSats + feeSats) break;
+          }
+          if (totalIn < sendSats + feeSats) {
+            // Reintentar con 1 solo output (sin cambio) si alcanza exacto
+            const vbytes1 = 11 + selected.length * 68 + 31;
+            const fee1 = Math.ceil(vbytes1 * feeRate);
+            if (totalIn >= sendSats + fee1) feeSats = fee1;
+            else throw new Error(`Saldo insuficiente. Necesitas ${((sendSats + feeSats)/1e8).toFixed(8)} BTC (incluyendo ${feeSats} sats de comisión).`);
+          }
+
+          const changeSats = totalIn - sendSats - feeSats;
+          const outputs = [{ sats: sendSats, script: destScript, isChange: false }];
+          let changeMeta = null;
+          if (changeSats >= 546) {
+            changeMeta = meta.changeMeta[0];
+            outputs.push({ sats: changeSats, script: new Uint8Array([0x00, 0x14, ...changeMeta.h160]), isChange: true });
+          }
+
+          const psbtB64 = pfBuildSegwitPsbt(selected, outputs, changeMeta);
+          pfSetSendStatus(`Enviando PSBT (${selected.length} UTXO, fee ~${feeSats} sats) al ESP32. Revisa la pantalla OLED...`);
+          await sendData("PSBT:" + psbtB64 + "\n");
+          log(`PSBT Bitcoin generado desde Portfolio (${sendSats} sats, fee ${feeSats} sats) enviado al ESP32.`);
+        } catch (e) {
+          window._pfModalTxActive = null;
+          document.getElementById("pfSendSubmitBtn").disabled = false;
+          pfSetSendStatus("Error preparando Bitcoin TX: " + e.message, true);
+        }
+      }
+    }
+
+    async function pfFinalizeAndBroadcastBtc(signedB64) {
+      try {
+        pfSetSendStatus("PSBT firmado por el ESP32. Finalizando y transmitiendo a la red Bitcoin...");
+        const rawHex = pfFinalizeSegwitPsbt(signedB64);
+        let txid = null, lastErr = "";
+        for (const url of ["https://mempool.space/api/tx", "https://blockstream.info/api/tx"]) {
+          try {
+            const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: rawHex });
+            const txt = await r.text();
+            if (r.ok && /^[0-9a-fA-F]{64}$/.test(txt.trim())) { txid = txt.trim(); break; }
+            lastErr = txt;
+          } catch (e) { lastErr = e.message; }
+        }
+        if (!txid) throw new Error(lastErr || "No se pudo transmitir a la mempool");
+        pfShowSendSuccess(txid, `https://mempool.space/tx/${txid}`);
+        log(`Broadcast Bitcoin OK: https://mempool.space/tx/${txid}`);
+        setTimeout(() => pfRefreshAll(), 5000);
+      } catch (e) {
+        document.getElementById("pfSendSubmitBtn").disabled = false;
+        pfSetSendStatus("Error transmitiendo Bitcoin: " + e.message, true);
       }
     }
 
@@ -3809,7 +4549,7 @@
         try {
           const usdcAta = mcSolFindAta(sol, MC_SOL_MINTS.USDC.mint);
           const usdtAta = mcSolFindAta(sol, MC_SOL_MINTS.USDT.mint);
-          const r = await fetch(MC_SOL_RPC, {
+          const r = await fetch(pfGetSolRpc(), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify([
