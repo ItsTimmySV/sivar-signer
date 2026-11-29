@@ -3752,9 +3752,22 @@
       _pfBtcUtxos = [];
       let btcUsd = 0, stableUsd = 0, solUsd = 0, evmNatUsd = 0;
 
-      // 1. BITCOIN (ZPUB -> mempool.space)
+      // 1. BITCOIN (ZPUB -> mempool.space con fallback a blockstream.info)
       const btcPromise = (async () => {
         if (!zpub) return;
+        const fetchBtcAddr = async (addr) => {
+          const endpoints = [
+            `https://mempool.space/api/address/${addr}`,
+            `https://blockstream.info/api/address/${addr}`
+          ];
+          for (const url of endpoints) {
+            try {
+              const r = await fetch(url);
+              if (r.ok) return await r.json();
+            } catch (_) {}
+          }
+          return null;
+        };
         try {
           const addrs = await pfDeriveBtcAddresses(zpub, 12, 6);
           const scanChain = async (list, label) => {
@@ -3762,18 +3775,19 @@
             let emptyStreak = 0;
             for (let i = 0; i < list.length; i++) {
               const a = list[i];
-              const r = await fetch(`https://mempool.space/api/address/${a}`);
-              if (!r.ok) continue;
-              const j = await r.json();
+              const j = await fetchBtcAddr(a);
+              if (!j) continue;
               const txCount = (j.chain_stats?.tx_count || 0) + (j.mempool_stats?.tx_count || 0);
               const sats = (j.chain_stats?.funded_txo_sum || 0) - (j.chain_stats?.spent_txo_sum || 0)
                          + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
               if (sats > 0) found.push({ addr: a, sats, label: `${label}#${i}` });
-              if (txCount === 0) { emptyStreak++; if (emptyStreak >= 5) break; } else { emptyStreak = 0; }
+              if (txCount === 0) { emptyStreak++; if (emptyStreak >= 4) break; } else { emptyStreak = 0; }
+              await new Promise(res => setTimeout(res, 100));
             }
             return found;
           };
-          const [extFound, chgFound] = await Promise.all([scanChain(addrs.external, "Ext"), scanChain(addrs.change, "Chg")]);
+          const extFound = await scanChain(addrs.external, "Ext");
+          const chgFound = await scanChain(addrs.change, "Chg");
           _pfBtcUtxos = [...extFound, ...chgFound];
           const totalSats = _pfBtcUtxos.reduce((acc, x) => acc + x.sats, 0);
           const btcAmt = totalSats / 1e8;
