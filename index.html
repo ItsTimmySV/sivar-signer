@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +11,8 @@
   <title>Sivar Cold Wallet — Hardware Signing Suite & Portfolio</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'><rect width='64' height='64' rx='16' fill='%230052FF'/><path d='M42 20C42 15.0294 37.9706 11 33 11H25C19.4772 11 15 15.4772 15 21C15 26.5228 19.4772 31 25 31H39C44.5228 31 49 35.4772 49 41C49 46.5228 44.5228 51 39 51H31C26.0294 51 22 46.9706 22 42' stroke='%23FFFFFF' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/><circle cx='32' cy='31' r='4' fill='%230052FF' stroke='%23FFFFFF' stroke-width='1.5'/></svg>">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'><rect width='64' height='64' rx='16' fill='%230052FF'/><path d='M42 20C42 15.0294 37.9706 11 33 11H25C19.4772 11 15 15.4772 15 21C15 26.5228 19.4772 31 25 31H39C44.5228 31 49 35.4772 49 41C49 46.5228 44.5228 51 39 51H31C26.0294 51 22 46.9706 22 42' stroke='%23FFFFFF' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/><circle cx='32' cy='31' r='4' fill='%230052FF' stroke='%23FFFFFF' stroke-width='1.5'/></svg>">
   <script src="qrcode.min.js"></script>
 
   <style>
@@ -40,11 +42,15 @@
       --mono: ui-monospace, "SFMono-Regular", SFMono, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       background-color: var(--bg);
-      background-image: 
+      background-image:
         radial-gradient(circle at 50% 0%, rgba(0, 82, 255, 0.12) 0%, transparent 60%),
         radial-gradient(circle at 85% 90%, rgba(0, 82, 255, 0.05) 0%, transparent 40%);
       background-repeat: no-repeat;
@@ -179,9 +185,20 @@
     }
 
     @keyframes pulse {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-      100% { opacity: 1; transform: scale(1); }
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     .exchange-cta {
@@ -393,8 +410,13 @@
       color: var(--text-dim);
     }
 
-    .step-node.active .step-number { color: var(--btc); }
-    .step-node.completed .step-number { color: var(--success); }
+    .step-node.active .step-number {
+      color: var(--btc);
+    }
+
+    .step-node.completed .step-number {
+      color: var(--success);
+    }
 
     .step-label {
       font-size: 11px;
@@ -403,8 +425,13 @@
       color: var(--text-muted);
     }
 
-    .step-node.active .step-label { color: var(--text); }
-    .step-node.completed .step-label { color: var(--success); }
+    .step-node.active .step-label {
+      color: var(--text);
+    }
+
+    .step-node.completed .step-label {
+      color: var(--success);
+    }
 
     /* ================= WORKBENCH PSBT ================= */
     .psbt-editor {
@@ -512,8 +539,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .receipt-header {
@@ -628,7 +662,9 @@
     .swap-card::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 2px;
       background: linear-gradient(90deg, transparent, #0052ff, #38bdf8, transparent);
     }
@@ -988,6 +1024,7 @@
       gap: 4px;
       padding-top: 8px;
     }
+
     /* ================= CUSTOM TOAST & MODAL ================= */
     .sivar-toast-container {
       position: fixed;
@@ -1025,8 +1062,15 @@
     }
 
     @keyframes toastSlideUp {
-      from { opacity: 0; transform: translateY(20px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .sivar-toast-icon {
@@ -1039,10 +1083,30 @@
       flex-shrink: 0;
       font-size: 14px;
     }
-    .sivar-toast-icon.success { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
-    .sivar-toast-icon.info { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
-    .sivar-toast-icon.warning { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .sivar-toast-icon.error { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .sivar-toast-icon.success {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .sivar-toast-icon.info {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .sivar-toast-icon.warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .sivar-toast-icon.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
 
     .sivar-toast-body {
       display: flex;
@@ -1051,11 +1115,13 @@
       flex: 1;
       min-width: 0;
     }
+
     .sivar-toast-title {
       font-size: 13px;
       font-weight: 700;
       color: #fff;
     }
+
     .sivar-toast-desc {
       font-size: 11px;
       font-family: var(--mono);
@@ -1082,8 +1148,13 @@
     }
 
     @keyframes fadeInModal {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
     }
 
     .sivar-modal-card {
@@ -1101,8 +1172,15 @@
     }
 
     @keyframes modalScale {
-      from { opacity: 0; transform: scale(0.93) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      from {
+        opacity: 0;
+        transform: scale(0.93) translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
     }
 
     .sivar-modal-head {
@@ -1121,10 +1199,26 @@
       flex-shrink: 0;
       font-size: 18px;
     }
-    .sivar-modal-icon.info { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); }
-    .sivar-modal-icon.warning { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); }
-    .sivar-modal-icon.error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); }
-    .sivar-modal-icon.success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .sivar-modal-icon.info {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .sivar-modal-icon.warning {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .sivar-modal-icon.error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .sivar-modal-icon.success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
 
     .sivar-modal-title {
       font-size: 15px;
@@ -1159,6 +1253,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+
     .sivar-modal-btn:hover {
       background: #0046db;
       transform: translateY(-1px);
@@ -1170,12 +1265,14 @@
       color: #f8fafc;
       -webkit-font-smoothing: antialiased;
     }
+
     .app-shell {
       max-width: 680px !important;
       margin: 0 auto !important;
       padding: 14px 16px 40px !important;
       gap: 0 !important;
     }
+
     .top-header {
       background: transparent !important;
       border: none !important;
@@ -1187,6 +1284,7 @@
       justify-content: space-between;
       gap: 10px;
     }
+
     .brand-badge {
       width: 34px !important;
       height: 34px !important;
@@ -1194,19 +1292,28 @@
       background: #0052FF !important;
       box-shadow: 0 4px 16px rgba(0, 82, 255, 0.35) !important;
     }
+
     .brand-meta h1 {
       font-size: 16px !important;
       font-weight: 700 !important;
       letter-spacing: -0.02em !important;
       text-transform: none !important;
     }
-    .brand-meta p { display: none !important; }
-    .suite-nav { display: none !important; }
+
+    .brand-meta p {
+      display: none !important;
+    }
+
+    .suite-nav {
+      display: none !important;
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
+
     .hw-status-pill {
       cursor: pointer;
       width: 34px !important;
@@ -1220,6 +1327,7 @@
       justify-content: center !important;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
+
     .hw-status-pill:hover {
       background: rgba(255, 255, 255, 0.08) !important;
       border-color: rgba(255, 255, 255, 0.18) !important;
@@ -1267,6 +1375,7 @@
     }
     .pf-ptr-bar.loading .pf-ptr-spinner { display: inline-block; }
     @keyframes pfSpin { to { transform: rotate(360deg); } }
+
     .icon-nav-btn {
       width: 34px;
       height: 34px;
@@ -1280,6 +1389,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
+
     .icon-nav-btn:hover {
       background: rgba(255, 255, 255, 0.09);
       color: #fff;
@@ -1291,6 +1401,7 @@
       flex-direction: column;
       gap: 24px;
     }
+
     .pf-hero-clean {
       position: relative;
       padding: 18px 4px 10px;
@@ -1300,6 +1411,7 @@
       text-align: center;
       gap: 18px;
     }
+
     .pf-hero-clean::before {
       content: "";
       position: absolute;
@@ -1312,12 +1424,18 @@
       pointer-events: none;
       z-index: 0;
     }
-    .pf-hero-clean > * { position: relative; z-index: 1; }
+
+    .pf-hero-clean>* {
+      position: relative;
+      z-index: 1;
+    }
+
     .pf-balance-label {
       font-size: 13px;
       font-weight: 500;
       color: #8b95a7;
     }
+
     .pf-total-usd {
       font-size: clamp(38px, 10vw, 52px);
       font-weight: 700;
@@ -1327,6 +1445,7 @@
       line-height: 1.04;
       margin-top: 4px;
     }
+
     .pf-meta-row {
       display: inline-flex;
       align-items: center;
@@ -1335,6 +1454,7 @@
       font-size: 12px;
       color: #64748b;
     }
+
     .pf-refresh-link {
       background: none;
       border: none;
@@ -1347,7 +1467,10 @@
       align-items: center;
       gap: 4px;
     }
-    .pf-refresh-link:hover { color: #93c5fd; }
+
+    .pf-refresh-link:hover {
+      color: #93c5fd;
+    }
 
     /* 4-ACTION DOCK (PHANTOM / COINBASE / LEDGER STYLE) */
     .pf-dock {
@@ -1357,6 +1480,7 @@
       justify-content: center;
       width: 100%;
     }
+
     .pf-dock-btn {
       background: none;
       border: none;
@@ -1372,8 +1496,15 @@
       text-decoration: none;
       transition: transform 0.15s ease, color 0.15s ease;
     }
-    .pf-dock-btn:active { transform: scale(0.95); }
-    .pf-dock-btn:hover { color: #ffffff; }
+
+    .pf-dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pf-dock-btn:hover {
+      color: #ffffff;
+    }
+
     .pf-dock-circle {
       width: 50px;
       height: 50px;
@@ -1386,16 +1517,19 @@
       color: #e2e8f0;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
+
     .pf-dock-btn:hover .pf-dock-circle {
       background: #192133;
       border-color: rgba(255, 255, 255, 0.16);
     }
+
     .pf-dock-btn.primary .pf-dock-circle {
       background: #0052FF;
       border-color: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       box-shadow: 0 8px 22px rgba(0, 82, 255, 0.35);
     }
+
     .pf-dock-btn.primary:hover .pf-dock-circle {
       background: #1a65ff;
     }
@@ -1408,6 +1542,7 @@
       gap: 9px;
       padding-top: 6px;
     }
+
     .pf-alloc-bar {
       width: 100%;
       height: 4px;
@@ -1417,10 +1552,12 @@
       display: flex;
       gap: 2px;
     }
+
     .pf-alloc-seg {
       height: 100%;
       transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     .pf-alloc-legend {
       display: flex;
       justify-content: center;
@@ -1430,11 +1567,13 @@
       color: #8b95a7;
       font-variant-numeric: tabular-nums;
     }
+
     .pf-legend-item {
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
+
     .pf-legend-dot {
       width: 6px;
       height: 6px;
@@ -1450,12 +1589,14 @@
       padding: 0 4px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
+
     .pf-section-title {
       font-size: 14px;
       font-weight: 700;
       color: #f8fafc;
       letter-spacing: -0.01em;
     }
+
     .pf-asset-list {
       display: flex;
       flex-direction: column;
@@ -1463,6 +1604,7 @@
       border: none;
       border-radius: 0;
     }
+
     .pf-asset-row {
       display: flex;
       align-items: center;
@@ -1474,20 +1616,29 @@
       border-radius: 12px;
       transition: background 0.14s ease;
     }
-    .pf-asset-row:hover { background: rgba(255, 255, 255, 0.035); }
-    .pf-asset-row:active { background: rgba(255, 255, 255, 0.06); }
+
+    .pf-asset-row:hover {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .pf-asset-row:active {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
     .pf-asset-left {
       display: flex;
       align-items: center;
       gap: 13px;
       min-width: 0;
     }
+
     .pf-icon-wrap {
       position: relative;
       width: 40px;
       height: 40px;
       flex-shrink: 0;
     }
+
     .pf-icon-main {
       width: 40px;
       height: 40px;
@@ -1496,6 +1647,7 @@
       align-items: center;
       justify-content: center;
     }
+
     .pf-net-badge {
       position: absolute;
       right: -2px;
@@ -1509,24 +1661,28 @@
       justify-content: center;
       overflow: hidden;
     }
+
     .pf-asset-meta {
       display: flex;
       flex-direction: column;
       gap: 2px;
       min-width: 0;
     }
+
     .pf-asset-name-row {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
+
     .pf-asset-name {
       font-size: 15px;
       font-weight: 600;
       color: #ffffff;
       letter-spacing: -0.01em;
     }
+
     .pf-net-pill {
       font-size: 10.5px;
       font-weight: 600;
@@ -1535,36 +1691,43 @@
       background: rgba(255, 255, 255, 0.06);
       color: #94a3b8;
     }
+
     .pf-asset-price {
       font-size: 12px;
       color: #64748b;
       font-variant-numeric: tabular-nums;
     }
+
     .pf-asset-right {
       display: flex;
       align-items: center;
       gap: 12px;
       flex-shrink: 0;
     }
+
     .pf-asset-values {
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+
     .pf-asset-usd {
       font-size: 15px;
       font-weight: 700;
       color: #ffffff;
     }
+
     .pf-asset-amt {
       font-size: 12px;
       color: #8b95a7;
       font-family: var(--mono);
       margin-top: 2px;
     }
+
     .pf-chevron {
       color: #475569;
       flex-shrink: 0;
     }
+
     .pf-empty-state {
       padding: 36px 18px;
       text-align: center;
@@ -1572,6 +1735,7 @@
       font-size: 13px;
       line-height: 1.6;
     }
+
     .pf-utxo-box {
       padding: 6px 10px 10px 58px;
       font-family: var(--mono);
@@ -1588,6 +1752,7 @@
       overflow: hidden !important;
       overscroll-behavior: none !important;
     }
+
     .pf-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1600,7 +1765,11 @@
       padding: 16px;
       overscroll-behavior: contain;
     }
-    .pf-modal-backdrop.open { display: flex; }
+
+    .pf-modal-backdrop.open {
+      display: flex;
+    }
+
     .pf-modal-card {
       width: 100%;
       max-width: 440px;
@@ -1617,17 +1786,20 @@
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
+
     .pf-modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
+
     .pf-modal-title-wrap {
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     .pf-modal-close {
       background: rgba(255, 255, 255, 0.06);
       border: none;
@@ -1642,7 +1814,12 @@
       align-items: center;
       justify-content: center;
     }
-    .pf-modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+
+    .pf-modal-close:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
     .pf-field-label {
       font-size: 12px;
       font-weight: 600;
@@ -1651,6 +1828,7 @@
       justify-content: space-between;
       align-items: center;
     }
+
     .pf-input {
       width: 100%;
       background: #06080d;
@@ -1663,13 +1841,18 @@
       margin-top: 6px;
       outline: none;
     }
-    .pf-input:focus { border-color: #0052FF; }
+
+    .pf-input:focus {
+      border-color: #0052FF;
+    }
+
     .pf-fee-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-top: 6px;
     }
+
     .pf-fee-btn {
       background: #06080d;
       border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1681,11 +1864,13 @@
       font-size: 11.5px;
       transition: all 0.15s ease;
     }
+
     .pf-fee-btn.active {
       background: rgba(0, 82, 255, 0.16);
       border-color: #0052FF;
       color: #fff;
     }
+
     .pf-seg-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1695,6 +1880,7 @@
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
+
     .pf-seg-tab {
       background: transparent;
       border: none;
@@ -1705,12 +1891,17 @@
       font-weight: 600;
       cursor: pointer;
     }
+
     .pf-seg-tab.active {
       background: #0052FF;
       color: #fff;
     }
+
     /* CUSTOM ASSET PICKER (ZERO NATIVE <select>) */
-    .pf-picker-wrap { position: relative; }
+    .pf-picker-wrap {
+      position: relative;
+    }
+
     .pf-picker-trigger {
       width: 100%;
       background: #06080d;
@@ -1727,11 +1918,16 @@
       text-align: left;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
+
     .pf-picker-trigger:hover {
       border-color: rgba(255, 255, 255, 0.24);
       background: #0b0f18;
     }
-    .pf-picker-trigger.open { border-color: #0052FF; }
+
+    .pf-picker-trigger.open {
+      border-color: #0052FF;
+    }
+
     .pf-picker-menu {
       display: none;
       flex-direction: column;
@@ -1749,7 +1945,11 @@
       overscroll-behavior: contain;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.88);
     }
-    .pf-picker-menu.open { display: flex; }
+
+    .pf-picker-menu.open {
+      display: flex;
+    }
+
     .pf-picker-item {
       width: 100%;
       background: transparent;
@@ -1765,16 +1965,32 @@
       text-align: left;
       transition: background 0.12s ease;
     }
-    .pf-picker-item:last-child { border-bottom: none; }
-    .pf-picker-item:hover { background: rgba(255, 255, 255, 0.05); }
-    .pf-picker-item.selected { background: rgba(0, 82, 255, 0.16); }
+
+    .pf-picker-item:last-child {
+      border-bottom: none;
+    }
+
+    .pf-picker-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pf-picker-item.selected {
+      background: rgba(0, 82, 255, 0.16);
+    }
+
     .pf-picker-icon {
       position: relative;
       width: 28px;
       height: 28px;
       flex-shrink: 0;
     }
-    .pf-picker-icon svg { width: 28px; height: 28px; display: block; }
+
+    .pf-picker-icon svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
     .pf-picker-icon .pf-net-badge {
       width: 13px;
       height: 13px;
@@ -1782,7 +1998,12 @@
       bottom: -2px;
       border-width: 1.5px;
     }
-    .pf-picker-icon .pf-net-badge svg { width: 13px; height: 13px; }
+
+    .pf-picker-icon .pf-net-badge svg {
+      width: 13px;
+      height: 13px;
+    }
+
     .pf-adv-banner {
       display: flex;
       align-items: center;
@@ -1795,6 +2016,7 @@
       font-size: 12px;
       color: #94a3b8;
     }
+
     .page-footer {
       border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
       margin-top: 28px !important;
@@ -1803,9 +2025,17 @@
       color: #475569 !important;
       text-align: center;
     }
+
     @media (max-width: 640px) {
-      .app-shell { padding: 10px 12px 28px !important; }
-      .pf-modal-backdrop { align-items: flex-end; padding: 0; }
+      .app-shell {
+        padding: 10px 12px 28px !important;
+      }
+
+      .pf-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+
       .pf-modal-card {
         max-width: 100%;
         border-radius: 24px 24px 0 0;
@@ -1815,12 +2045,22 @@
         padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
         max-height: 88vh;
       }
-      .pf-dock { gap: 8px; }
-      .pf-utxo-box { padding-left: 12px; }
-      .pf-chevron { display: none; }
+
+      .pf-dock {
+        gap: 8px;
+      }
+
+      .pf-utxo-box {
+        padding-left: 12px;
+      }
+
+      .pf-chevron {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
 
   <div class="app-shell">
@@ -1830,8 +2070,10 @@
       <a href="https://sivarexchange.com" target="_blank" class="brand-wrap" title="Sivar Exchange">
         <div class="brand-badge">
           <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
-            <path d="M42 20C42 15.0294 37.9706 11 33 11H25C19.4772 11 15 15.4772 15 21C15 26.5228 19.4772 31 25 31H39C44.5228 31 49 35.4772 49 41C49 46.5228 44.5228 51 39 51H31C26.0294 51 22 46.9706 22 42" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="32" cy="31" r="3.8" fill="#0052FF" stroke="#FFFFFF" stroke-width="1.2"/>
+            <path
+              d="M42 20C42 15.0294 37.9706 11 33 11H25C19.4772 11 15 15.4772 15 21C15 26.5228 19.4772 31 25 31H39C44.5228 31 49 35.4772 49 41C49 46.5228 44.5228 51 39 51H31C26.0294 51 22 46.9706 22 42"
+              stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="32" cy="31" r="3.8" fill="#0052FF" stroke="#FFFFFF" stroke-width="1.2" />
           </svg>
         </div>
         <div class="brand-meta">
@@ -1844,9 +2086,16 @@
           <span class="pulse-dot"></span>
           <span id="connText" data-i18n="disconnected">Sin conectar</span>
         </div>
-        <button id="pfLangBtn" type="button" class="icon-nav-btn" style="width: auto; padding: 0 10px; font-size: 11px; font-weight: 700; font-family: var(--mono); letter-spacing: 0.04em;" onclick="pfToggleLang()" title="Switch language">EN</button>
+        <button id="pfLangBtn" type="button" class="icon-nav-btn"
+          style="width: auto; padding: 0 10px; font-size: 11px; font-weight: 700; font-family: var(--mono); letter-spacing: 0.04em;"
+          onclick="pfToggleLang()" title="Switch language">EN</button>
         <button type="button" class="icon-nav-btn" onclick="pfOpenSettingsModal('keys')" title="Settings">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
         </button>
       </div>
     </header>
@@ -1854,7 +2103,9 @@
     <!-- BANNER DE RETORNO CUANDO SE ABRE MODO AVANZADO -->
     <div id="pfAdvReturnBar" class="pf-adv-banner" style="display: none;">
       <span data-i18n="advMode">Modo avanzado (PSBT offline / Firma manual)</span>
-      <button type="button" class="aux-btn" style="padding: 5px 12px; font-size: 11.5px; color: #fff; background: #0052FF; border: none;" onclick="switchSuiteTab('portfolio')" data-i18n="backToPortfolio">Volver al Portfolio</button>
+      <button type="button" class="aux-btn"
+        style="padding: 5px 12px; font-size: 11.5px; color: #fff; background: #0052FF; border: none;"
+        onclick="switchSuiteTab('portfolio')" data-i18n="backToPortfolio">Volver al Portfolio</button>
     </div>
 
     <!-- ================= PANTALLA PRINCIPAL: WALLET / PORTFOLIO ================= -->
@@ -1877,28 +2128,45 @@
           <div class="pf-dock">
             <button type="button" class="pf-dock-btn" onclick="pfOpenReceiveModal()">
               <div class="pf-dock-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17"/><path d="M17 17H7V7"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 7L7 17" />
+                  <path d="M17 17H7V7" />
+                </svg>
               </div>
               <span data-i18n="receive">Recibir</span>
             </button>
 
             <button type="button" class="pf-dock-btn primary" onclick="pfOpenDefaultSend()">
               <div class="pf-dock-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17L17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
               </div>
               <span data-i18n="send">Enviar</span>
             </button>
 
             <a class="pf-dock-btn" href="https://sivarexchange.com" target="_blank">
               <div class="pf-dock-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+                  <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
               </div>
               <span>Swap</span>
             </a>
 
             <button type="button" class="pf-dock-btn" onclick="pfOpenSettingsModal('hw')">
               <div class="pf-dock-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                  <rect x="9" y="9" width="6" height="6" />
+                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+                </svg>
               </div>
               <span>ESP32</span>
             </button>
@@ -1913,10 +2181,18 @@
               <div id="pfSegEvm" class="pf-alloc-seg" style="width: 0%; background: #627EEA;"></div>
             </div>
             <div class="pf-alloc-legend">
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #F7931A;"></span><span>Bitcoin</span><strong id="pfLegBtc" style="color:#e2e8f0;">0%</strong></span>
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #26A17B;"></span><span>Stablecoins</span><strong id="pfLegStable" style="color:#e2e8f0;">0%</strong></span>
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #9945FF;"></span><span>Solana</span><strong id="pfLegSol" style="color:#e2e8f0;">0%</strong></span>
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #627EEA;"></span><span>EVM</span><strong id="pfLegEvm" style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot"
+                  style="background: #F7931A;"></span><span>Bitcoin</span><strong id="pfLegBtc"
+                  style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot"
+                  style="background: #26A17B;"></span><span>Stablecoins</span><strong id="pfLegStable"
+                  style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot"
+                  style="background: #9945FF;"></span><span>Solana</span><strong id="pfLegSol"
+                  style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot"
+                  style="background: #627EEA;"></span><span>EVM</span><strong id="pfLegEvm"
+                  style="color:#e2e8f0;">0%</strong></span>
             </div>
           </div>
         </div>
@@ -1925,12 +2201,15 @@
         <div>
           <div class="pf-section-head">
             <span class="pf-section-title" data-i18n="assets">Activos</span>
-            <label style="font-size: 11.5px; color: #64748b; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-              <input id="pfShowZero" type="checkbox" onchange="pfRenderAssets()"> <span data-i18n="showZero">Mostrar $0</span>
+            <label
+              style="font-size: 11.5px; color: #64748b; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input id="pfShowZero" type="checkbox" onchange="pfRenderAssets()"> <span data-i18n="showZero">Mostrar
+                $0</span>
             </label>
           </div>
           <div id="pfAssetList" class="pf-asset-list">
-            <div class="pf-empty-state" data-i18n="emptyInit">Conecta tu ESP32 o configura tus direcciones públicas en Ajustes para consultar tus balances.</div>
+            <div class="pf-empty-state" data-i18n="emptyInit">Conecta tu ESP32 o configura tus direcciones públicas en
+              Ajustes para consultar tus balances.</div>
           </div>
         </div>
       </div>
@@ -1959,26 +2238,40 @@
         </div>
 
         <!-- TOOLBAR: VERIFICAR / AUDITAR DIRECCIÓN EN PANTALLA OLED (SHOW ON DEVICE) -->
-        <div class="verify-addr-card" style="background: rgba(0, 82, 255, 0.05); border: 1px solid rgba(0, 82, 255, 0.2); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
+        <div class="verify-addr-card"
+          style="background: rgba(0, 82, 255, 0.05); border: 1px solid rgba(0, 82, 255, 0.2); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+                <path d="M11 8v6M8 11h6" />
+              </svg>
               <span style="font-size: 13px; font-weight: 800; color: #fff;">Auditar Dirección en Pantalla OLED</span>
-              <span style="font-size: 10px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 2px 7px; border-radius: 5px; font-weight: 700;">Anti-Malware</span>
+              <span
+                style="font-size: 10px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 2px 7px; border-radius: 5px; font-weight: 700;">Anti-Malware</span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <label for="verifyIndexInput" style="font-size: 11px; font-family: var(--mono); color: var(--text-dim);">Índice #</label>
-              <input id="verifyIndexInput" type="number" min="0" max="99" value="0" style="width: 58px; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #38bdf8; font-family: var(--mono); font-size: 13px; font-weight: 800; padding: 6px; text-align: center;">
-              <button id="btnVerifyAddr" type="button" class="aux-btn" style="color: #38bdf8; border-color: rgba(0, 82, 255, 0.4); font-weight: 700;" onclick="requestAddressVerification()" disabled>
+              <label for="verifyIndexInput"
+                style="font-size: 11px; font-family: var(--mono); color: var(--text-dim);">Índice #</label>
+              <input id="verifyIndexInput" type="number" min="0" max="99" value="0"
+                style="width: 58px; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #38bdf8; font-family: var(--mono); font-size: 13px; font-weight: 800; padding: 6px; text-align: center;">
+              <button id="btnVerifyAddr" type="button" class="aux-btn"
+                style="color: #38bdf8; border-color: rgba(0, 82, 255, 0.4); font-weight: 700;"
+                onclick="requestAddressVerification()" disabled>
                 <span>👁️ Proyectar en ESP32</span>
               </button>
             </div>
           </div>
-          <div id="verifiedAddrResult" style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; background: rgba(0, 0, 0, 0.5); border-radius: 8px; border: 1px solid rgba(0, 82, 255, 0.3);">
+          <div id="verifiedAddrResult"
+            style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; background: rgba(0, 0, 0, 0.5); border-radius: 8px; border: 1px solid rgba(0, 82, 255, 0.3);">
             <div style="font-size: 11px; font-family: var(--mono); color: #38bdf8; word-break: break-all;">
-              <span style="color: var(--success); font-weight: 800; margin-right: 6px;">OLED ✓</span><span id="verifiedAddrText"></span>
+              <span style="color: var(--success); font-weight: 800; margin-right: 6px;">OLED ✓</span><span
+                id="verifiedAddrText"></span>
             </div>
-            <button id="btnCopyVerified" type="button" class="aux-btn" style="padding: 3px 10px; font-size: 11px; min-width: 65px;" onclick="copyVerifiedAddress()">Copiar</button>
+            <button id="btnCopyVerified" type="button" class="aux-btn"
+              style="padding: 3px 10px; font-size: 11px; min-width: 65px;"
+              onclick="copyVerifiedAddress()">Copiar</button>
           </div>
         </div>
 
@@ -1986,16 +2279,20 @@
         <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px;">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <div style="font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-              <span style="background: rgba(0, 82, 255, 0.15); border: 1px solid rgba(0, 82, 255, 0.4); color: #38bdf8; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-family: var(--mono);">BIP-174</span>
+              <span
+                style="background: rgba(0, 82, 255, 0.15); border: 1px solid rgba(0, 82, 255, 0.4); color: #38bdf8; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-family: var(--mono);">BIP-174</span>
               <span>Pegar Paquete PSBT sin firmar</span>
             </div>
           </div>
 
-          <textarea id="psbtInput" class="psbt-editor" placeholder="Pega aquí el paquete PSBT Base64 generado por BlueWallet, Sparrow o Electrum (inicia con cHNidP8...)"></textarea>
+          <textarea id="psbtInput" class="psbt-editor"
+            placeholder="Pega aquí el paquete PSBT Base64 generado por BlueWallet, Sparrow o Electrum (inicia con cHNidP8...)"></textarea>
 
           <div class="btn-row">
             <button id="btnSign" class="btn-sign" onclick="sendPSBT()" disabled>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
               <span id="btnSignText">Enviar a ESP32 y Autorizar con PIN</span>
             </button>
             <button class="aux-btn" onclick="clearFields()">Limpiar</button>
@@ -2027,7 +2324,9 @@
           <div id="resultBox" class="receipt-box">
             <div class="receipt-header">
               <div class="receipt-badge">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
                 <span>Transacción Firmada Exitosamente</span>
               </div>
               <span class="efficiency-tag">BIP-84 Native SegWit OK</span>
@@ -2038,11 +2337,14 @@
               <span>Escanear con BlueWallet / Sparrow</span>
             </div>
 
-            <textarea id="psbtOutput" readonly style="height: 60px; font-size: 11px; margin: 0;" class="psbt-editor"></textarea>
+            <textarea id="psbtOutput" readonly style="height: 60px; font-size: 11px; margin: 0;"
+              class="psbt-editor"></textarea>
 
             <div class="signed-actions">
               <button class="btn-action-primary" onclick="downloadSignedFile()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5 5-5m-5 5V3"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5 5-5m-5 5V3" />
+                </svg>
                 <span>Descargar .psbt</span>
               </button>
               <button class="aux-btn" onclick="copySigned()">
@@ -2055,19 +2357,24 @@
           </div>
 
           <!-- BROADCAST CONFIRMATION -->
-          <div id="broadcastSuccessBox" class="receipt-box" style="border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 22, 32, 0.95) 100%);">
+          <div id="broadcastSuccessBox" class="receipt-box"
+            style="border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 22, 32, 0.95) 100%);">
             <div class="receipt-header">
               <div class="receipt-badge">
                 <span>🎉</span>
                 <span>¡Transacción Transmitida a la Mempool!</span>
               </div>
-              <span style="font-size: 11px; color: var(--success); font-weight: 700;">En espera de confirmación minera</span>
+              <span style="font-size: 11px; color: var(--success); font-weight: 700;">En espera de confirmación
+                minera</span>
             </div>
             <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
-              Tu transacción ha sido emitida a la red de mineros. El formulario ha sido limpiado para proteger tus UTXOs gastados contra dobles gastos accidentales.
+              Tu transacción ha sido emitida a la red de mineros. El formulario ha sido limpiado para proteger tus UTXOs
+              gastados contra dobles gastos accidentales.
             </p>
-            <div id="txidLinkContainer" style="display: none; padding: 10px 14px; background: rgba(0, 0, 0, 0.4); border-radius: 8px; border: 1px solid var(--border); font-size: 12px; font-family: var(--mono); word-break: break-all;">
-              <span style="color: var(--text-dim);">TXID: </span><a id="txidLink" href="#" target="_blank" style="color: #60a5fa; text-decoration: underline;"></a>
+            <div id="txidLinkContainer"
+              style="display: none; padding: 10px 14px; background: rgba(0, 0, 0, 0.4); border-radius: 8px; border: 1px solid var(--border); font-size: 12px; font-family: var(--mono); word-break: break-all;">
+              <span style="color: var(--text-dim);">TXID: </span><a id="txidLink" href="#" target="_blank"
+                style="color: #60a5fa; text-decoration: underline;"></a>
             </div>
             <div style="display: flex; gap: 10px; margin-top: 6px;">
               <button class="aux-btn" onclick="closeBroadcastSuccess()">
@@ -2079,8 +2386,11 @@
 
         <!-- TERMINAL DE AUDITORÍA HARDWARE (Solo visible en Firmar Retiro) -->
         <div style="margin-top: 14px;">
-          <div style="font-size: 11px; font-weight: 700; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Log de Auditoría Hardware / Criptografía:</div>
-          <div id="logBox" class="console-terminal">Iniciando suite de hardware... Selecciona Bluetooth o USB para conectar.</div>
+          <div
+            style="font-size: 11px; font-weight: 700; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">
+            Log de Auditoría Hardware / Criptografía:</div>
+          <div id="logBox" class="console-terminal">Iniciando suite de hardware... Selecciona Bluetooth o USB para
+            conectar.</div>
         </div>
       </div>
     </section>
@@ -2091,38 +2401,58 @@
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
           <div>
             <div style="font-size: 16px; font-weight: 800; color: #fff;">Bóveda Multi-Chain · USDT / USDC</div>
-            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Mismas 12 palabras + Passphrase · Ethereum, Arbitrum, Polygon, Base, Optimism, BSC y Solana</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Mismas 12 palabras + Passphrase ·
+              Ethereum, Arbitrum, Polygon, Base, Optimism, BSC y Solana</div>
           </div>
-          <button type="button" class="aux-btn" style="background: rgba(0, 82, 255, 0.18); border-color: rgba(0, 82, 255, 0.5); color: #60a5fa; font-weight: 700;" onclick="mcRequestAccounts()">
+          <button type="button" class="aux-btn"
+            style="background: rgba(0, 82, 255, 0.18); border-color: rgba(0, 82, 255, 0.5); color: #60a5fa; font-weight: 700;"
+            onclick="mcRequestAccounts()">
             Sincronizar Direcciones (AUTH 30s)
           </button>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
-          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
-            <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase;">EVM (ETH / ARB / POL / BASE / OP / BSC)</div>
-            <div id="mcEvmAddr" style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">(Sincroniza con tu ESP32)</div>
-            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('evm')">Copiar 0x...</button>
+          <div
+            style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase;">EVM (ETH / ARB /
+              POL / BASE / OP / BSC)</div>
+            <div id="mcEvmAddr"
+              style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">
+              (Sincroniza con tu ESP32)</div>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;"
+              onclick="mcCopyAddr('evm')">Copiar 0x...</button>
           </div>
 
-          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
-            <div style="font-size: 11px; font-weight: 700; color: #a78bfa; text-transform: uppercase;">Solana (SOL / USDC / USDT SPL)</div>
-            <div id="mcSolAddr" style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">(Sincroniza con tu ESP32)</div>
-            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('sol')">Copiar Solana</button>
+          <div
+            style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #a78bfa; text-transform: uppercase;">Solana (SOL /
+              USDC / USDT SPL)</div>
+            <div id="mcSolAddr"
+              style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">
+              (Sincroniza con tu ESP32)</div>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;"
+              onclick="mcCopyAddr('sol')">Copiar Solana</button>
           </div>
         </div>
 
         <!-- ENVÍO EVM (USDC / USDT / NATIVO) -->
-        <div style="background: rgba(0, 82, 255, 0.05); border: 1px solid rgba(0, 82, 255, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+        <div
+          style="background: rgba(0, 82, 255, 0.05); border: 1px solid rgba(0, 82, 255, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-            <div style="font-size: 13px; font-weight: 800; color: #fff;">Enviar en Red EVM (Firma Offline EIP-1559 en ESP32)</div>
-            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;" onclick="mcFetchEvmBalances()">Actualizar Saldos EVM</button>
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">Enviar en Red EVM (Firma Offline EIP-1559 en
+              ESP32)</div>
+            <button type="button" class="aux-btn"
+              style="font-size: 11px; padding: 5px 10px; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;"
+              onclick="mcFetchEvmBalances()">Actualizar Saldos EVM</button>
           </div>
-          <div id="mcEvmBalancesBar" style="display: none; font-family: var(--mono); font-size: 11.5px; color: #e2e8f0; background: rgba(0,0,0,0.4); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px; padding: 8px 10px;"></div>
+          <div id="mcEvmBalancesBar"
+            style="display: none; font-family: var(--mono); font-size: 11.5px; color: #e2e8f0; background: rgba(0,0,0,0.4); border: 1px solid rgba(56,189,248,0.25); border-radius: 8px; padding: 8px 10px;">
+          </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
             <div>
               <label style="font-size: 11px; color: var(--text-dim);">Red EVM</label>
-              <select id="mcEvmChain" onchange="if(window._mcEvmAddr) mcFetchEvmBalances()" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
+              <select id="mcEvmChain" onchange="if(window._mcEvmAddr) mcFetchEvmBalances()"
+                style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
                 <option value="8453">Base (8453)</option>
                 <option value="137">Polygon (137)</option>
                 <option value="42161">Arbitrum One (42161)</option>
@@ -2133,7 +2463,8 @@
             </div>
             <div>
               <label style="font-size: 11px; color: var(--text-dim);">Activo</label>
-              <select id="mcEvmAsset" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
+              <select id="mcEvmAsset"
+                style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
                 <option value="USDC">USDC (Oficial)</option>
                 <option value="USDT">USDT (Oficial)</option>
                 <option value="NATIVE">Moneda Nativa (ETH/POL/BNB)</option>
@@ -2141,64 +2472,90 @@
             </div>
             <div>
               <label style="font-size: 11px; color: var(--text-dim);">Monto</label>
-              <input id="mcEvmAmount" type="text" placeholder="1.00" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+              <input id="mcEvmAmount" type="text" placeholder="1.00"
+                style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
             </div>
           </div>
           <div>
             <label style="font-size: 11px; color: var(--text-dim);">Dirección Destino (0x...)</label>
-            <input id="mcEvmTo" type="text" placeholder="0x..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+            <input id="mcEvmTo" type="text" placeholder="0x..."
+              style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-            <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="mcSignEvmTx()">Preparar y Firmar en ESP32 (EVM)</button>
+            <button type="button" class="aux-btn"
+              style="background: var(--blue); color: #fff; border: none; font-weight: 700;"
+              onclick="mcSignEvmTx()">Preparar y Firmar en ESP32 (EVM)</button>
             <span id="mcEvmStatusText" style="font-size: 11.5px; color: #38bdf8;"></span>
           </div>
           <details style="margin-top: 2px;">
-            <summary style="font-size: 11px; color: var(--text-dim); cursor: pointer;">Avanzado: Nonce y Gas (se calculan automáticamente al firmar)</summary>
+            <summary style="font-size: 11px; color: var(--text-dim); cursor: pointer;">Avanzado: Nonce y Gas (se
+              calculan automáticamente al firmar)</summary>
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px;">
               <div>
                 <label style="font-size: 11px; color: var(--text-dim);">Nonce</label>
-                <input id="mcEvmNonce" type="number" value="0" min="0" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
+                <input id="mcEvmNonce" type="number" value="0" min="0"
+                  style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
               </div>
               <div>
                 <label style="font-size: 11px; color: var(--text-dim);">Max Fee (Gwei)</label>
-                <input id="mcEvmMaxFee" type="text" value="1.5" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
+                <input id="mcEvmMaxFee" type="text" value="1.5"
+                  style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
               </div>
               <div>
                 <label style="font-size: 11px; color: var(--text-dim);">Priority (Gwei)</label>
-                <input id="mcEvmPrioFee" type="text" value="0.1" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
+                <input id="mcEvmPrioFee" type="text" value="0.1"
+                  style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
               </div>
             </div>
             <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
-              <label style="font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <label
+                style="font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; cursor: pointer;">
                 <input id="mcEvmAutoParams" type="checkbox" checked> Calcular Nonce y Gas automáticamente desde RPC
               </label>
-              <button type="button" class="aux-btn" style="font-size: 11px; padding: 4px 10px;" onclick="mcFetchEvmParams()">Consultar ahora</button>
+              <button type="button" class="aux-btn" style="font-size: 11px; padding: 4px 10px;"
+                onclick="mcFetchEvmParams()">Consultar ahora</button>
             </div>
           </details>
-          <div id="mcEvmResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
-            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">Transacción EVM Firmada (Raw EIP-1559):</div>
-            <div id="mcEvmSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
+          <div id="mcEvmResultBox"
+            style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
+            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">Transacción EVM
+              Firmada (Raw EIP-1559):</div>
+            <div id="mcEvmSignedHex"
+              style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
             <div style="display: flex; gap: 8px; margin-top: 8px;">
-              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcEvmSignedHex').textContent)">Copiar Raw TX</button>
-              <button type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastEvmTx()">Transmitir a la Red</button>
+              <button type="button" class="aux-btn"
+                onclick="navigator.clipboard.writeText(document.getElementById('mcEvmSignedHex').textContent)">Copiar
+                Raw TX</button>
+              <button type="button" class="aux-btn"
+                style="background: var(--success); color: #000; border: none; font-weight: 800;"
+                onclick="mcBroadcastEvmTx()">Transmitir a la Red</button>
             </div>
-            <div id="mcEvmTxLinkBox" style="display: none; margin-top: 8px; font-size: 12px; font-family: var(--mono); word-break: break-all;">
-              <span style="color: var(--text-dim);">Explorer: </span><a id="mcEvmTxLink" href="#" target="_blank" style="color: #60a5fa; text-decoration: underline;"></a>
+            <div id="mcEvmTxLinkBox"
+              style="display: none; margin-top: 8px; font-size: 12px; font-family: var(--mono); word-break: break-all;">
+              <span style="color: var(--text-dim);">Explorer: </span><a id="mcEvmTxLink" href="#" target="_blank"
+                style="color: #60a5fa; text-decoration: underline;"></a>
             </div>
           </div>
         </div>
 
         <!-- ENVÍO SOLANA (SOL / USDC / USDT SPL · ED25519 OFFLINE) -->
-        <div style="background: rgba(167, 139, 250, 0.05); border: 1px solid rgba(167, 139, 250, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+        <div
+          style="background: rgba(167, 139, 250, 0.05); border: 1px solid rgba(167, 139, 250, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-            <div style="font-size: 13px; font-weight: 800; color: #fff;">Enviar en Solana (SOL / USDC / USDT · Ed25519 en ESP32)</div>
-            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px; border-color: rgba(167, 139, 250, 0.4); color: #c4b5fd;" onclick="mcFetchSolBalances()">Actualizar Saldos Solana</button>
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">Enviar en Solana (SOL / USDC / USDT · Ed25519
+              en ESP32)</div>
+            <button type="button" class="aux-btn"
+              style="font-size: 11px; padding: 5px 10px; border-color: rgba(167, 139, 250, 0.4); color: #c4b5fd;"
+              onclick="mcFetchSolBalances()">Actualizar Saldos Solana</button>
           </div>
-          <div id="mcSolBalancesBar" style="display: none; font-family: var(--mono); font-size: 11.5px; color: #e2e8f0; background: rgba(0,0,0,0.4); border: 1px solid rgba(167,139,250,0.25); border-radius: 8px; padding: 8px 10px;"></div>
+          <div id="mcSolBalancesBar"
+            style="display: none; font-family: var(--mono); font-size: 11.5px; color: #e2e8f0; background: rgba(0,0,0,0.4); border: 1px solid rgba(167,139,250,0.25); border-radius: 8px; padding: 8px 10px;">
+          </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
             <div>
               <label style="font-size: 11px; color: var(--text-dim);">Activo Solana</label>
-              <select id="mcSolAsset" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
+              <select id="mcSolAsset"
+                style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
                 <option value="USDC">USDC (SPL Oficial)</option>
                 <option value="USDT">USDT (SPL Oficial)</option>
                 <option value="SOL">SOL (Nativo)</option>
@@ -2206,34 +2563,54 @@
             </div>
             <div>
               <label style="font-size: 11px; color: var(--text-dim);">Monto a Enviar</label>
-              <input id="mcSolAmount" type="text" placeholder="1.00" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+              <input id="mcSolAmount" type="text" placeholder="1.00"
+                style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
             </div>
           </div>
           <div>
-            <label style="font-size: 11px; color: var(--text-dim);">Dirección Destino Solana (Base58 — Phantom / Exchange / Otra Wallet)</label>
-            <input id="mcSolTo" type="text" placeholder="Ej: 5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+            <label style="font-size: 11px; color: var(--text-dim);">Dirección Destino Solana (Base58 — Phantom /
+              Exchange / Otra Wallet)</label>
+            <input id="mcSolTo" type="text" placeholder="Ej: 5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9"
+              style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-            <button type="button" class="aux-btn" style="background: #7c3aed; color: #fff; border: none; font-weight: 700;" onclick="mcBuildAndSignSolTx()">Preparar y Firmar en ESP32 (Solana)</button>
+            <button type="button" class="aux-btn"
+              style="background: #7c3aed; color: #fff; border: none; font-weight: 700;"
+              onclick="mcBuildAndSignSolTx()">Preparar y Firmar en ESP32 (Solana)</button>
             <span id="mcSolStatusText" style="font-size: 11.5px; color: #c4b5fd;"></span>
           </div>
-          <div id="mcSolAtaNotice" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #e2e8f0; line-height: 1.5;"></div>
-          <div id="mcSolResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
-            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">Transacción Solana Firmada (Ed25519):</div>
-            <div id="mcSolSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
+          <div id="mcSolAtaNotice"
+            style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #e2e8f0; line-height: 1.5;">
+          </div>
+          <div id="mcSolResultBox"
+            style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
+            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">Transacción
+              Solana Firmada (Ed25519):</div>
+            <div id="mcSolSignedHex"
+              style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
             <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcSolSignedHex').textContent)">Copiar Firma</button>
-              <button id="mcBtnBroadcastSol" type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastSolTx()">Transmitir a Solana</button>
+              <button type="button" class="aux-btn"
+                onclick="navigator.clipboard.writeText(document.getElementById('mcSolSignedHex').textContent)">Copiar
+                Firma</button>
+              <button id="mcBtnBroadcastSol" type="button" class="aux-btn"
+                style="background: var(--success); color: #000; border: none; font-weight: 800;"
+                onclick="mcBroadcastSolTx()">Transmitir a Solana</button>
             </div>
-            <div id="mcSolTxLinkBox" style="display: none; margin-top: 8px; font-size: 12px; font-family: var(--mono); word-break: break-all;">
-              <span style="color: var(--text-dim);">Solscan: </span><a id="mcSolTxLink" href="#" target="_blank" style="color: #60a5fa; text-decoration: underline;"></a>
+            <div id="mcSolTxLinkBox"
+              style="display: none; margin-top: 8px; font-size: 12px; font-family: var(--mono); word-break: break-all;">
+              <span style="color: var(--text-dim);">Solscan: </span><a id="mcSolTxLink" href="#" target="_blank"
+                style="color: #60a5fa; text-decoration: underline;"></a>
             </div>
           </div>
           <details style="margin-top: 4px;">
-            <summary style="font-size: 11px; color: var(--text-dim); cursor: pointer;">Avanzado: Firmar Hex Solana Legacy manualmente</summary>
+            <summary style="font-size: 11px; color: var(--text-dim); cursor: pointer;">Avanzado: Firmar Hex Solana
+              Legacy manualmente</summary>
             <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
-              <textarea id="mcSolMsgHex" rows="2" placeholder="Hex del mensaje Solana Legacy (SOL / SPL TransferChecked)..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; font-family: var(--mono); font-size: 11px;"></textarea>
-              <button type="button" class="aux-btn" style="align-self: flex-start;" onclick="mcSignSolMsg()">Firmar Hex en ESP32</button>
+              <textarea id="mcSolMsgHex" rows="2"
+                placeholder="Hex del mensaje Solana Legacy (SOL / SPL TransferChecked)..."
+                style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; font-family: var(--mono); font-size: 11px;"></textarea>
+              <button type="button" class="aux-btn" style="align-self: flex-start;" onclick="mcSignSolMsg()">Firmar Hex
+                en ESP32</button>
             </div>
           </details>
         </div>
@@ -2244,10 +2621,16 @@
     <section id="panelSwap" class="tab-panel">
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
         <div style="text-align: center; margin-bottom: 16px;">
-          <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: #fff;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: #38bdf8;"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          <div
+            style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: #fff;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              style="color: #38bdf8;">
+              <path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
             <span>Cold Swap In-App · SivarExchange</span>
-            <span style="font-size: 10px; background: rgba(0, 82, 255, 0.15); color: var(--blue); border: 1px solid rgba(0, 82, 255, 0.3); padding: 2px 8px; border-radius: 999px; font-weight: 700;">Sin KYC</span>
+            <span
+              style="font-size: 10px; background: rgba(0, 82, 255, 0.15); color: var(--blue); border: 1px solid rgba(0, 82, 255, 0.3); padding: 2px 8px; border-radius: 999px; font-weight: 700;">Sin
+              KYC</span>
           </div>
           <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
             Recarga tu almacenamiento en frío directamente desde más de 80 criptomonedas sin salir de la suite.
@@ -2257,25 +2640,34 @@
         <!-- MODO 100% OFFLINE (hardening anti-código-remoto en la ceremonia de firma):
              esta suite JAMÁS carga iframes ni scripts de internet. Para recargar tu cold wallet,
              copia tu dirección y canjea en sivarexchange.com desde tu navegador normal. -->
-        <div id="offlineSwapCard" style="width: 100%; max-width: 480px; background: #0c0f17; border: 1px solid var(--border-strong); border-radius: 24px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);">
+        <div id="offlineSwapCard"
+          style="width: 100%; max-width: 480px; background: #0c0f17; border: 1px solid var(--border-strong); border-radius: 24px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);">
           <div style="font-size: 34px; line-height: 1;">🔌</div>
           <div style="font-size: 15px; font-weight: 800; color: #fff; margin-top: 10px;">Suite en modo offline</div>
           <p style="font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 8px;">
-            Por seguridad, esta suite de firma <b>no carga contenido de internet</b> — tu ceremonia de firma es 100% local e inmutable.<br><br>
+            Por seguridad, esta suite de firma <b>no carga contenido de internet</b> — tu ceremonia de firma es 100%
+            local e inmutable.<br><br>
             <b>¿Quieres recargar tu cold wallet?</b><br>
             1. Copia tu dirección de depósito abajo<br>
             2. Ábrela en <b>sivarexchange.com</b> desde tu navegador normal<br>
             3. Paga el pedido — los sats llegan directo a tu frío, sin custodia
           </p>
-          <div id="offlineSwapAddr" style="font-family: monospace; font-size: 11px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,.35); border: 1px dashed rgba(56,189,248,.35); border-radius: 12px; padding: 10px 12px; margin-top: 12px;">(conecta tu wallet para ver la dirección)</div>
-          <button type="button" onclick="copyOfflineSwapAddress()" style="margin-top: 12px; background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 10px 22px; font-weight: 700; font-size: 12px; cursor: pointer;">📋 Copiar dirección</button>
+          <div id="offlineSwapAddr"
+            style="font-family: monospace; font-size: 11px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,.35); border: 1px dashed rgba(56,189,248,.35); border-radius: 12px; padding: 10px 12px; margin-top: 12px;">
+            (conecta tu wallet para ver la dirección)</div>
+          <button type="button" onclick="copyOfflineSwapAddress()"
+            style="margin-top: 12px; background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 10px 22px; font-weight: 700; font-size: 12px; cursor: pointer;">📋
+            Copiar dirección</button>
           <p style="font-size: 10.5px; color: var(--text-dim); margin-top: 14px; line-height: 1.5;">
-            🔒 Intercambio no custodial en <b>SivarExchange.com</b> · 80+ criptomonedas · Sin KYC · Los fondos se liquidan on-chain directo a la dirección que ingreses.
+            🔒 Intercambio no custodial en <b>SivarExchange.com</b> · 80+ criptomonedas · Sin KYC · Los fondos se
+            liquidan on-chain directo a la dirección que ingreses.
           </p>
         </div>
 
-        <p style="font-size: 11px; color: var(--text-dim); text-align: center; line-height: 1.5; margin-top: 14px; max-width: 480px;">
-          🔒 Intercambio no custodial provisto por <b>SivarExchange.com</b>. Los fondos se liquidan on-chain directamente hacia la dirección que ingreses en el pedido.
+        <p
+          style="font-size: 11px; color: var(--text-dim); text-align: center; line-height: 1.5; margin-top: 14px; max-width: 480px;">
+          🔒 Intercambio no custodial provisto por <b>SivarExchange.com</b>. Los fondos se liquidan on-chain
+          directamente hacia la dirección que ingreses en el pedido.
         </p>
       </div>
     </section>
@@ -2285,7 +2677,8 @@
     <!-- FOOTER INSTITUCIONAL -->
     <footer class="page-footer">
       <div data-i18n="footerL1">Sivar Cold Wallet Suite · Soberanía financiera desde El Salvador.</div>
-      <div data-i18n="footerL2">Tus llaves privadas nunca salen del ESP32 · Bitcoin PSBT 100% offline · Portfolio y envíos automáticos consultan RPCs públicos.</div>
+      <div data-i18n="footerL2">Tus llaves privadas nunca salen del ESP32 · Bitcoin PSBT 100% offline · Portfolio y
+        envíos automáticos consultan RPCs públicos.</div>
     </footer>
 
   </div>
@@ -2295,22 +2688,30 @@
     <div class="pf-modal-card">
       <div class="pf-modal-header">
         <div class="pf-modal-title-wrap">
-          <div style="font-size: 15px; font-weight: 800; color: #fff;" data-i18n="recTitle">Recibir en Sivar Cold Wallet</div>
+          <div style="font-size: 15px; font-weight: 800; color: #fff;" data-i18n="recTitle">Recibir en Sivar Cold Wallet
+          </div>
         </div>
         <button type="button" class="pf-modal-close" onclick="pfCloseReceiveModal()">×</button>
       </div>
       <div class="pf-seg-tabs">
-        <button type="button" class="pf-seg-tab active" data-rec="btc" onclick="pfSelectReceiveTab('btc')">Bitcoin</button>
+        <button type="button" class="pf-seg-tab active" data-rec="btc"
+          onclick="pfSelectReceiveTab('btc')">Bitcoin</button>
         <button type="button" class="pf-seg-tab" data-rec="sol" onclick="pfSelectReceiveTab('sol')">Solana</button>
         <button type="button" class="pf-seg-tab" data-rec="evm" onclick="pfSelectReceiveTab('evm')">EVM (6)</button>
       </div>
       <div id="pfRecSubtitle" style="font-size: 11.5px; color: var(--text-muted); text-align: center;"></div>
       <div style="display: flex; justify-content: center; padding: 8px 0;">
-        <div id="pfRecQrBox" style="background: #fff; padding: 12px; border-radius: 14px; min-width: 196px; min-height: 196px; display: flex; align-items: center; justify-content: center;"></div>
+        <div id="pfRecQrBox"
+          style="background: #fff; padding: 12px; border-radius: 14px; min-width: 196px; min-height: 196px; display: flex; align-items: center; justify-content: center;">
+        </div>
       </div>
-      <div id="pfRecAddrText" style="font-family: var(--mono); font-size: 12px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center;"></div>
+      <div id="pfRecAddrText"
+        style="font-family: var(--mono); font-size: 12px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center;">
+      </div>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfCopyReceiveAddr()" data-i18n="copyAddr">Copiar Dirección</button>
+        <button type="button" class="aux-btn"
+          style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 700;"
+          onclick="pfCopyReceiveAddr()" data-i18n="copyAddr">Copiar Dirección</button>
         <button type="button" class="aux-btn" onclick="pfCloseReceiveModal()" data-i18n="close">Cerrar</button>
       </div>
     </div>
@@ -2324,27 +2725,34 @@
           <div id="pfSendIcon" class="pf-icon-wrap"></div>
           <div>
             <div id="pfSendTitle" style="font-size: 15px; font-weight: 700; color: #fff;">Enviar</div>
-            <div id="pfSendAvail" style="font-size: 11.5px; color: var(--text-muted); font-family: var(--mono);">Disponible: 0</div>
+            <div id="pfSendAvail" style="font-size: 11.5px; color: var(--text-muted); font-family: var(--mono);">
+              Disponible: 0</div>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 6px;">
-          <a id="pfSendExpLink" href="#" target="_blank" class="aux-btn" style="padding: 5px 9px; font-size: 11px; text-decoration: none;">Explorer</a>
+          <a id="pfSendExpLink" href="#" target="_blank" class="aux-btn"
+            style="padding: 5px 9px; font-size: 11px; text-decoration: none;">Explorer</a>
           <button type="button" class="pf-modal-close" onclick="pfCloseSendModal()">×</button>
         </div>
       </div>
 
       <div id="pfSendAssetPickerWrap" class="pf-picker-wrap" style="display: none;">
         <div class="pf-field-label"><span data-i18n="assetToSend">Activo a enviar</span></div>
-        <button id="pfSendPickerTrigger" type="button" class="pf-picker-trigger" onclick="pfToggleSendPicker()"></button>
+        <button id="pfSendPickerTrigger" type="button" class="pf-picker-trigger"
+          onclick="pfToggleSendPicker()"></button>
         <div id="pfSendPickerMenu" class="pf-picker-menu"></div>
       </div>
 
       <!-- BARRA CONEXIÓN ESP32 SI ESTÁ DESCONECTADO -->
-      <div id="pfSendConnBar" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 10px 12px; flex-direction: column; gap: 8px;">
-        <div style="font-size: 11.5px; color: #fbbf24; font-weight: 700;" data-i18n="connectPrompt">Conecta tu Sivar Cold Wallet (ESP32) para firmar esta transacción:</div>
+      <div id="pfSendConnBar"
+        style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 10px 12px; flex-direction: column; gap: 8px;">
+        <div style="font-size: 11.5px; color: #fbbf24; font-weight: 700;" data-i18n="connectPrompt">Conecta tu Sivar
+          Cold Wallet (ESP32) para firmar esta transacción:</div>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleUsb()" data-i18n="connectUsb">Conectar USB</button>
-          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleBle()" data-i18n="connectBle">Conectar Bluetooth</button>
+          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;"
+            onclick="toggleUsb()" data-i18n="connectUsb">Conectar USB</button>
+          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;"
+            onclick="toggleBle()" data-i18n="connectBle">Conectar Bluetooth</button>
         </div>
       </div>
 
@@ -2353,16 +2761,21 @@
           <span data-i18n="destAddr">Dirección Destino</span>
           <span id="pfSendNetTag" style="color: #60a5fa;"></span>
         </div>
-        <input id="pfSendDest" class="pf-input" type="text" placeholder="Dirección destino..." oninput="pfOnSendInputChange()">
+        <input id="pfSendDest" class="pf-input" type="text" placeholder="Dirección destino..."
+          oninput="pfOnSendInputChange()">
       </div>
 
       <div>
         <div class="pf-field-label">
           <span data-i18n="amount">Monto</span>
-          <button type="button" style="background: none; border: none; color: #38bdf8; font-size: 11px; font-weight: 700; cursor: pointer;" onclick="pfFillSendMax()" data-i18n="useMax">Usar Máximo</button>
+          <button type="button"
+            style="background: none; border: none; color: #38bdf8; font-size: 11px; font-weight: 700; cursor: pointer;"
+            onclick="pfFillSendMax()" data-i18n="useMax">Usar Máximo</button>
         </div>
         <input id="pfSendAmt" class="pf-input" type="text" placeholder="0.00" oninput="pfOnSendInputChange()">
-        <div id="pfSendUsdHint" style="font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-top: 4px;">≈ $0.00 USD</div>
+        <div id="pfSendUsdHint"
+          style="font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-top: 4px;">≈ $0.00 USD
+        </div>
       </div>
 
       <!-- SELECTOR DE COMISIÓN SOLO PARA BITCOIN -->
@@ -2372,27 +2785,47 @@
           <span id="pfSendBtcFeeEst" style="color: #94a3b8; font-family: var(--mono);"></span>
         </div>
         <div class="pf-fee-grid">
-          <button type="button" class="pf-fee-btn" data-fee="hour" onclick="pfSelectBtcFee('hour')"><div style="font-weight:700;" data-i18n="feeEco">Económico</div><div id="pfFeeHour">-- sat/vB</div></button>
-          <button type="button" class="pf-fee-btn active" data-fee="half" onclick="pfSelectBtcFee('half')"><div style="font-weight:700;" data-i18n="feeStd">Normal</div><div id="pfFeeHalf">-- sat/vB</div></button>
-          <button type="button" class="pf-fee-btn" data-fee="fast" onclick="pfSelectBtcFee('fast')"><div style="font-weight:700;" data-i18n="feeFast">Rápido</div><div id="pfFeeFast">-- sat/vB</div></button>
+          <button type="button" class="pf-fee-btn" data-fee="hour" onclick="pfSelectBtcFee('hour')">
+            <div style="font-weight:700;" data-i18n="feeEco">Económico</div>
+            <div id="pfFeeHour">-- sat/vB</div>
+          </button>
+          <button type="button" class="pf-fee-btn active" data-fee="half" onclick="pfSelectBtcFee('half')">
+            <div style="font-weight:700;" data-i18n="feeStd">Normal</div>
+            <div id="pfFeeHalf">-- sat/vB</div>
+          </button>
+          <button type="button" class="pf-fee-btn" data-fee="fast" onclick="pfSelectBtcFee('fast')">
+            <div style="font-weight:700;" data-i18n="feeFast">Rápido</div>
+            <div id="pfFeeFast">-- sat/vB</div>
+          </button>
         </div>
       </div>
 
       <!-- AVISO ATA SOLANA -->
-      <div id="pfSendAtaBox" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11px; color: #e2e8f0; line-height: 1.5;"></div>
+      <div id="pfSendAtaBox"
+        style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11px; color: #e2e8f0; line-height: 1.5;">
+      </div>
 
       <!-- ESTADO EN VIVO -->
-      <div id="pfSendStatus" style="display: none; background: rgba(0, 82, 255, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #e2e8f0; line-height: 1.5;"></div>
+      <div id="pfSendStatus"
+        style="display: none; background: rgba(0, 82, 255, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #e2e8f0; line-height: 1.5;">
+      </div>
 
       <!-- RESULTADO TXID -->
-      <div id="pfSendResult" style="display: none; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; padding: 12px; font-size: 12px; color: #fff; line-height: 1.5;">
-        <div style="font-weight: 800; color: #34d399; margin-bottom: 4px;" data-i18n="txSentOk">Transacción Transmitida con Éxito</div>
-        <div id="pfSendTxidText" style="font-family: var(--mono); font-size: 11px; word-break: break-all; color: #cbd5e1;"></div>
-        <a id="pfSendTxidLink" href="#" target="_blank" style="display: inline-block; margin-top: 8px; color: #60a5fa; text-decoration: underline; font-weight: 700;" data-i18n="viewExplorer">Ver transacción en el Explorador</a>
+      <div id="pfSendResult"
+        style="display: none; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; padding: 12px; font-size: 12px; color: #fff; line-height: 1.5;">
+        <div style="font-weight: 800; color: #34d399; margin-bottom: 4px;" data-i18n="txSentOk">Transacción Transmitida
+          con Éxito</div>
+        <div id="pfSendTxidText"
+          style="font-family: var(--mono); font-size: 11px; word-break: break-all; color: #cbd5e1;"></div>
+        <a id="pfSendTxidLink" href="#" target="_blank"
+          style="display: inline-block; margin-top: 8px; color: #60a5fa; text-decoration: underline; font-weight: 700;"
+          data-i18n="viewExplorer">Ver transacción en el Explorador</a>
       </div>
 
       <div style="display: flex; gap: 8px; margin-top: 2px;">
-        <button id="pfSendSubmitBtn" type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 800; padding: 11px;" onclick="pfSubmitSendModal()" data-i18n="signAndSend">Firmar en ESP32 y Enviar</button>
+        <button id="pfSendSubmitBtn" type="button" class="aux-btn"
+          style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 800; padding: 11px;"
+          onclick="pfSubmitSendModal()" data-i18n="signAndSend">Firmar en ESP32 y Enviar</button>
         <button type="button" class="aux-btn" onclick="pfCloseSendModal()" data-i18n="cancel">Cancelar</button>
       </div>
     </div>
@@ -2402,13 +2835,15 @@
   <div id="pfSettingsModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseSettingsModal()">
     <div class="pf-modal-card">
       <div class="pf-modal-header">
-        <div style="font-size: 15px; font-weight: 700; color: #fff;" data-i18n="settingsTitle">Sivar Cold · Hardware y Ajustes</div>
+        <div style="font-size: 15px; font-weight: 700; color: #fff;" data-i18n="settingsTitle">Sivar Cold · Hardware y
+          Ajustes</div>
         <button type="button" class="pf-modal-close" onclick="pfCloseSettingsModal()">×</button>
       </div>
 
       <div class="pf-seg-tabs" style="grid-template-columns: repeat(2, 1fr);">
         <button type="button" class="pf-seg-tab active" data-set="hw" onclick="pfSelectSettingsTab('hw')">ESP32</button>
-        <button type="button" class="pf-seg-tab" data-set="keys" onclick="pfSelectSettingsTab('keys')" data-i18n="watchOnlyTab">Watch-Only y RPC</button>
+        <button type="button" class="pf-seg-tab" data-set="keys" onclick="pfSelectSettingsTab('keys')"
+          data-i18n="watchOnlyTab">Watch-Only y RPC</button>
       </div>
 
       <!-- TAB HARDWARE -->
@@ -2417,15 +2852,23 @@
           Conecta tu Sivar Cold Wallet para sincronizar direcciones o firmar transacciones de Bitcoin, Solana y EVM.
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-          <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;" onclick="toggleUsb()">USB Serial</button>
-          <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;" onclick="toggleBle()">Bluetooth BLE</button>
+          <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;"
+            onclick="toggleUsb()">USB Serial</button>
+          <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;"
+            onclick="toggleBle()">Bluetooth BLE</button>
         </div>
-        <button type="button" class="aux-btn" style="background: #0052FF; color: #fff; border: none; padding: 11px; font-weight: 700;" onclick="pfSyncFromEsp32()" data-i18n="syncAuth">Sincronizar direcciones (AUTH 30s)</button>
-        <div style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
-          <div style="font-size: 11.5px; color: #64748b;" data-i18n="advTools">Herramientas avanzadas (uso 100% offline)</div>
+        <button type="button" class="aux-btn"
+          style="background: #0052FF; color: #fff; border: none; padding: 11px; font-weight: 700;"
+          onclick="pfSyncFromEsp32()" data-i18n="syncAuth">Sincronizar direcciones (AUTH 30s)</button>
+        <div
+          style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 11.5px; color: #64748b;" data-i18n="advTools">Herramientas avanzadas (uso 100% offline)
+          </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <button type="button" class="aux-btn" style="font-size: 11.5px;" onclick="pfCloseSettingsModal(); switchSuiteTab('sign')">PSBT Offline (BTC)</button>
-            <button type="button" class="aux-btn" style="font-size: 11.5px;" onclick="pfCloseSettingsModal(); switchSuiteTab('mc')" data-i18n="manualEvmSol">EVM / SOL Manual</button>
+            <button type="button" class="aux-btn" style="font-size: 11.5px;"
+              onclick="pfCloseSettingsModal(); switchSuiteTab('sign')">PSBT Offline (BTC)</button>
+            <button type="button" class="aux-btn" style="font-size: 11.5px;"
+              onclick="pfCloseSettingsModal(); switchSuiteTab('mc')" data-i18n="manualEvmSol">EVM / SOL Manual</button>
           </div>
         </div>
       </div>
@@ -2433,27 +2876,43 @@
       <!-- TAB WATCH-ONLY & RPC -->
       <div id="pfSetKeysPanel" style="display: none; flex-direction: column; gap: 10px;">
         <div>
-          <div class="pf-field-label"><span>Bitcoin ZPUB (BIP-84)</span></div>
-          <input id="pfInputZpub" class="pf-input" type="text" placeholder="zpub6...">
+          <div class="pf-field-label">
+            <span>Bitcoin ZPUB (BIP-84)</span>
+            <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputZpub', this)" data-i18n="reveal">Mostrar</button>
+          </div>
+          <input id="pfInputZpub" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="zpub6...">
         </div>
         <div>
-          <div class="pf-field-label"><span data-i18n="evmAddrLabel">Dirección EVM (0x...)</span></div>
-          <input id="pfInputEvm" class="pf-input" type="text" placeholder="0x...">
+          <div class="pf-field-label">
+            <span data-i18n="evmAddrLabel">Dirección EVM (0x...)</span>
+            <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputEvm', this)" data-i18n="reveal">Mostrar</button>
+          </div>
+          <input id="pfInputEvm" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="0x...">
         </div>
         <div>
-          <div class="pf-field-label"><span data-i18n="solAddrLabel">Dirección Solana (Base58)</span></div>
-          <input id="pfInputSol" class="pf-input" type="text" placeholder="Solana...">
+          <div class="pf-field-label">
+            <span data-i18n="solAddrLabel">Dirección Solana (Base58)</span>
+            <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputSol', this)" data-i18n="reveal">Mostrar</button>
+          </div>
+          <input id="pfInputSol" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="Solana...">
         </div>
         <div>
-          <div class="pf-field-label"><span data-i18n="solRpcLabel">RPC Solana personalizado (Opcional)</span></div>
-          <input id="pfInputSolRpc" class="pf-input" type="text" placeholder="https://solana-rpc.publicnode.com">
+          <div class="pf-field-label">
+            <span data-i18n="solRpcLabel">RPC Solana personalizado (Opcional)</span>
+            <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputSolRpc', this)" data-i18n="reveal">Mostrar</button>
+          </div>
+          <input id="pfInputSolRpc" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="https://solana-rpc.publicnode.com">
         </div>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="aux-btn" style="flex: 1; background: #0052FF; color: #fff; border: none; padding: 10px; font-weight: 700;" onclick="pfSaveAndRefresh(); pfCloseSettingsModal()" data-i18n="saveAndRefresh">Guardar y Consultar</button>
-          <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);" onclick="pfClearSaved()" data-i18n="clear">Borrar</button>
+          <button type="button" class="aux-btn"
+            style="flex: 1; background: #0052FF; color: #fff; border: none; padding: 10px; font-weight: 700;"
+            onclick="pfSaveAndRefresh(); pfCloseSettingsModal()" data-i18n="saveAndRefresh">Guardar y Consultar</button>
+          <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);"
+            onclick="pfClearSaved()" data-i18n="clear">Borrar</button>
         </div>
         <div style="font-size: 11px; color: #64748b; line-height: 1.5;" data-i18n="watchOnlyNote">
-          Solo lectura: nunca ingreses tus 12 palabras ni passphrase aquí. Tus direcciones públicas solo se guardan en este navegador.
+          Solo lectura: nunca ingreses tus 12 palabras ni passphrase aquí. Tus direcciones públicas solo se guardan en
+          este navegador.
         </div>
       </div>
     </div>
@@ -2509,7 +2968,7 @@
       if (savePref) {
         try {
           localStorage.setItem('sivar_suite_active_tab', tab);
-        } catch(e) {}
+        } catch (e) { }
       }
     }
 
@@ -2525,7 +2984,7 @@
       try {
         const latest = localStorage.getItem('sivar_cold_wallet_address') || savedColdAddress || '';
         if (latest !== savedColdAddress) savedColdAddress = latest; // refrescar siempre al abrir la pestaña
-      } catch (e) {}
+      } catch (e) { }
       if (savedColdAddress && savedColdAddress.length > 20) {
         el.textContent = savedColdAddress;
       } else {
@@ -2839,9 +3298,9 @@
 
     async function disconnectUsb() {
       keepUsbReading = false;
-      if (usbReader) { try { await usbReader.cancel(); } catch(e){} }
-      if (usbWriter) { try { usbWriter.releaseLock(); } catch(e){} }
-      if (usbPort) { try { await usbPort.close(); } catch(e){} }
+      if (usbReader) { try { await usbReader.cancel(); } catch (e) { } }
+      if (usbWriter) { try { usbWriter.releaseLock(); } catch (e) { } }
+      if (usbPort) { try { await usbPort.close(); } catch (e) { } }
       usbPort = null; usbReader = null; usbWriter = null;
       setDisconnectedUI();
     }
@@ -2862,7 +3321,7 @@
             for (let l of lines) handleLine(l.trim());
           }
         }
-      } catch(err) {
+      } catch (err) {
         log("Lectura USB interrumpida: " + err.message);
       } finally {
         usbReader.releaseLock();
@@ -2929,7 +3388,7 @@
               correctLevel: QRCode.CorrectLevel.L
             });
           }
-        } catch (err) {}
+        } catch (err) { }
 
         log("✅ Transacción firmada recibida correctamente.");
       } else if (line.startsWith("ADDR:")) {
@@ -3219,12 +3678,12 @@
     // MULTI-CHAIN (EVM EIP-1559 + SOLANA ED25519) — PURO JS OFFLINE
     // =========================================================================
     const MC_EVM_CHAINS = {
-      "1":     { name: "Ethereum", native: "ETH", explorer: "https://etherscan.io/tx/", rpc: "https://ethereum-rpc.publicnode.com", usdc: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6], usdt: ["0xdAC17F958D2ee523a2206206994597C13D831ec7", 6] },
+      "1": { name: "Ethereum", native: "ETH", explorer: "https://etherscan.io/tx/", rpc: "https://ethereum-rpc.publicnode.com", usdc: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6], usdt: ["0xdAC17F958D2ee523a2206206994597C13D831ec7", 6] },
       "42161": { name: "Arbitrum", native: "ETH", explorer: "https://arbiscan.io/tx/", rpc: "https://arbitrum-one-rpc.publicnode.com", usdc: ["0xaf88d065e77c8cC2239327C5EDb3A432268e5831", 6], usdt: ["0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", 6] },
-      "137":   { name: "Polygon",  native: "POL", explorer: "https://polygonscan.com/tx/", rpc: "https://polygon-bor-rpc.publicnode.com", usdc: ["0x3c499c542cEF5E3811e1192ce70d8cc03d5c3359", 6], usdt: ["0xc2132D05D31c914a87C6611C10748AEb04B58e8F", 6] },
-      "8453":  { name: "Base",     native: "ETH", explorer: "https://basescan.org/tx/", rpc: "https://base-rpc.publicnode.com", usdc: ["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", 6], usdt: ["0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", 6] },
-      "10":    { name: "Optimism", native: "ETH", explorer: "https://optimistic.etherscan.io/tx/", rpc: "https://optimism-rpc.publicnode.com", usdc: ["0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", 6], usdt: ["0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", 6] },
-      "56":    { name: "BSC",      native: "BNB", explorer: "https://bscscan.com/tx/", rpc: "https://bsc-rpc.publicnode.com", usdc: ["0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", 18], usdt: ["0x55d398326f99059fF775485246999027B3197955", 18] },
+      "137": { name: "Polygon", native: "POL", explorer: "https://polygonscan.com/tx/", rpc: "https://polygon-bor-rpc.publicnode.com", usdc: ["0x3c499c542cEF5E3811e1192ce70d8cc03d5c3359", 6], usdt: ["0xc2132D05D31c914a87C6611C10748AEb04B58e8F", 6] },
+      "8453": { name: "Base", native: "ETH", explorer: "https://basescan.org/tx/", rpc: "https://base-rpc.publicnode.com", usdc: ["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", 6], usdt: ["0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", 6] },
+      "10": { name: "Optimism", native: "ETH", explorer: "https://optimistic.etherscan.io/tx/", rpc: "https://optimism-rpc.publicnode.com", usdc: ["0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", 6], usdt: ["0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", 6] },
+      "56": { name: "BSC", native: "BNB", explorer: "https://bscscan.com/tx/", rpc: "https://bsc-rpc.publicnode.com", usdc: ["0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", 18], usdt: ["0x55d398326f99059fF775485246999027B3197955", 18] },
     };
 
     let _mcPendingEvmFields = null;
@@ -3332,7 +3791,7 @@
         });
         const arr = await r.json();
         const byId = Object.fromEntries(arr.map(x => [x.id, x]));
-        const nat  = mcFormatUnits(byId[1]?.result, 18, 5);
+        const nat = mcFormatUnits(byId[1]?.result, 18, 5);
         const usdc = mcFormatUnits(byId[2]?.result, cfg.usdc[1], 2);
         const usdt = mcFormatUnits(byId[3]?.result, cfg.usdt[1], 2);
         if (bar) bar.textContent = `Saldos ${cfg.name}: ${cfg.native} ${nat}  |  USDC ${usdc}  |  USDT ${usdt}`;
@@ -3515,8 +3974,8 @@
     }
     const MC_SOL_RPC = "https://solana-rpc.publicnode.com";
     const MC_SOL_SYSTEM_PROG = "11111111111111111111111111111111";
-    const MC_SOL_TOKEN_PROG  = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-    const MC_SOL_ATA_PROG    = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
+    const MC_SOL_TOKEN_PROG = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+    const MC_SOL_ATA_PROG = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
     const MC_SOL_MINTS = {
       USDC: { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", decimals: 6 },
       USDT: { mint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", decimals: 6 }
@@ -3551,16 +4010,16 @@
     // SHA-256 puro JS (funciona incluso en file:// sin crypto.subtle)
     function mcSha256(msg) {
       const K = [
-        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
-        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
-        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
-        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
-        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
-        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
-        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
       ];
-      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
       const bitLen = msg.length * 8;
       const padLen = ((msg.length + 9 + 63) & ~63);
       const buf = new Uint8Array(padLen);
@@ -3574,11 +4033,11 @@
       for (let off = 0; off < padLen; off += 64) {
         for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
         for (let i = 16; i < 64; i++) {
-          const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
-          const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
-          W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+          const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+          const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
         }
-        let [a,b,c,d,e,f,g,h] = H;
+        let [a, b, c, d, e, f, g, h] = H;
         for (let i = 0; i < 64; i++) {
           const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
           const ch = (e & f) ^ (~e & g);
@@ -3589,7 +4048,7 @@
           h = g; g = f; f = e; e = (d + t1) >>> 0;
           d = c; c = b; b = a; a = (t1 + t2) >>> 0;
         }
-        H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+        H = [(H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0, (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0];
       }
       const out = new Uint8Array(32);
       const odv = new DataView(out.buffer);
@@ -3740,7 +4199,7 @@
         const arr = await r.json();
         const byId = Object.fromEntries(arr.map(x => [x.id, x]));
         if (byId[1]?.error) throw new Error(byId[1].error.message);
-        const sol  = ((byId[1]?.result?.value || 0) / 1e9).toFixed(4);
+        const sol = ((byId[1]?.result?.value || 0) / 1e9).toFixed(4);
         const usdc = byId[2]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0.00";
         const usdt = byId[3]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0.00";
         if (bar) bar.textContent = `Saldos Solana: SOL ${sol}  |  USDC ${usdc}  |  USDT ${usdt}`;
@@ -3965,10 +4424,10 @@
     // 100% PURO JS — SOLO LECTURA (SIN LLAVES PRIVADAS)
     // =========================================================================
     function pfRipemd160(msg) {
-      const r1 = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15, 7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8, 3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12, 1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2, 4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13];
-      const r2 = [5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12, 6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2, 15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13, 8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14, 12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11];
-      const s1 = [11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8, 7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12, 11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5, 11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12, 9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6];
-      const s2 = [8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6, 9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11, 9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5, 15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8, 8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+      const r1 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 7, 4, 13, 1, 10, 6, 15, 3, 12, 0, 9, 5, 2, 14, 11, 8, 3, 10, 14, 4, 9, 15, 8, 1, 2, 7, 0, 6, 13, 11, 5, 12, 1, 9, 11, 10, 0, 8, 12, 4, 13, 3, 7, 15, 14, 5, 6, 2, 4, 0, 5, 9, 7, 12, 2, 10, 14, 1, 3, 8, 11, 6, 15, 13];
+      const r2 = [5, 14, 7, 0, 9, 2, 11, 4, 13, 6, 15, 8, 1, 10, 3, 12, 6, 11, 3, 7, 0, 13, 5, 10, 14, 15, 8, 12, 4, 9, 1, 2, 15, 5, 1, 3, 7, 14, 6, 9, 11, 8, 12, 2, 10, 0, 4, 13, 8, 6, 4, 1, 3, 11, 15, 0, 5, 12, 2, 13, 9, 7, 10, 14, 12, 15, 10, 4, 1, 5, 8, 7, 6, 2, 13, 14, 0, 3, 9, 11];
+      const s1 = [11, 14, 15, 12, 5, 8, 7, 9, 11, 13, 14, 15, 6, 7, 9, 8, 7, 6, 8, 13, 11, 9, 7, 15, 7, 12, 15, 9, 11, 7, 13, 12, 11, 13, 6, 7, 14, 9, 13, 15, 14, 8, 13, 6, 5, 12, 7, 5, 11, 12, 14, 15, 14, 15, 9, 8, 9, 14, 5, 6, 8, 6, 5, 12, 9, 15, 5, 11, 6, 8, 13, 12, 5, 12, 13, 14, 11, 8, 5, 6];
+      const s2 = [8, 9, 9, 11, 13, 15, 15, 5, 7, 7, 8, 11, 14, 14, 12, 6, 9, 13, 15, 7, 12, 8, 9, 11, 7, 7, 12, 7, 6, 15, 13, 11, 9, 7, 15, 11, 8, 6, 6, 14, 12, 13, 5, 14, 13, 13, 7, 5, 15, 5, 8, 11, 14, 14, 6, 14, 6, 9, 12, 9, 12, 5, 15, 8, 8, 5, 12, 9, 12, 5, 14, 6, 8, 13, 6, 5, 15, 13, 11, 11];
       const rotl = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
       const f = (j, x, y, z) => j < 16 ? (x ^ y ^ z) : j < 32 ? ((x & y) | (~x & z)) : j < 48 ? ((x | ~y) ^ z) : j < 64 ? ((x & z) | (y & ~z)) : (x ^ (y | ~z));
       const K1 = j => j < 16 ? 0 : j < 32 ? 0x5a827999 : j < 48 ? 0x6ed9eba1 : j < 64 ? 0x8f1bbcdc : 0xa953fd4e;
@@ -3997,7 +4456,7 @@
         h3 = (h4 + a1 + b2) >>> 0; h4 = (h0 + b1 + c2) >>> 0; h0 = t;
       }
       const out = new Uint8Array(20); const odv = new DataView(out.buffer);
-      [h0,h1,h2,h3,h4].forEach((v, i) => odv.setUint32(i * 4, v, true));
+      [h0, h1, h2, h3, h4].forEach((v, i) => odv.setUint32(i * 4, v, true));
       return out;
     }
 
@@ -4061,8 +4520,8 @@
       if (bits > 0) data5.push((acc << (5 - bits)) & 31);
       const hrp = "bc";
       const exp = [...[...hrp].map(c => c.charCodeAt(0) >> 5), 0, ...[...hrp].map(c => c.charCodeAt(0) & 31)];
-      const pm = polymod([...exp, ...data5, 0,0,0,0,0,0]) ^ 1;
-      const chk = [0,1,2,3,4,5].map(i => (pm >> (5 * (5 - i))) & 31);
+      const pm = polymod([...exp, ...data5, 0, 0, 0, 0, 0, 0]) ^ 1;
+      const chk = [0, 1, 2, 3, 4, 5].map(i => (pm >> (5 * (5 - i))) & 31);
       return hrp + "1" + [...data5, ...chk].map(d => CS[d]).join("");
     }
     async function pfCkdPub(pub33, chain32, index) {
@@ -4151,22 +4610,22 @@
     // LOGOS VECTORIALES OFICIALES (SVG INLINE — ZERO CDN, ZERO EMOJIS)
     // =========================================================================
     const PF_COIN_ICONS = {
-      BTC:  `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#F7931A"/><path fill="#FFF" fill-rule="nonzero" d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"/></g></svg>`,
-      ETH:  `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#627EEA"/><g fill="#FFF" fill-rule="nonzero"><path fill-opacity=".602" d="M16.498 4v8.87l7.497 3.35z"/><path d="M16.498 4L9 16.22l7.498-3.35z"/><path fill-opacity=".602" d="M16.498 21.968v6.027L24 17.616z"/><path d="M16.498 27.995v-6.028L9 17.616z"/><path fill-opacity=".2" d="M16.498 20.573l7.497-4.353-7.497-3.348z"/><path fill-opacity=".602" d="M9 16.22l7.498 4.353v-7.701z"/></g></g></svg>`,
-      SOL:  `<svg viewBox="0 0 32 32" width="38" height="38"><defs><linearGradient id="solGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
+      BTC: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#F7931A"/><path fill="#FFF" fill-rule="nonzero" d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"/></g></svg>`,
+      ETH: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#627EEA"/><g fill="#FFF" fill-rule="nonzero"><path fill-opacity=".602" d="M16.498 4v8.87l7.497 3.35z"/><path d="M16.498 4L9 16.22l7.498-3.35z"/><path fill-opacity=".602" d="M16.498 21.968v6.027L24 17.616z"/><path d="M16.498 27.995v-6.028L9 17.616z"/><path fill-opacity=".2" d="M16.498 20.573l7.497-4.353-7.497-3.348z"/><path fill-opacity=".602" d="M9 16.22l7.498 4.353v-7.701z"/></g></g></svg>`,
+      SOL: `<svg viewBox="0 0 32 32" width="38" height="38"><defs><linearGradient id="solGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
       USDC: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle fill="#2775CA" cx="16" cy="16" r="16"/><g fill="#FFF"><path d="M20.022 18.124c0-2.124-1.28-2.852-3.84-3.156-1.828-.243-2.193-.728-2.193-1.578 0-.85.61-1.396 1.828-1.396 1.097 0 1.707.364 2.011 1.275a.458.458 0 00.427.303h.975a.416.416 0 00.427-.425v-.06a3.04 3.04 0 00-2.743-2.489V9.142c0-.243-.183-.425-.487-.486h-.915c-.243 0-.426.182-.487.486v1.396c-1.829.242-2.986 1.456-2.986 2.974 0 2.002 1.218 2.791 3.778 3.095 1.707.303 2.255.668 2.255 1.639 0 .97-.853 1.638-2.011 1.638-1.585 0-2.133-.667-2.316-1.578-.06-.242-.244-.364-.427-.364h-1.036a.416.416 0 00-.426.425v.06c.243 1.518 1.219 2.61 3.23 2.914v1.457c0 .242.183.425.487.485h.915c.243 0 .426-.182.487-.485V21.34c1.829-.303 3.047-1.578 3.047-3.217z"/><path d="M12.892 24.497c-4.754-1.7-7.192-6.98-5.424-11.653.914-2.55 2.925-4.491 5.424-5.402.244-.121.365-.303.365-.607v-.85c0-.242-.121-.424-.365-.485-.061 0-.183 0-.244.06a10.895 10.895 0 00-7.13 13.717c1.096 3.4 3.717 6.01 7.13 7.102.244.121.488 0 .548-.243.061-.06.061-.122.061-.243v-.85c0-.182-.182-.424-.365-.546zm6.46-18.936c-.244-.122-.488 0-.548.242-.061.061-.061.122-.061.243v.85c0 .243.182.485.365.607 4.754 1.7 7.192 6.98 5.424 11.653-.914 2.55-2.925 4.491-5.424 5.402-.244.121-.365.303-.365.607v.85c0 .242.121.424.365.485.061 0 .183 0 .244-.06a10.895 10.895 0 007.13-13.717c-1.096-3.46-3.778-6.07-7.13-7.162z"/></g></g></svg>`,
       USDT: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#26A17B"/><path fill="#FFF" d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.925-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117"/></g></svg>`,
-      POL:  `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle fill="#8247E5" cx="16" cy="16" r="16"/><path d="M21.092 12.693c-.369-.215-.848-.215-1.254 0l-2.879 1.654-1.955 1.078-2.879 1.653c-.369.216-.848.216-1.254 0l-2.288-1.294c-.369-.215-.627-.61-.627-1.042V12.19c0-.431.221-.826.627-1.042l2.25-1.258c.37-.216.85-.216 1.256 0l2.25 1.258c.37.216.628.611.628 1.042v1.654l1.955-1.115v-1.653a1.16 1.16 0 00-.627-1.042l-4.17-2.372c-.369-.216-.848-.216-1.254 0l-4.244 2.372A1.16 1.16 0 006 11.076v4.78c0 .432.221.827.627 1.043l4.244 2.372c.369.215.849.215 1.254 0l2.879-1.618 1.955-1.114 2.879-1.617c.369-.216.848-.216 1.254 0l2.251 1.258c.37.215.627.61.627 1.042v2.552c0 .431-.22.826-.627 1.042l-2.25 1.294c-.37.216-.85.216-1.255 0l-2.251-1.258c-.37-.216-.628-.611-.628-1.042v-1.654l-1.955 1.115v1.653c0 .431.221.827.627 1.042l4.244 2.372c.369.216.848.216 1.254 0l4.244-2.372c.369-.215.627-.61.627-1.042v-4.78a1.16 1.16 0 00-.627-1.042l-4.28-2.409z" fill="#FFF"/></g></svg>`,
-      BNB:  `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#FFF" d="M12.116 14.404L16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.003-.003 2.263-2.257zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16zm-3.188-.002h.002V16L16 18.294l-2.291-2.29-.004-.004.004-.003.401-.402.195-.195L16 13.706l2.293 2.293z"/></g></svg>`
+      POL: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle fill="#8247E5" cx="16" cy="16" r="16"/><path d="M21.092 12.693c-.369-.215-.848-.215-1.254 0l-2.879 1.654-1.955 1.078-2.879 1.653c-.369.216-.848.216-1.254 0l-2.288-1.294c-.369-.215-.627-.61-.627-1.042V12.19c0-.431.221-.826.627-1.042l2.25-1.258c.37-.216.85-.216 1.256 0l2.25 1.258c.37.216.628.611.628 1.042v1.654l1.955-1.115v-1.653a1.16 1.16 0 00-.627-1.042l-4.17-2.372c-.369-.216-.848-.216-1.254 0l-4.244 2.372A1.16 1.16 0 006 11.076v4.78c0 .432.221.827.627 1.043l4.244 2.372c.369.215.849.215 1.254 0l2.879-1.618 1.955-1.114 2.879-1.617c.369-.216.848-.216 1.254 0l2.251 1.258c.37.215.627.61.627 1.042v2.552c0 .431-.22.826-.627 1.042l-2.25 1.294c-.37.216-.85.216-1.255 0l-2.251-1.258c-.37-.216-.628-.611-.628-1.042v-1.654l-1.955 1.115v1.653c0 .431.221.827.627 1.042l4.244 2.372c.369.216.848.216 1.254 0l4.244-2.372c.369-.215.627-.61.627-1.042v-4.78a1.16 1.16 0 00-.627-1.042l-4.28-2.409z" fill="#FFF"/></g></svg>`,
+      BNB: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#FFF" d="M12.116 14.404L16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.003-.003 2.263-2.257zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16zm-3.188-.002h.002V16L16 18.294l-2.291-2.29-.004-.004.004-.003.401-.402.195-.195L16 13.706l2.293 2.293z"/></g></svg>`
     };
     const PF_NET_BADGES = {
-      "Solana":   `<svg viewBox="0 0 32 32" width="16" height="16"><defs><linearGradient id="solNetGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solNetGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
+      "Solana": `<svg viewBox="0 0 32 32" width="16" height="16"><defs><linearGradient id="solNetGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solNetGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
       "Ethereum": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#627EEA"/><path fill="#FFF" d="M16.5 4L9 16.2l7.5 4.4 7.5-4.4L16.5 4zm0 18L9 17.6 16.5 28 24 17.6 16.5 22z"/></svg>`,
-      "Base":     `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#0052FF"/><path fill="#FFF" d="M16 25a9 9 0 100-18 9 9 0 00-8.95 8.1h11.8v1.8H7.05A9 9 0 0016 25z"/></svg>`,
+      "Base": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#0052FF"/><path fill="#FFF" d="M16 25a9 9 0 100-18 9 9 0 00-8.95 8.1h11.8v1.8H7.05A9 9 0 0016 25z"/></svg>`,
       "Arbitrum": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#213147"/><path fill="#28A0F0" d="M17.2 9h3.4l5.4 13.5-2.4 1.5L17.2 9zm-4.4 0h3.3l5.5 14-2.5 1.5-6.3-15.5z"/><path fill="#FFF" d="M11.6 11.5L6.5 22.5l2.6 1.5 4.2-9.2-1.7-3.3z"/></svg>`,
-      "Polygon":  `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#8247E5"/><path fill="#FFF" d="M21 12.7c-.4-.2-.9-.2-1.3 0l-4.8 2.7-2.9 1.7c-.4.2-.9.2-1.3 0l-2.2-1.3c-.4-.2-.6-.6-.6-1v-2.6c0-.4.2-.8.6-1l2.2-1.3c.4-.2.9-.2 1.3 0l2.2 1.3c.4.2.6.6.6 1v1.7l2-1.1v-1.7c0-.4-.2-.8-.6-1L12 7.7c-.4-.2-.9-.2-1.3 0L6.5 10c-.4.2-.6.6-.6 1v4.8c0 .4.2.8.6 1l4.2 2.4c.4.2.9.2 1.3 0l4.8-2.7 2.9-1.6c.4-.2.9-.2 1.3 0l2.2 1.3c.4.2.6.6.6 1v2.5c0 .4-.2.8-.6 1l-2.2 1.3c-.4.2-.9.2-1.3 0l-2.2-1.3c-.4-.2-.6-.6-.6-1v-1.7l-2 1.1v1.7c0 .4.2.8.6 1l4.2 2.4c.4.2.9.2 1.3 0l4.2-2.4c.4-.2.6-.6.6-1v-4.8c0-.4-.2-.8-.6-1L21 12.7z"/></svg>`,
+      "Polygon": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#8247E5"/><path fill="#FFF" d="M21 12.7c-.4-.2-.9-.2-1.3 0l-4.8 2.7-2.9 1.7c-.4.2-.9.2-1.3 0l-2.2-1.3c-.4-.2-.6-.6-.6-1v-2.6c0-.4.2-.8.6-1l2.2-1.3c.4-.2.9-.2 1.3 0l2.2 1.3c.4.2.6.6.6 1v1.7l2-1.1v-1.7c0-.4-.2-.8-.6-1L12 7.7c-.4-.2-.9-.2-1.3 0L6.5 10c-.4.2-.6.6-.6 1v4.8c0 .4.2.8.6 1l4.2 2.4c.4.2.9.2 1.3 0l4.8-2.7 2.9-1.6c.4-.2.9-.2 1.3 0l2.2 1.3c.4.2.6.6.6 1v2.5c0 .4-.2.8-.6 1l-2.2 1.3c-.4.2-.9.2-1.3 0l-2.2-1.3c-.4-.2-.6-.6-.6-1v-1.7l-2 1.1v1.7c0 .4.2.8.6 1l4.2 2.4c.4.2.9.2 1.3 0l4.2-2.4c.4-.2.6-.6.6-1v-4.8c0-.4-.2-.8-.6-1L21 12.7z"/></svg>`,
       "Optimism": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#FF0420"/><path fill="#FFF" d="M11.6 20.5c-2.3 0-3.9-1.5-3.9-4 0-3 2-5.5 4.9-5.5 2.3 0 3.9 1.5 3.9 4 0 3-2 5.5-4.9 5.5zm.3-2.2c1.2 0 2.1-1.3 2.1-3.1 0-1.2-.6-2-1.6-2-1.2 0-2.1 1.3-2.1 3.1 0 1.2.6 2 1.6 2zm5.6 2l1.8-9.1h3.7c1.9 0 3.1 1 3.1 2.7 0 2.2-1.6 3.7-3.9 3.7h-1.8l-.5 2.7h-2.4zm3.3-4.8h1.2c1 0 1.7-.6 1.7-1.5 0-.6-.4-1-1.2-1h-1.2l-.5 2.5z"/></svg>`,
-      "BSC":      `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#FFF" d="M12.1 14.4L16 10.5l3.9 3.9 2.3-2.3L16 6l-6.1 6.1 2.2 2.3zM6 16l2.3-2.3L10.5 16l-2.2 2.3L6 16zm6.1 1.6L16 21.5l3.9-3.9 2.3 2.3L16 26l-6.1-6.1 2.2-2.3zm9.4-1.6l2.2-2.3L26 16l-2.3 2.3-2.2-2.3zM16 13.7l2.3 2.3-2.3 2.3-2.3-2.3 2.3-2.3z"/></svg>`
+      "BSC": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#FFF" d="M12.1 14.4L16 10.5l3.9 3.9 2.3-2.3L16 6l-6.1 6.1 2.2 2.3zM6 16l2.3-2.3L10.5 16l-2.2 2.3L6 16zm6.1 1.6L16 21.5l3.9-3.9 2.3 2.3L16 26l-6.1-6.1 2.2-2.3zm9.4-1.6l2.2-2.3L26 16l-2.3 2.3-2.2-2.3zM16 13.7l2.3 2.3-2.3 2.3-2.3-2.3 2.3-2.3z"/></svg>`
     };
 
     let _pfLastAssets = [];
@@ -4325,8 +4784,8 @@
       const readVI = () => {
         const b = buf[pos++];
         if (b < 0xfd) return b;
-        if (b === 0xfd) { const v = buf[pos] | (buf[pos+1] << 8); pos += 2; return v; }
-        const v = (buf[pos] | (buf[pos+1] << 8) | (buf[pos+2] << 16) | (buf[pos+3] << 24)) >>> 0; pos += 4; return v;
+        if (b === 0xfd) { const v = buf[pos] | (buf[pos + 1] << 8); pos += 2; return v; }
+        const v = (buf[pos] | (buf[pos + 1] << 8) | (buf[pos + 2] << 16) | (buf[pos + 3] << 24)) >>> 0; pos += 4; return v;
       };
       const readMap = () => {
         const map = [];
@@ -4349,8 +4808,8 @@
       const tReadVI = () => {
         const b = rawTx[tpos++];
         if (b < 0xfd) return b;
-        if (b === 0xfd) { const v = rawTx[tpos] | (rawTx[tpos+1] << 8); tpos += 2; return v; }
-        const v = (rawTx[tpos] | (rawTx[tpos+1] << 8) | (rawTx[tpos+2] << 16) | (rawTx[tpos+3] << 24)) >>> 0; tpos += 4; return v;
+        if (b === 0xfd) { const v = rawTx[tpos] | (rawTx[tpos + 1] << 8); tpos += 2; return v; }
+        const v = (rawTx[tpos] | (rawTx[tpos + 1] << 8) | (rawTx[tpos + 2] << 16) | (rawTx[tpos + 3] << 24)) >>> 0; tpos += 4; return v;
       };
       const numIn = tReadVI();
       const witnesses = [];
@@ -4454,13 +4913,31 @@
       const bar = document.getElementById("pfSendConnBar");
       if (bar) bar.style.display = connMode ? "none" : "flex";
     }
+    function pfToggleSecretField(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const showing = el.type === "text";
+      el.type = showing ? "password" : "text";
+      if (btn) btn.textContent = showing ? (_pfLang === "en" ? "Show" : "Mostrar") : (_pfLang === "en" ? "Hide" : "Ocultar");
+    }
+    function pfMaskAllKeyFields() {
+      ["pfInputZpub", "pfInputEvm", "pfInputSol", "pfInputSolRpc"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.type = "password";
+      });
+      document.querySelectorAll("#pfSetKeysPanel button[data-i18n='reveal']").forEach(b => {
+        b.textContent = _pfLang === "en" ? "Show" : "Mostrar";
+      });
+    }
     function pfOpenSettingsModal(tab = "hw") {
       pfLoadSavedInputs();
+      pfMaskAllKeyFields();
       document.getElementById("pfSettingsModal").classList.add("open");
       pfUpdateBodyScrollLock();
       pfSelectSettingsTab(tab);
     }
     function pfCloseSettingsModal() {
+      pfMaskAllKeyFields();
       document.getElementById("pfSettingsModal").classList.remove("open");
       pfUpdateBodyScrollLock();
     }
@@ -4607,7 +5084,7 @@
             fast: Math.max(1, j.fastestFee || 8)
           };
         }
-      } catch (_) {}
+      } catch (_) { }
       document.getElementById("pfFeeHour").textContent = `${_pfBtcFeeRates.hour} sat/vB`;
       document.getElementById("pfFeeHalf").textContent = `${_pfBtcFeeRates.half} sat/vB`;
       document.getElementById("pfFeeFast").textContent = `${_pfBtcFeeRates.fast} sat/vB`;
@@ -4648,7 +5125,7 @@
             ataBox.style.display = "block";
             return;
           }
-        } catch (_) {}
+        } catch (_) { }
       }
       ataBox.style.display = "none";
     }
@@ -4709,7 +5186,7 @@
             if (fundedSet.size > 0 && !fundedSet.has(m.addr)) continue;
             let list = null;
             for (const url of [`https://mempool.space/api/address/${m.addr}/utxo`, `https://blockstream.info/api/address/${m.addr}/utxo`]) {
-              try { const r = await fetch(url); if (r.ok) { list = await r.json(); break; } } catch (_) {}
+              try { const r = await fetch(url); if (r.ok) { list = await r.json(); break; } } catch (_) { }
             }
             if (Array.isArray(list)) {
               for (const u of list) utxoCandidates.push({ txid: u.txid, vout: u.vout, value: u.value, meta: m });
@@ -4735,7 +5212,7 @@
             const vbytes1 = 11 + selected.length * 68 + 31;
             const fee1 = Math.ceil(vbytes1 * feeRate);
             if (totalIn >= sendSats + fee1) feeSats = fee1;
-            else throw new Error(`Saldo insuficiente. Necesitas ${((sendSats + feeSats)/1e8).toFixed(8)} BTC (incluyendo ${feeSats} sats de comisión).`);
+            else throw new Error(`Saldo insuficiente. Necesitas ${((sendSats + feeSats) / 1e8).toFixed(8)} BTC (incluyendo ${feeSats} sats de comisión).`);
           }
 
           const changeSats = totalIn - sendSats - feeSats;
@@ -4808,8 +5285,8 @@
         if (a.type === "btc" && _pfBtcUtxos.length > 0 && !_pfHideBalances) {
           const uRows = _pfBtcUtxos.map(x =>
             `<div style="display:flex; justify-content:space-between; gap:8px;">
-              <a href="https://mempool.space/address/${x.addr}" target="_blank" onclick="event.stopPropagation()" style="color:#60a5fa; text-decoration:none;">${x.label} · ${x.addr.slice(0,10)}...${x.addr.slice(-6)}</a>
-              <span style="color:#94a3b8;">${(x.sats/1e8).toFixed(8)} BTC</span>
+              <a href="https://mempool.space/address/${x.addr}" target="_blank" onclick="event.stopPropagation()" style="color:#60a5fa; text-decoration:none;">${x.label} · ${x.addr.slice(0, 10)}...${x.addr.slice(-6)}</a>
+              <span style="color:#94a3b8;">${(x.sats / 1e8).toFixed(8)} BTC</span>
             </div>`
           ).join("");
           extraUtxo = `<div class="pf-utxo-box">${uRows}</div>`;
@@ -4851,8 +5328,8 @@
       _pfBtcUtxos = [];
       pfLoadSavedInputs();
       document.getElementById("pfTotalUsd").textContent = "$0.00";
-      ["pfSegBtc","pfSegStable","pfSegSol","pfSegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = "0%"; });
-      ["pfLegBtc","pfLegStable","pfLegSol","pfLegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = "0%"; });
+      ["pfSegBtc", "pfSegStable", "pfSegSol", "pfSegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = "0%"; });
+      ["pfLegBtc", "pfLegStable", "pfLegSol", "pfLegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = "0%"; });
       pfRenderAssets();
       document.getElementById("pfStatusLine").textContent = "Datos públicos locales borrados.";
     }
@@ -4881,15 +5358,15 @@
             };
           }
         }
-      } catch (_) {}
+      } catch (_) { }
       const out = { BTC: 0, ETH: 0, SOL: 0, POL: 0, BNB: 0 };
-      const syms = [["BTC","BTCUSDT"],["ETH","ETHUSDT"],["SOL","SOLUSDT"],["POL","POLUSDT"],["BNB","BNBUSDT"]];
+      const syms = [["BTC", "BTCUSDT"], ["ETH", "ETHUSDT"], ["SOL", "SOLUSDT"], ["POL", "POLUSDT"], ["BNB", "BNBUSDT"]];
       await Promise.all(syms.map(async ([k, pair]) => {
         try {
           const r = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${pair}`);
           const j = await r.json();
           out[k] = parseFloat(j.price) || 0;
-        } catch (_) {}
+        } catch (_) { }
       }));
       return out;
     }
@@ -4909,8 +5386,8 @@
     async function pfRefreshAll() {
       pfLoadSavedInputs();
       const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
-      const evm  = (localStorage.getItem("sivar_watch_evm") || "").trim();
-      const sol  = (localStorage.getItem("sivar_watch_sol") || "").trim();
+      const evm = (localStorage.getItem("sivar_watch_evm") || "").trim();
+      const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
       const statusEl = document.getElementById("pfStatusLine");
       if (!zpub && !evm && !sol) {
         statusEl.textContent = "Configura al menos una dirección pública abajo o pulsa 'Sincronizar ESP32'.";
@@ -4936,7 +5413,7 @@
             try {
               const r = await fetch(url);
               if (r.ok) return await r.json();
-            } catch (_) {}
+            } catch (_) { }
           }
           return null;
         };
@@ -4951,7 +5428,7 @@
               if (!j) continue;
               const txCount = (j.chain_stats?.tx_count || 0) + (j.mempool_stats?.tx_count || 0);
               const sats = (j.chain_stats?.funded_txo_sum || 0) - (j.chain_stats?.spent_txo_sum || 0)
-                         + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
+                + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
               if (sats > 0) found.push({ addr: a, sats, label: `${label}#${i}` });
               if (txCount === 0) { emptyStreak++; if (emptyStreak >= 4) break; } else { emptyStreak = 0; }
               await new Promise(res => setTimeout(res, 100));
@@ -5025,11 +5502,11 @@
             });
             const arr = await r.json();
             const byId = Object.fromEntries(arr.map(x => [x.id, x]));
-            const natAmt  = parseFloat(mcFormatUnits(byId[1]?.result, 18, 6)) || 0;
+            const natAmt = parseFloat(mcFormatUnits(byId[1]?.result, 18, 6)) || 0;
             const usdcAmt = parseFloat(mcFormatUnits(byId[2]?.result, cfg.usdc[1], 4)) || 0;
             const usdtAmt = parseFloat(mcFormatUnits(byId[3]?.result, cfg.usdt[1], 4)) || 0;
             const natPrice = prices[cfg.native] || 0;
-            const natUsd  = natAmt * natPrice;
+            const natUsd = natAmt * natPrice;
             evmNatUsd += natUsd;
             stableUsd += usdcAmt + usdtAmt;
             const expAddr = cfg.explorer.replace("/tx/", "/address/") + evm;
@@ -5037,7 +5514,7 @@
             assets.push({ type: "evm", chainId: cid, symbol: cfg.native, name: natNames[cfg.native] || cfg.native, network: cfg.name, showNetBadge: cfg.name !== "Ethereum", price: natPrice, amount: natAmt, usd: natUsd, decimalsShow: 5, explorerUrl: expAddr });
             assets.push({ type: "evm", chainId: cid, symbol: "USDC", name: "USD Coin", network: cfg.name, showNetBadge: true, price: 1, amount: usdcAmt, usd: usdcAmt, decimalsShow: 2, explorerUrl: expAddr });
             assets.push({ type: "evm", chainId: cid, symbol: "USDT", name: "Tether USD", network: cfg.name, showNetBadge: true, price: 1, amount: usdtAmt, usd: usdtAmt, decimalsShow: 2, explorerUrl: expAddr });
-          } catch (_) {}
+          } catch (_) { }
         }));
       })();
 
@@ -5113,6 +5590,7 @@
         solRpcLabel: "RPC Solana personalizado (Opcional)",
         saveAndRefresh: "Guardar y Consultar",
         clear: "Borrar",
+        reveal: "Mostrar",
         watchOnlyNote: "Solo lectura: nunca ingreses tus 12 palabras ni passphrase aquí. Tus direcciones públicas solo se guardan en este navegador."
       },
       en: {
@@ -5158,6 +5636,7 @@
         solRpcLabel: "Custom Solana RPC (Optional)",
         saveAndRefresh: "Save & Refresh",
         clear: "Clear",
+        reveal: "Show",
         watchOnlyNote: "Watch-only: never enter your 12 words or passphrase here. Your public addresses are stored only in this browser."
       }
     };
@@ -5237,4 +5716,5 @@
     switchSuiteTab('portfolio', false);
   </script>
 </body>
+
 </html>
