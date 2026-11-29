@@ -2489,12 +2489,7 @@
     // =========================================================================
     // SOLANA LEGACY TX BUILDER + ATA PDA + RPC BROADCAST (100% PURO JS)
     // =========================================================================
-    const MC_SOL_RPCS = [
-      "https://solana-rpc.publicnode.com",
-      "https://solana.drpc.org",
-      "https://api.mainnet-beta.solana.com"
-    ];
-    const MC_SOL_RPC = MC_SOL_RPCS[0];
+    const MC_SOL_RPC = "https://solana-rpc.publicnode.com";
     const MC_SOL_SYSTEM_PROG = "11111111111111111111111111111111";
     const MC_SOL_TOKEN_PROG  = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
     const MC_SOL_ATA_PROG    = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
@@ -2686,26 +2681,15 @@
     }
 
     async function mcSolRpc(method, params) {
-      let lastErr = null;
-      for (const url of MC_SOL_RPCS) {
-        try {
-          const r = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
-          });
-          if (r.status === 429 || r.status === 403) { lastErr = new Error(`HTTP ${r.status} en ${url}`); continue; }
-          const j = await r.json();
-          if (j.error) {
-            if (/rate limit|too many|429/i.test(j.error.message || "")) { lastErr = new Error(j.error.message); continue; }
-            throw new Error(j.error.message || JSON.stringify(j.error));
-          }
-          return j.result;
-        } catch (e) {
-          lastErr = e;
-        }
-      }
-      throw lastErr || new Error("Todos los RPC públicos de Solana fallaron");
+      const r = await fetch(MC_SOL_RPC, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status} en Solana RPC`);
+      const j = await r.json();
+      if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+      return j.result;
     }
 
     async function mcFetchSolBalances() {
@@ -2716,16 +2700,24 @@
       }
       if (bar) { bar.style.display = "block"; bar.textContent = "⏳ Consultando saldos en Solana Mainnet..."; }
       try {
-        const solBal = await mcSolRpc("getBalance", [window._mcSolAddr, { commitment: "confirmed" }]);
-        const tokAccs = await mcSolRpc("getTokenAccountsByOwner", [window._mcSolAddr, { programId: MC_SOL_TOKEN_PROG }, { encoding: "jsonParsed" }]);
-        const sol = ((solBal?.value || 0) / 1e9).toFixed(4);
-        let usdc = "0.00", usdt = "0.00";
-        for (const item of (tokAccs?.value || [])) {
-          const info = item?.account?.data?.parsed?.info;
-          if (!info) continue;
-          if (info.mint === MC_SOL_MINTS.USDC.mint) usdc = info.tokenAmount?.uiAmountString || "0.00";
-          if (info.mint === MC_SOL_MINTS.USDT.mint) usdt = info.tokenAmount?.uiAmountString || "0.00";
-        }
+        const usdcAta = mcSolFindAta(window._mcSolAddr, MC_SOL_MINTS.USDC.mint);
+        const usdtAta = mcSolFindAta(window._mcSolAddr, MC_SOL_MINTS.USDT.mint);
+        const r = await fetch(MC_SOL_RPC, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify([
+            { jsonrpc: "2.0", id: 1, method: "getBalance", params: [window._mcSolAddr, { commitment: "confirmed" }] },
+            { jsonrpc: "2.0", id: 2, method: "getAccountInfo", params: [usdcAta, { encoding: "jsonParsed" }] },
+            { jsonrpc: "2.0", id: 3, method: "getAccountInfo", params: [usdtAta, { encoding: "jsonParsed" }] }
+          ])
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status} en Solana RPC`);
+        const arr = await r.json();
+        const byId = Object.fromEntries(arr.map(x => [x.id, x]));
+        if (byId[1]?.error) throw new Error(byId[1].error.message);
+        const sol  = ((byId[1]?.result?.value || 0) / 1e9).toFixed(4);
+        const usdc = byId[2]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0.00";
+        const usdt = byId[3]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0.00";
         if (bar) bar.textContent = `💰 Saldos Solana → SOL: ${sol}  |  USDC: ${usdc}  |  USDT: ${usdt}`;
         log(`🌐 Saldos Solana → SOL: ${sol}, USDC: ${usdc}, USDT: ${usdt}`);
       } catch (e) {
