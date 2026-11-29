@@ -1475,6 +1475,7 @@
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button type="button" class="aux-btn" style="background: #7c3aed; color: #fff; border: none; font-weight: 700;" onclick="mcBuildAndSignSolTx()">⚡ Preparar y Firmar en ESP32 (Solana)</button>
           </div>
+          <div id="mcSolAtaNotice" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #e2e8f0; line-height: 1.45;"></div>
           <div id="mcSolResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
             <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">✅ Transacción Solana Firmada (Ed25519):</div>
             <div id="mcSolSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
@@ -2488,7 +2489,12 @@
     // =========================================================================
     // SOLANA LEGACY TX BUILDER + ATA PDA + RPC BROADCAST (100% PURO JS)
     // =========================================================================
-    const MC_SOL_RPC = "https://solana-rpc.publicnode.com";
+    const MC_SOL_RPCS = [
+      "https://solana-rpc.publicnode.com",
+      "https://solana.drpc.org",
+      "https://api.mainnet-beta.solana.com"
+    ];
+    const MC_SOL_RPC = MC_SOL_RPCS[0];
     const MC_SOL_SYSTEM_PROG = "11111111111111111111111111111111";
     const MC_SOL_TOKEN_PROG  = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
     const MC_SOL_ATA_PROG    = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
@@ -2680,14 +2686,26 @@
     }
 
     async function mcSolRpc(method, params) {
-      const r = await fetch(MC_SOL_RPC, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
-      });
-      const j = await r.json();
-      if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
-      return j.result;
+      let lastErr = null;
+      for (const url of MC_SOL_RPCS) {
+        try {
+          const r = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+          });
+          if (r.status === 429 || r.status === 403) { lastErr = new Error(`HTTP ${r.status} en ${url}`); continue; }
+          const j = await r.json();
+          if (j.error) {
+            if (/rate limit|too many|429/i.test(j.error.message || "")) { lastErr = new Error(j.error.message); continue; }
+            throw new Error(j.error.message || JSON.stringify(j.error));
+          }
+          return j.result;
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      throw lastErr || new Error("Todos los RPC públicos de Solana fallaron");
     }
 
     async function mcFetchSolBalances() {
@@ -2698,14 +2716,16 @@
       }
       if (bar) { bar.style.display = "block"; bar.textContent = "⏳ Consultando saldos en Solana Mainnet..."; }
       try {
-        const [solBal, usdcAcc, usdtAcc] = await Promise.all([
-          mcSolRpc("getBalance", [window._mcSolAddr, { commitment: "confirmed" }]),
-          mcSolRpc("getTokenAccountsByOwner", [window._mcSolAddr, { mint: MC_SOL_MINTS.USDC.mint }, { encoding: "jsonParsed" }]),
-          mcSolRpc("getTokenAccountsByOwner", [window._mcSolAddr, { mint: MC_SOL_MINTS.USDT.mint }, { encoding: "jsonParsed" }])
-        ]);
+        const solBal = await mcSolRpc("getBalance", [window._mcSolAddr, { commitment: "confirmed" }]);
+        const tokAccs = await mcSolRpc("getTokenAccountsByOwner", [window._mcSolAddr, { programId: MC_SOL_TOKEN_PROG }, { encoding: "jsonParsed" }]);
         const sol = ((solBal?.value || 0) / 1e9).toFixed(4);
-        const usdc = (usdcAcc?.value?.[0]?.account?.data?.parsed?.info?.tokenAmount?.uiAmountString) || "0.00";
-        const usdt = (usdtAcc?.value?.[0]?.account?.data?.parsed?.info?.tokenAmount?.uiAmountString) || "0.00";
+        let usdc = "0.00", usdt = "0.00";
+        for (const item of (tokAccs?.value || [])) {
+          const info = item?.account?.data?.parsed?.info;
+          if (!info) continue;
+          if (info.mint === MC_SOL_MINTS.USDC.mint) usdc = info.tokenAmount?.uiAmountString || "0.00";
+          if (info.mint === MC_SOL_MINTS.USDT.mint) usdt = info.tokenAmount?.uiAmountString || "0.00";
+        }
         if (bar) bar.textContent = `💰 Saldos Solana → SOL: ${sol}  |  USDC: ${usdc}  |  USDT: ${usdt}`;
         log(`🌐 Saldos Solana → SOL: ${sol}, USDC: ${usdc}, USDT: ${usdt}`);
       } catch (e) {
@@ -2735,6 +2755,8 @@
         const blockhash = bhRes.value.blockhash;
         const instructions = [];
 
+        const ataNotice = document.getElementById("mcSolAtaNotice");
+        if (ataNotice) ataNotice.style.display = "none";
         if (asset === "SOL") {
           const lamports = mcDecimalToUnits(amtStr, 9);
           if (lamports <= 0n) throw new Error("El monto debe ser mayor a 0.");
@@ -2756,6 +2778,10 @@
           if (units <= 0n) throw new Error("El monto debe ser mayor a 0.");
           const srcAta = mcSolFindAta(owner, cfg.mint);
           const dstAta = mcSolFindAta(dest, cfg.mint);
+          if (ataNotice) {
+            ataNotice.innerHTML = `ℹ️ <b>Cuenta Token ${asset} (ATA) destino:</b><br><span style="font-family: var(--mono); color: #38bdf8; word-break: break-all;">${dstAta}</span><br><span style="color: var(--text-muted); font-size: 11px;">En Solana, los envíos de ${asset} van a la sub-cuenta ATA de tu wallet destino. Esa es la dirección exacta que verás en la pantalla del ESP32.</span>`;
+            ataNotice.style.display = "block";
+          }
 
           const [srcInfo, dstInfo] = await Promise.all([
             mcSolRpc("getAccountInfo", [srcAta, { encoding: "base64" }]),
