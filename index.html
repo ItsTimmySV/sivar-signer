@@ -1163,6 +1163,277 @@
       background: #0046db;
       transform: translateY(-1px);
     }
+
+    /* ================= PORTFOLIO INSTITUCIONAL (WATCH-ONLY) ================= */
+    .pf-hero {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(120% 140% at 0% 0%, rgba(0, 82, 255, 0.22) 0%, rgba(12, 16, 28, 0.96) 58%, rgba(7, 9, 14, 1) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 20px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+    .pf-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .pf-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+    }
+    .pf-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .pf-balance-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .pf-total-usd {
+      font-size: 40px;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .pf-currency-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+    .pf-status-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .pf-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pf-alloc-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pf-alloc-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+    .pf-alloc-seg {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pf-alloc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .pf-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pf-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .pf-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .pf-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .pf-asset-list {
+      display: flex;
+      flex-direction: column;
+      background: rgba(12, 16, 26, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .pf-asset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background 0.15s ease;
+    }
+    .pf-asset-row:last-child { border-bottom: none; }
+    .pf-asset-row:hover { background: rgba(255, 255, 255, 0.03); }
+    .pf-asset-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .pf-icon-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+    .pf-icon-main {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .pf-net-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #0c101a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .pf-asset-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .pf-asset-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .pf-asset-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pf-net-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pf-asset-price {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .pf-asset-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .pf-asset-values {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .pf-asset-usd {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .pf-asset-amt {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      margin-top: 1px;
+    }
+    .pf-row-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .pf-mini-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .pf-mini-btn:hover {
+      background: rgba(0, 82, 255, 0.22);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+    .pf-empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .pf-utxo-box {
+      background: rgba(0, 0, 0, 0.3);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 10px 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    @media (max-width: 600px) {
+      .pf-total-usd { font-size: 30px; }
+      .pf-row-actions { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1224,73 +1495,59 @@
 
     <!-- ================= PESTAÑA 0: PORTFOLIO WATCH-ONLY (BTC + EVM + SOLANA) ================= -->
     <section id="panelPortfolio" class="tab-panel">
-      <div class="card" style="display: flex; flex-direction: column; gap: 16px;">
-        <!-- HERO TOTAL USD -->
-        <div style="background: linear-gradient(135deg, rgba(0, 82, 255, 0.16) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid rgba(0, 82, 255, 0.35); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <div class="card" style="display: flex; flex-direction: column; gap: 18px;">
+        <!-- HERO TOTAL USD + BARRA DE ASIGNACIÓN -->
+        <div class="pf-hero">
+          <div class="pf-hero-top">
             <div>
-              <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px;">Balance Total · Solo Lectura (Watch-Only)</div>
-              <div id="pfTotalUsd" style="font-size: 34px; font-weight: 800; color: #fff; font-family: var(--mono); letter-spacing: -0.02em; margin-top: 4px;">$0.00</div>
-              <div id="pfStatusLine" style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Guarda tu ZPUB, 0x... y dirección Solana abajo o sincroniza tu ESP32.</div>
+              <div class="pf-eyebrow">
+                <span class="pf-live-dot"></span>
+                <span>Bóveda Fría · Solo Lectura (Watch-Only)</span>
+              </div>
+              <div class="pf-balance-row">
+                <div id="pfTotalUsd" class="pf-total-usd">$0.00</div>
+                <span class="pf-currency-tag">USD</span>
+              </div>
+              <div id="pfStatusLine" class="pf-status-sub">Configura tus direcciones públicas abajo o sincroniza tu ESP32.</div>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfRefreshAll()">Actualizar Balances</button>
-              <button type="button" class="aux-btn" onclick="pfSyncFromEsp32()">Leer desde ESP32</button>
+            <div class="pf-actions">
+              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfRefreshAll()">Actualizar</button>
+              <button type="button" class="aux-btn" onclick="pfSyncFromEsp32()">Sincronizar ESP32</button>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 4px;">
-            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
-              <div style="font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Bitcoin (BTC)</div>
-              <div id="pfSumBtcUsd" style="font-family: var(--mono); font-size: 15px; font-weight: 800; color: #fff; margin-top: 2px;">$0.00</div>
-              <div id="pfSumBtcAmt" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">0.00000000 BTC</div>
+          <div class="pf-alloc-wrap">
+            <div class="pf-alloc-bar" id="pfAllocBar">
+              <div id="pfSegBtc" class="pf-alloc-seg" style="width: 0%; background: #F7931A;"></div>
+              <div id="pfSegStable" class="pf-alloc-seg" style="width: 0%; background: #26A17B;"></div>
+              <div id="pfSegSol" class="pf-alloc-seg" style="width: 0%; background: #9945FF;"></div>
+              <div id="pfSegEvm" class="pf-alloc-seg" style="width: 0%; background: #627EEA;"></div>
             </div>
-            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
-              <div style="font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Stablecoins (USDC + USDT)</div>
-              <div id="pfSumStableUsd" style="font-family: var(--mono); font-size: 15px; font-weight: 800; color: #10b981; margin-top: 2px;">$0.00</div>
-              <div id="pfSumStableSub" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">EVM + Solana</div>
-            </div>
-            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
-              <div style="font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Solana + EVM Nativo</div>
-              <div id="pfSumOtherUsd" style="font-family: var(--mono); font-size: 15px; font-weight: 800; color: #a78bfa; margin-top: 2px;">$0.00</div>
-              <div id="pfSumOtherSub" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">SOL / ETH / POL / BNB</div>
+            <div class="pf-alloc-legend">
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #F7931A;"></span><span>Bitcoin</span><strong id="pfLegBtc" style="color:#fff;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #26A17B;"></span><span>Stablecoins</span><strong id="pfLegStable" style="color:#fff;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #9945FF;"></span><span>Solana</span><strong id="pfLegSol" style="color:#fff;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #627EEA;"></span><span>EVM Nativo</span><strong id="pfLegEvm" style="color:#fff;">0%</strong></span>
             </div>
           </div>
         </div>
 
-        <!-- DESGLOSE POR RED -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
-          <!-- BITCOIN -->
-          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase;">Bitcoin · SegWit BIP-84</span>
-              <span id="pfBtcPriceTag" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);"></span>
-            </div>
-            <div id="pfBtcList" style="font-family: var(--mono); font-size: 12px; color: var(--text-muted); line-height: 1.6;">Sin ZPUB configurado.</div>
+        <!-- LISTA UNIFICADA DE ACTIVOS (ORDENADA POR VALOR USD) -->
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="pf-section-head">
+            <span class="pf-section-title">Activos en Bóveda</span>
+            <label style="font-size: 11px; color: var(--text-dim); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input id="pfShowZero" type="checkbox" onchange="pfRenderAssets()"> Mostrar saldos en $0
+            </label>
           </div>
-
-          <!-- SOLANA -->
-          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 12px; font-weight: 800; color: #a78bfa; text-transform: uppercase;">Solana Mainnet</span>
-              <span id="pfSolPriceTag" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);"></span>
-            </div>
-            <div id="pfSolList" style="font-family: var(--mono); font-size: 12px; color: var(--text-muted); line-height: 1.6;">Sin dirección Solana configurada.</div>
+          <div id="pfAssetList" class="pf-asset-list">
+            <div class="pf-empty-state">Guarda tu ZPUB, dirección EVM (0x...) y dirección Solana abajo, o pulsa "Sincronizar ESP32" para ver tu portafolio completo.</div>
           </div>
-        </div>
-
-        <!-- EVM (6 REDES) -->
-        <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-            <span style="font-size: 12px; font-weight: 800; color: #60a5fa; text-transform: uppercase;">Redes EVM · Ethereum, Arbitrum, Polygon, Base, Optimism, BSC</span>
-            <span id="pfEthPriceTag" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);"></span>
-          </div>
-          <div id="pfEvmList" style="font-family: var(--mono); font-size: 12px; color: var(--text-muted); line-height: 1.6;">Sin dirección EVM (0x...) configurada.</div>
         </div>
 
         <!-- CONFIGURACIÓN WATCH-ONLY (LOCALSTORAGE) -->
-        <details id="pfConfigDetails" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
-          <summary style="font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;">Configurar Direcciones Públicas (Watch-Only · Guardado local en este navegador)</summary>
+        <details id="pfConfigDetails" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; padding: 14px;">
+          <summary style="font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;">Direcciones Públicas Watch-Only (Guardadas localmente en este navegador)</summary>
           <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
             <div>
               <label style="font-size: 11px; color: var(--text-dim);">Bitcoin ZPUB (Clave pública extendida BIP-84)</label>
@@ -1305,7 +1562,7 @@
               <input id="pfInputSol" type="text" placeholder="Ej: HAgk14..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfSaveAndRefresh()">Guardar y Consultar Balances</button>
+              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfSaveAndRefresh()">Guardar y Consultar</button>
               <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);" onclick="pfClearSaved()">Borrar datos locales</button>
             </div>
             <div style="font-size: 11px; color: var(--text-dim); line-height: 1.5;">
@@ -3309,25 +3566,128 @@
       pfRefreshAll();
     }
 
+    // =========================================================================
+    // LOGOS VECTORIALES OFICIALES (SVG INLINE — ZERO CDN, ZERO EMOJIS)
+    // =========================================================================
+    const PF_COIN_ICONS = {
+      BTC:  { bg: "#F7931A", svg: `<svg viewBox="0 0 32 32" width="22" height="22" fill="#fff"><path d="M22.5 14.2c.3-2-1.2-3.1-3.3-3.8l.7-2.7-1.6-.4-.7 2.6c-.4-.1-.9-.2-1.3-.3l.7-2.7-1.6-.4-.7 2.7c-.3-.1-.7-.2-1-.2v0l-2.3-.6-.4 1.8s1.2.3 1.2.3c.7.2.8.6.8 1l-.8 3.1c0 0 .1 0 .2.1l-.2 0-1.1 4.4c-.1.2-.3.5-.8.4 0 0-1.2-.3-1.2-.3l-.8 1.9 2.1.5c.4.1.8.2 1.2.3l-.7 2.8 1.6.4.7-2.7c.4.1.9.2 1.3.3l-.7 2.7 1.6.4.7-2.8c2.8.5 4.9.3 5.8-2.2.7-2 0-3.2-1.5-4 1.1-.2 1.9-1 2.1-2.5zm-3.8 5.3c-.5 2-3.9.9-5 .7l.9-3.6c1.1.3 4.6.8 4.1 2.9zm.5-5.4c-.5 1.8-3.3.9-4.2.7l.8-3.2c.9.2 3.9.7 3.4 2.5z"/></svg>` },
+      ETH:  { bg: "#627EEA", svg: `<svg viewBox="0 0 32 32" width="20" height="20" fill="#fff"><path d="M16 4l-.2.6v15.6l.2.2 7.2-4.3L16 4z" fill-opacity=".85"/><path d="M16 4L8.8 16.1l7.2 4.3V4z"/><path d="M16 21.8l-.1.2v5.4l.1.6 7.2-10.2-7.2 4z" fill-opacity=".85"/><path d="M16 28v-6.2l-7.2-4 7.2 10.2z"/></svg>` },
+      SOL:  { bg: "linear-gradient(135deg,#9945FF 0%,#14F195 100%)", svg: `<svg viewBox="0 0 32 32" width="19" height="19" fill="#fff"><path d="M8.5 20.6c.2-.2.5-.3.8-.3h15.2c.5 0 .8.6.4 1l-2.6 2.6c-.2.2-.5.3-.8.3H6.3c-.5 0-.8-.6-.4-1l2.6-2.6zm0-12.5c.2-.2.5-.3.8-.3h15.2c.5 0 .8.6.4 1l-2.6 2.6c-.2.2-.5.3-.8.3H6.3c-.5 0-.8-.6-.4-1l2.6-2.6zm13.8 6.2c-.2-.2-.5-.3-.8-.3H6.3c-.5 0-.8.6-.4 1l2.6 2.6c.2.2.5.3.8.3h15.2c.5 0 .8-.6.4-1l-2.6-2.6z"/></svg>` },
+      USDC: { bg: "#2775CA", svg: `<svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><path d="M12 7.2A9.5 9.5 0 0 0 12 24.8M20 7.2A9.5 9.5 0 0 1 20 24.8"/><path d="M16 9.5v13M18.6 12.6c0-1.3-1.2-2.1-2.6-2.1s-2.6.8-2.6 2c0 1.4 1.1 1.8 2.6 2.2 1.6.4 2.7.9 2.7 2.3 0 1.3-1.1 2.2-2.7 2.2s-2.7-.8-2.8-2.1" stroke-width="1.9"/></svg>` },
+      USDT: { bg: "#26A17B", svg: `<svg viewBox="0 0 32 32" width="20" height="20" fill="#fff"><path d="M17.6 17.1v0c-.1 0-.7.1-1.6.1-.8 0-1.4-.1-1.6-.1v0c-3.1-.1-5.4-.7-5.4-1.3 0-.6 2.3-1.2 5.4-1.3v2.1c.2 0 .8.1 1.6.1.9 0 1.5-.1 1.6-.1v-2.1c3.1.1 5.4.7 5.4 1.3 0 .6-2.3 1.2-5.4 1.3zm0-2.9v-1.9h4.4V9.5H10v2.8h4.4v1.9c-3.5.2-6.2.9-6.2 1.7 0 .8 2.7 1.5 6.2 1.7v6.1h3.2v-6.1c3.5-.2 6.2-.9 6.2-1.7 0-.8-2.7-1.5-6.2-1.7z"/></svg>` },
+      POL:  { bg: "#8247E5", svg: `<svg viewBox="0 0 32 32" width="19" height="19" fill="#fff"><path d="M21.2 12.2c-.5-.3-1.1-.3-1.6 0l-3.6 2.1-2.5 1.4-3.6 2.1c-.5.3-1.1.3-1.6 0l-2.8-1.6c-.5-.3-.8-.8-.8-1.4v-3.2c0-.6.3-1.1.8-1.4l2.8-1.6c.5-.3 1.1-.3 1.6 0l2.8 1.6c.5.3.8.8.8 1.4v2.1l2.5-1.4v-2.1c0-.6-.3-1.1-.8-1.4l-5.3-3.1c-.5-.3-1.1-.3-1.6 0L3.3 7.8c-.5.3-.8.8-.8 1.4v6.2c0 .6.3 1.1.8 1.4l5.3 3.1c.5.3 1.1.3 1.6 0l3.6-2.1 2.5-1.4 3.6-2.1c.5-.3 1.1-.3 1.6 0l2.8 1.6c.5.3.8.8.8 1.4v3.2c0 .6-.3 1.1-.8 1.4l-2.8 1.6c-.5.3-1.1.3-1.6 0l-2.8-1.6c-.5-.3-.8-.8-.8-1.4v-2.1l-2.5 1.4v2.1c0 .6.3 1.1.8 1.4l5.3 3.1c.5.3 1.1.3 1.6 0l5.3-3.1c.5-.3.8-.8.8-1.4v-6.2c0-.6-.3-1.1-.8-1.4l-5.3-3.1z"/></svg>` },
+      BNB:  { bg: "#F3BA2F", svg: `<svg viewBox="0 0 32 32" width="19" height="19" fill="#fff"><path d="M16 6l3.2 3.2-6.4 6.4L9.6 12.4 16 6zm0 20l-6.4-6.4 3.2-3.2L16 19.6l3.2-3.2 3.2 3.2L16 26zM6 16l3.2-3.2 3.2 3.2-3.2 3.2L6 16zm13.6 0l3.2-3.2L26 16l-3.2 3.2-3.2-3.2zM16 12.8l3.2 3.2-3.2 3.2-3.2-3.2 3.2-3.2z"/></svg>` }
+    };
+    const PF_NET_BADGES = {
+      "Solana":   { bg: "#9945FF", txt: "S" },
+      "Ethereum": { bg: "#627EEA", txt: "E" },
+      "Base":     { bg: "#0052FF", txt: "B" },
+      "Arbitrum": { bg: "#28A0F0", txt: "A" },
+      "Polygon":  { bg: "#8247E5", txt: "P" },
+      "Optimism": { bg: "#FF0420", txt: "O" },
+      "BSC":      { bg: "#F3BA2F", txt: "B" }
+    };
+
+    let _pfLastAssets = [];
+    let _pfBtcUtxos = [];
+
+    function pfQuickSend(type, chainId, assetSym) {
+      if (type === "btc") {
+        switchSuiteTab("sign");
+      } else if (type === "sol") {
+        switchSuiteTab("mc");
+        const sel = document.getElementById("mcSolAsset");
+        if (sel) sel.value = assetSym;
+      } else if (type === "evm") {
+        switchSuiteTab("mc");
+        const cSel = document.getElementById("mcEvmChain");
+        const aSel = document.getElementById("mcEvmAsset");
+        if (cSel && chainId) cSel.value = String(chainId);
+        if (aSel) aSel.value = (assetSym === "USDC" || assetSym === "USDT") ? assetSym : "NATIVE";
+      }
+    }
+
+    function pfRenderAssets() {
+      const box = document.getElementById("pfAssetList");
+      const showZero = document.getElementById("pfShowZero")?.checked || false;
+      const list = showZero ? _pfLastAssets : _pfLastAssets.filter(a => a.amount > 0.0000001 || a.usd >= 0.01);
+
+      if (_pfLastAssets.length === 0) {
+        box.innerHTML = `<div class="pf-empty-state">Guarda tu ZPUB, dirección EVM (0x...) y dirección Solana abajo, o pulsa "Sincronizar ESP32" para ver tu portafolio completo.</div>`;
+        return;
+      }
+      if (list.length === 0) {
+        box.innerHTML = `<div class="pf-empty-state">Todas las redes consultadas tienen saldo $0.00. Activa "Mostrar saldos en $0" para ver los activos configurados.</div>`;
+        return;
+      }
+
+      const sorted = [...list].sort((a, b) => b.usd - a.usd || b.amount - a.amount);
+      box.innerHTML = sorted.map(a => {
+        const ic = PF_COIN_ICONS[a.symbol] || PF_COIN_ICONS.ETH;
+        const badge = a.showNetBadge && PF_NET_BADGES[a.network]
+          ? `<span class="pf-net-badge" style="background:${PF_NET_BADGES[a.network].bg};">${PF_NET_BADGES[a.network].txt}</span>`
+          : "";
+        const priceStr = a.price ? `${pfFmtUsd(a.price)}` : "—";
+        const amtStr = `${a.amount.toFixed(a.decimalsShow)} ${a.symbol}`;
+        let extraUtxo = "";
+        if (a.type === "btc" && _pfBtcUtxos.length > 0) {
+          const uRows = _pfBtcUtxos.map(x =>
+            `<div style="display:flex; justify-content:space-between; gap:8px;">
+              <a href="https://mempool.space/address/${x.addr}" target="_blank" style="color:#93c5fd; text-decoration:none;">${x.label}: ${x.addr.slice(0,12)}...${x.addr.slice(-6)}</a>
+              <span style="color:#e2e8f0;">${(x.sats/1e8).toFixed(8)} BTC</span>
+            </div>`
+          ).join("");
+          extraUtxo = `<div class="pf-utxo-box">${uRows}</div>`;
+        }
+        return `
+          <div>
+            <div class="pf-asset-row">
+              <div class="pf-asset-left">
+                <div class="pf-icon-wrap">
+                  <div class="pf-icon-main" style="background:${ic.bg};">${ic.svg}</div>
+                  ${badge}
+                </div>
+                <div class="pf-asset-meta">
+                  <div class="pf-asset-name-row">
+                    <span class="pf-asset-name">${a.name}</span>
+                    <span class="pf-net-pill">${a.network}</span>
+                  </div>
+                  <div class="pf-asset-price">${priceStr}</div>
+                </div>
+              </div>
+              <div class="pf-asset-right">
+                <div class="pf-asset-values">
+                  <div class="pf-asset-usd">${pfFmtUsd(a.usd)}</div>
+                  <div class="pf-asset-amt">${amtStr}</div>
+                </div>
+                <div class="pf-row-actions">
+                  <a class="pf-mini-btn" href="${a.explorerUrl}" target="_blank">Explorer</a>
+                  <button type="button" class="pf-mini-btn" onclick="pfQuickSend('${a.type}','${a.chainId || ''}','${a.symbol}')">Enviar</button>
+                </div>
+              </div>
+            </div>
+            ${extraUtxo}
+          </div>`;
+      }).join("");
+    }
+
     function pfClearSaved() {
       localStorage.removeItem("sivar_watch_zpub");
       localStorage.removeItem("sivar_watch_evm");
       localStorage.removeItem("sivar_watch_sol");
+      _pfLastAssets = [];
+      _pfBtcUtxos = [];
       pfLoadSavedInputs();
       document.getElementById("pfTotalUsd").textContent = "$0.00";
-      document.getElementById("pfSumBtcUsd").textContent = "$0.00";
-      document.getElementById("pfSumBtcAmt").textContent = "0.00000000 BTC";
-      document.getElementById("pfSumStableUsd").textContent = "$0.00";
-      document.getElementById("pfSumOtherUsd").textContent = "$0.00";
-      document.getElementById("pfBtcList").textContent = "Sin ZPUB configurado.";
-      document.getElementById("pfSolList").textContent = "Sin dirección Solana configurada.";
-      document.getElementById("pfEvmList").textContent = "Sin dirección EVM (0x...) configurada.";
+      ["pfSegBtc","pfSegStable","pfSegSol","pfSegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = "0%"; });
+      ["pfLegBtc","pfLegStable","pfLegSol","pfLegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = "0%"; });
+      pfRenderAssets();
       document.getElementById("pfStatusLine").textContent = "Datos públicos locales borrados.";
     }
 
     async function pfSyncFromEsp32() {
       if (!connMode) {
-        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por USB o Bluetooth en la pestaña Bitcoin (PSBT), abre AUTH 30s (mantén 1s el botón) y vuelve a pulsar 'Leer desde ESP32'.", icon: "USB", type: "warning" });
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por USB o Bluetooth en la pestaña Bitcoin (PSBT), abre AUTH 30s (mantén 1s el botón) y vuelve a pulsar 'Sincronizar ESP32'.", icon: "USB", type: "warning" });
         return;
       }
       await sendData("GET_ACCOUNTS\n");
@@ -3350,7 +3710,6 @@
           }
         }
       } catch (_) {}
-      // Fallback a Binance public ticker
       const out = { BTC: 0, ETH: 0, SOL: 0, POL: 0, BNB: 0 };
       const syms = [["BTC","BTCUSDT"],["ETH","ETHUSDT"],["SOL","SOLUSDT"],["POL","POLUSDT"],["BNB","BNBUSDT"]];
       await Promise.all(syms.map(async ([k, pair]) => {
@@ -3382,23 +3741,20 @@
       const sol  = (localStorage.getItem("sivar_watch_sol") || "").trim();
       const statusEl = document.getElementById("pfStatusLine");
       if (!zpub && !evm && !sol) {
-        statusEl.textContent = "Configura al menos una dirección pública abajo o pulsa 'Leer desde ESP32'.";
+        statusEl.textContent = "Configura al menos una dirección pública abajo o pulsa 'Sincronizar ESP32'.";
         return;
       }
-      statusEl.textContent = "Consultando precios y balances on-chain (Solo Lectura)...";
+      statusEl.textContent = "Actualizando precios y balances on-chain (Solo Lectura)...";
+      document.getElementById("pfAssetList").innerHTML = `<div class="pf-empty-state">Consultando Bitcoin, Solana y 6 redes EVM...</div>`;
 
       const prices = await pfFetchPrices();
-      document.getElementById("pfBtcPriceTag").textContent = prices.BTC ? `BTC ${pfFmtUsd(prices.BTC)}` : "";
-      document.getElementById("pfSolPriceTag").textContent = prices.SOL ? `SOL ${pfFmtUsd(prices.SOL)}` : "";
-      document.getElementById("pfEthPriceTag").textContent = prices.ETH ? `ETH ${pfFmtUsd(prices.ETH)}` : "";
-
-      let btcTotal = 0, btcUsd = 0, stableUsd = 0, otherUsd = 0;
+      const assets = [];
+      _pfBtcUtxos = [];
+      let btcUsd = 0, stableUsd = 0, solUsd = 0, evmNatUsd = 0;
 
       // 1. BITCOIN (ZPUB -> mempool.space)
       const btcPromise = (async () => {
-        const box = document.getElementById("pfBtcList");
-        if (!zpub) { box.textContent = "Sin ZPUB configurado."; return; }
-        box.textContent = "Escaneando direcciones SegWit desde ZPUB...";
+        if (!zpub) return;
         try {
           const addrs = await pfDeriveBtcAddresses(zpub, 12, 6);
           const scanChain = async (list, label) => {
@@ -3418,31 +3774,24 @@
             return found;
           };
           const [extFound, chgFound] = await Promise.all([scanChain(addrs.external, "Ext"), scanChain(addrs.change, "Chg")]);
-          const allFound = [...extFound, ...chgFound];
-          const totalSats = allFound.reduce((acc, x) => acc + x.sats, 0);
-          btcTotal = totalSats / 1e8;
-          btcUsd = btcTotal * (prices.BTC || 0);
-          if (allFound.length === 0) {
-            box.innerHTML = `0.00000000 BTC ($0.00)<br><span style="color: var(--text-dim); font-size: 11px;">Primera dirección: ${addrs.external[0]}</span>`;
-          } else {
-            const rows = allFound.map(x =>
-              `<div style="display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-                <a href="https://mempool.space/address/${x.addr}" target="_blank" style="color:#93c5fd; text-decoration:none;">${x.label}: ${x.addr.slice(0,10)}...${x.addr.slice(-6)}</a>
-                <span style="color:#fff;">${(x.sats/1e8).toFixed(8)} BTC</span>
-              </div>`
-            ).join("");
-            box.innerHTML = `<div style="color:#fff; font-weight:700; margin-bottom:6px;">${btcTotal.toFixed(8)} BTC (${pfFmtUsd(btcUsd)})</div>${rows}`;
-          }
+          _pfBtcUtxos = [...extFound, ...chgFound];
+          const totalSats = _pfBtcUtxos.reduce((acc, x) => acc + x.sats, 0);
+          const btcAmt = totalSats / 1e8;
+          btcUsd = btcAmt * (prices.BTC || 0);
+          const firstAddr = _pfBtcUtxos[0]?.addr || addrs.external[0];
+          assets.push({
+            type: "btc", symbol: "BTC", name: "Bitcoin", network: "Native SegWit",
+            showNetBadge: false, price: prices.BTC || 0, amount: btcAmt, usd: btcUsd,
+            decimalsShow: 8, explorerUrl: `https://mempool.space/address/${firstAddr}`
+          });
         } catch (e) {
-          box.textContent = "Error escaneando ZPUB: " + e.message;
+          log("Error escaneando ZPUB: " + e.message);
         }
       })();
 
       // 2. SOLANA (Batched PublicNode)
       const solPromise = (async () => {
-        const box = document.getElementById("pfSolList");
-        if (!sol) { box.textContent = "Sin dirección Solana configurada."; return; }
-        box.textContent = "Consultando Solana Mainnet...";
+        if (!sol) return;
         try {
           const usdcAta = mcSolFindAta(sol, MC_SOL_MINTS.USDC.mint);
           const usdtAta = mcSolFindAta(sol, MC_SOL_MINTS.USDT.mint);
@@ -3461,27 +3810,22 @@
           const usdcAmt = parseFloat(byId[2]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0") || 0;
           const usdtAmt = parseFloat(byId[3]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0") || 0;
           const solVal = solAmt * (prices.SOL || 0);
-          otherUsd += solVal;
+          solUsd += solVal;
           stableUsd += usdcAmt + usdtAmt;
-          box.innerHTML = `
-            <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>SOL</span><span style="color:#fff;">${solAmt.toFixed(4)} (${pfFmtUsd(solVal)})</span></div>
-            <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>USDC (SPL)</span><span style="color:#10b981;">${usdcAmt.toFixed(2)} (${pfFmtUsd(usdcAmt)})</span></div>
-            <div style="display:flex; justify-content:space-between; padding:3px 0;"><span>USDT (SPL)</span><span style="color:#10b981;">${usdtAmt.toFixed(2)} (${pfFmtUsd(usdtAmt)})</span></div>
-            <div style="margin-top:6px; font-size:11px;"><a href="https://solscan.io/account/${sol}" target="_blank" style="color:#c4b5fd; text-decoration:underline;">Ver en Solscan</a></div>
-          `;
+          const solExp = `https://solscan.io/account/${sol}`;
+          assets.push({ type: "sol", symbol: "SOL", name: "Solana", network: "Solana", showNetBadge: false, price: prices.SOL || 0, amount: solAmt, usd: solVal, decimalsShow: 4, explorerUrl: solExp });
+          assets.push({ type: "sol", symbol: "USDC", name: "USD Coin", network: "Solana", showNetBadge: true, price: 1, amount: usdcAmt, usd: usdcAmt, decimalsShow: 2, explorerUrl: solExp });
+          assets.push({ type: "sol", symbol: "USDT", name: "Tether USD", network: "Solana", showNetBadge: true, price: 1, amount: usdtAmt, usd: usdtAmt, decimalsShow: 2, explorerUrl: solExp });
         } catch (e) {
-          box.textContent = "Error consultando Solana: " + e.message;
+          log("Error consultando Solana: " + e.message);
         }
       })();
 
       // 3. EVM (6 redes en paralelo)
       const evmPromise = (async () => {
-        const box = document.getElementById("pfEvmList");
-        if (!evm || !/^0x[0-9a-fA-F]{40}$/.test(evm)) { box.textContent = "Sin dirección EVM (0x...) configurada."; return; }
-        box.textContent = "Consultando 6 redes EVM en paralelo...";
+        if (!evm || !/^0x[0-9a-fA-F]{40}$/.test(evm)) return;
         const addrPad = evm.replace(/^0x/i, "").toLowerCase().padStart(64, "0");
         const balCall = "0x70a08231" + addrPad;
-        const rows = [];
         await Promise.all(Object.entries(MC_EVM_CHAINS).map(async ([cid, cfg]) => {
           try {
             const r = await fetch(cfg.rpc, {
@@ -3498,33 +3842,40 @@
             const natAmt  = parseFloat(mcFormatUnits(byId[1]?.result, 18, 6)) || 0;
             const usdcAmt = parseFloat(mcFormatUnits(byId[2]?.result, cfg.usdc[1], 4)) || 0;
             const usdtAmt = parseFloat(mcFormatUnits(byId[3]?.result, cfg.usdt[1], 4)) || 0;
-            const natUsd  = natAmt * (prices[cfg.native] || 0);
-            otherUsd += natUsd;
+            const natPrice = prices[cfg.native] || 0;
+            const natUsd  = natAmt * natPrice;
+            evmNatUsd += natUsd;
             stableUsd += usdcAmt + usdtAmt;
-            if (natAmt > 0.000001 || usdcAmt > 0.001 || usdtAmt > 0.001) {
-              const parts = [];
-              if (natAmt > 0.000001) parts.push(`${natAmt.toFixed(5)} ${cfg.native} (${pfFmtUsd(natUsd)})`);
-              if (usdcAmt > 0.001) parts.push(`${usdcAmt.toFixed(2)} USDC`);
-              if (usdtAmt > 0.001) parts.push(`${usdtAmt.toFixed(2)} USDT`);
-              const expAddr = cfg.explorer.replace("/tx/", "/address/") + evm;
-              rows.push(`<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-                <a href="${expAddr}" target="_blank" style="color:#60a5fa; text-decoration:none; font-weight:700;">${cfg.name}</a>
-                <span style="color:#fff;">${parts.join("  |  ")}</span>
-              </div>`);
-            }
+            const expAddr = cfg.explorer.replace("/tx/", "/address/") + evm;
+            const natNames = { ETH: "Ethereum", POL: "Polygon", BNB: "BNB" };
+            assets.push({ type: "evm", chainId: cid, symbol: cfg.native, name: natNames[cfg.native] || cfg.native, network: cfg.name, showNetBadge: cfg.name !== "Ethereum", price: natPrice, amount: natAmt, usd: natUsd, decimalsShow: 5, explorerUrl: expAddr });
+            assets.push({ type: "evm", chainId: cid, symbol: "USDC", name: "USD Coin", network: cfg.name, showNetBadge: true, price: 1, amount: usdcAmt, usd: usdcAmt, decimalsShow: 2, explorerUrl: expAddr });
+            assets.push({ type: "evm", chainId: cid, symbol: "USDT", name: "Tether USD", network: cfg.name, showNetBadge: true, price: 1, amount: usdtAmt, usd: usdtAmt, decimalsShow: 2, explorerUrl: expAddr });
           } catch (_) {}
         }));
-        box.innerHTML = rows.length ? rows.join("") : "Sin saldos mayores a $0.00 en las 6 redes EVM.";
       })();
 
       await Promise.all([btcPromise, solPromise, evmPromise]);
 
-      const grandTotal = btcUsd + stableUsd + otherUsd;
+      _pfLastAssets = assets;
+      const grandTotal = btcUsd + stableUsd + solUsd + evmNatUsd;
       document.getElementById("pfTotalUsd").textContent = pfFmtUsd(grandTotal);
-      document.getElementById("pfSumBtcUsd").textContent = pfFmtUsd(btcUsd);
-      document.getElementById("pfSumBtcAmt").textContent = `${btcTotal.toFixed(8)} BTC`;
-      document.getElementById("pfSumStableUsd").textContent = pfFmtUsd(stableUsd);
-      document.getElementById("pfSumOtherUsd").textContent = pfFmtUsd(otherUsd);
+
+      const pct = (v) => grandTotal > 0 ? Math.round((v / grandTotal) * 100) : 0;
+      const pBtc = grandTotal > 0 ? (btcUsd / grandTotal) * 100 : 0;
+      const pStb = grandTotal > 0 ? (stableUsd / grandTotal) * 100 : 0;
+      const pSol = grandTotal > 0 ? (solUsd / grandTotal) * 100 : 0;
+      const pEvm = grandTotal > 0 ? (evmNatUsd / grandTotal) * 100 : 0;
+      document.getElementById("pfSegBtc").style.width = pBtc.toFixed(2) + "%";
+      document.getElementById("pfSegStable").style.width = pStb.toFixed(2) + "%";
+      document.getElementById("pfSegSol").style.width = pSol.toFixed(2) + "%";
+      document.getElementById("pfSegEvm").style.width = pEvm.toFixed(2) + "%";
+      document.getElementById("pfLegBtc").textContent = pct(btcUsd) + "%";
+      document.getElementById("pfLegStable").textContent = pct(stableUsd) + "%";
+      document.getElementById("pfLegSol").textContent = pct(solUsd) + "%";
+      document.getElementById("pfLegEvm").textContent = pct(evmNatUsd) + "%";
+
+      pfRenderAssets();
       statusEl.textContent = `Actualizado ${new Date().toLocaleTimeString()} · Solo Lectura (sin llaves privadas).`;
     }
 
