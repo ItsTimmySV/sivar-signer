@@ -1447,17 +1447,52 @@
           </div>
         </div>
 
-        <!-- FIRMA SOLANA (SOL / USDC / USDT SPL) -->
+        <!-- ENVÍO SOLANA (SOL / USDC / USDT SPL · ED25519 OFFLINE) -->
         <div style="background: rgba(167, 139, 250, 0.05); border: 1px solid rgba(167, 139, 250, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
-          <div style="font-size: 13px; font-weight: 800; color: #fff;">Firmar Mensaje Solana (SOL / USDC / USDT SPL · Ed25519)</div>
-          <div style="font-size: 11.5px; color: var(--text-muted);">Pega el mensaje serializado Solana (Legacy Hex) para verificar monto/token/destino en el OLED del ESP32 y firmar con Ed25519.</div>
-          <textarea id="mcSolMsgHex" rows="2" placeholder="Hex del mensaje Solana Legacy (SOL / SPL TransferChecked)..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; font-family: var(--mono); font-size: 11px;"></textarea>
-          <button type="button" class="aux-btn" style="background: #7c3aed; color: #fff; border: none; font-weight: 700; align-self: flex-start;" onclick="mcSignSolMsg()">⚡ Firmar en ESP32 (Solana Ed25519)</button>
-          <div id="mcSolResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
-            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">✅ Firma Solana Ed25519 (64 bytes Hex):</div>
-            <div id="mcSolSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
-            <button type="button" class="aux-btn" style="margin-top: 8px;" onclick="navigator.clipboard.writeText(document.getElementById('mcSolSignedHex').textContent)">📋 Copiar Firma</button>
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">Enviar en Solana (SOL / USDC / USDT · Ed25519 en ESP32)</div>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px; border-color: rgba(167, 139, 250, 0.4); color: #c4b5fd;" onclick="mcFetchSolBalances()">🔄 Ver Saldos Solana</button>
           </div>
+          <div id="mcSolBalancesBar" style="display: none; font-family: var(--mono); font-size: 11.5px; color: #e2e8f0; background: rgba(0,0,0,0.4); border: 1px solid rgba(167,139,250,0.25); border-radius: 8px; padding: 8px 10px;"></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Activo Solana</label>
+              <select id="mcSolAsset" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
+                <option value="USDC">USDC (SPL Oficial)</option>
+                <option value="USDT">USDT (SPL Oficial)</option>
+                <option value="SOL">SOL (Nativo)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Monto a Enviar</label>
+              <input id="mcSolAmount" type="text" placeholder="1.00" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 11px; color: var(--text-dim);">Dirección Destino Solana (Base58 — Phantom / Exchange / Otra Wallet)</label>
+            <input id="mcSolTo" type="text" placeholder="Ej: 5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="aux-btn" style="background: #7c3aed; color: #fff; border: none; font-weight: 700;" onclick="mcBuildAndSignSolTx()">⚡ Preparar y Firmar en ESP32 (Solana)</button>
+          </div>
+          <div id="mcSolResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
+            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">✅ Transacción Solana Firmada (Ed25519):</div>
+            <div id="mcSolSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
+            <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcSolSignedHex').textContent)">📋 Copiar Firma</button>
+              <button id="mcBtnBroadcastSol" type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastSolTx()">🚀 Transmitir a Solana</button>
+            </div>
+            <div id="mcSolTxLinkBox" style="display: none; margin-top: 8px; font-size: 12px; font-family: var(--mono); word-break: break-all;">
+              <span style="color: var(--text-dim);">Solscan: </span><a id="mcSolTxLink" href="#" target="_blank" style="color: #60a5fa; text-decoration: underline;"></a>
+            </div>
+          </div>
+          <details style="margin-top: 4px;">
+            <summary style="font-size: 11px; color: var(--text-dim); cursor: pointer;">Avanzado: Firmar Hex Solana Legacy manualmente</summary>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+              <textarea id="mcSolMsgHex" rows="2" placeholder="Hex del mensaje Solana Legacy (SOL / SPL TransferChecked)..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; font-family: var(--mono); font-size: 11px;"></textarea>
+              <button type="button" class="aux-btn" style="align-self: flex-start;" onclick="mcSignSolMsg()">⚡ Firmar Hex en ESP32</button>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -2020,6 +2055,7 @@
           window._mcSolAddr = parts[2];
           const el = document.getElementById("mcSolAddr");
           if (el) el.textContent = parts[2];
+          mcFetchSolBalances();
         }
         log(`✅ Cuentas Multi-Chain sincronizadas: EVM=${parts[1] || '-'} | SOL=${parts[2] || '-'}`);
         if (parts[1] && parts[2]) {
@@ -2046,11 +2082,7 @@
         mcAssembleSignedEvm(rHex, sHex, parseInt(vStr, 10));
       } else if (line.startsWith("SIGNED_SOL:")) {
         const sigHex = line.substring(11).trim();
-        const box = document.getElementById("mcSolResultBox");
-        const el = document.getElementById("mcSolSignedHex");
-        if (el) el.textContent = sigHex;
-        if (box) box.style.display = "block";
-        log("✅ Firma Solana Ed25519 recibida del ESP32.");
+        mcAssembleSignedSol(sigHex);
       } else if (line === "ERROR:NO_AUTH") {
         showModal({
           title: "Exportación ZPUB Bloqueada",
@@ -2453,6 +2485,380 @@
       }
     }
 
+    // =========================================================================
+    // SOLANA LEGACY TX BUILDER + ATA PDA + RPC BROADCAST (100% PURO JS)
+    // =========================================================================
+    const MC_SOL_RPC = "https://solana-rpc.publicnode.com";
+    const MC_SOL_SYSTEM_PROG = "11111111111111111111111111111111";
+    const MC_SOL_TOKEN_PROG  = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+    const MC_SOL_ATA_PROG    = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
+    const MC_SOL_MINTS = {
+      USDC: { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", decimals: 6 },
+      USDT: { mint: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", decimals: 6 }
+    };
+    const MC_B58_ALPHA = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    let _mcPendingSolMsg = null;
+    let _mcSignedSolTxB64 = null;
+
+    function mcB58Decode(str) {
+      let num = 0n;
+      for (const c of str) {
+        const idx = MC_B58_ALPHA.indexOf(c);
+        if (idx < 0) throw new Error("Dirección Base58 inválida");
+        num = num * 58n + BigInt(idx);
+      }
+      const bytes = [];
+      while (num > 0n) { bytes.push(Number(num & 0xffn)); num >>= 8n; }
+      for (const c of str) { if (c === "1") bytes.push(0); else break; }
+      return new Uint8Array(bytes.reverse());
+    }
+
+    function mcB58Encode(bytes) {
+      let num = 0n;
+      for (const b of bytes) num = (num << 8n) | BigInt(b);
+      let out = "";
+      while (num > 0n) { out = MC_B58_ALPHA[Number(num % 58n)] + out; num /= 58n; }
+      for (const b of bytes) { if (b === 0) out = "1" + out; else break; }
+      return out || "1";
+    }
+
+    // SHA-256 puro JS (funciona incluso en file:// sin crypto.subtle)
+    function mcSha256(msg) {
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const bitLen = msg.length * 8;
+      const padLen = ((msg.length + 9 + 63) & ~63);
+      const buf = new Uint8Array(padLen);
+      buf.set(msg);
+      buf[msg.length] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+      dv.setUint32(padLen - 4, bitLen >>> 0, false);
+      const W = new Uint32Array(64);
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let off = 0; off < padLen; off += 64) {
+        for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(W[i-15], 7) ^ rotr(W[i-15], 18) ^ (W[i-15] >>> 3);
+          const s1 = rotr(W[i-2], 17) ^ rotr(W[i-2], 19) ^ (W[i-2] >>> 10);
+          W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0;
+          d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+      }
+      const out = new Uint8Array(32);
+      const odv = new DataView(out.buffer);
+      for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i], false);
+      return out;
+    }
+
+    function mcEd25519IsOnCurve(bytes32) {
+      const P = (1n << 255n) - 19n;
+      const D = 0x52036cee2b6ffe738cc740797779e89800700a4d4141d8ab75eb4dca135978a3n;
+      const mod = (a) => ((a % P) + P) % P;
+      const modPow = (base, exp) => {
+        let res = 1n; base = mod(base);
+        while (exp > 0n) { if (exp & 1n) res = (res * base) % P; base = (base * base) % P; exp >>= 1n; }
+        return res;
+      };
+      let y = 0n;
+      for (let i = 31; i >= 0; i--) y = (y << 8n) | BigInt(bytes32[i]);
+      const sign = (bytes32[31] & 0x80) !== 0;
+      y &= (1n << 255n) - 1n;
+      if (y >= P) return false;
+      const y2 = (y * y) % P;
+      const u = mod(y2 - 1n);
+      const v = mod(D * y2 + 1n);
+      const v3 = mod(v * v * v);
+      const v7 = mod(v3 * v3 * v);
+      const x = mod(u * v3 * modPow(mod(u * v7), (P - 5n) >> 3n));
+      const vx2 = mod(v * x * x);
+      if (vx2 !== u && vx2 !== mod(-u)) return false;
+      if (u === 0n && sign) return false;
+      return true;
+    }
+
+    function mcSolFindAta(ownerB58, mintB58) {
+      const owner = mcB58Decode(ownerB58);
+      const tokenProg = mcB58Decode(MC_SOL_TOKEN_PROG);
+      const mint = mcB58Decode(mintB58);
+      const ataProg = mcB58Decode(MC_SOL_ATA_PROG);
+      const suffix = new TextEncoder().encode("ProgramDerivedAddress");
+      const totalLen = owner.length + tokenProg.length + mint.length + 1 + ataProg.length + suffix.length;
+      const buf = new Uint8Array(totalLen);
+      let off = 0;
+      buf.set(owner, off); off += owner.length;
+      buf.set(tokenProg, off); off += tokenProg.length;
+      buf.set(mint, off); off += mint.length;
+      const bumpOff = off++;
+      buf.set(ataProg, off); off += ataProg.length;
+      buf.set(suffix, off);
+      for (let bump = 255; bump >= 0; bump--) {
+        buf[bumpOff] = bump;
+        const h = mcSha256(buf);
+        if (!mcEd25519IsOnCurve(h)) return mcB58Encode(h);
+      }
+      throw new Error("No se pudo derivar ATA");
+    }
+
+    function mcSolShortVec(n) {
+      const out = [];
+      let rem = n;
+      while (true) {
+        let b = rem & 0x7f;
+        rem >>= 7;
+        if (rem === 0) { out.push(b); break; }
+        out.push(b | 0x80);
+      }
+      return out;
+    }
+
+    function mcSolBuildLegacyMessage(feePayerB58, blockhashB58, instructions) {
+      const metaMap = new Map();
+      const touch = (key, isSigner, isWritable) => {
+        const cur = metaMap.get(key) || { key, isSigner: false, isWritable: false };
+        if (isSigner) cur.isSigner = true;
+        if (isWritable) cur.isWritable = true;
+        metaMap.set(key, cur);
+      };
+      touch(feePayerB58, true, true);
+      for (const ix of instructions) {
+        for (const a of ix.accounts) touch(a.key, a.isSigner, a.isWritable);
+        touch(ix.programId, false, false);
+      }
+      const wSigners = [], rSigners = [], wNon = [], rNon = [];
+      for (const m of metaMap.values()) {
+        if (m.key === feePayerB58) continue;
+        if (m.isSigner && m.isWritable) wSigners.push(m.key);
+        else if (m.isSigner) rSigners.push(m.key);
+        else if (m.isWritable) wNon.push(m.key);
+        else rNon.push(m.key);
+      }
+      const keys = [feePayerB58, ...wSigners, ...rSigners, ...wNon, ...rNon];
+      const idxOf = (k) => keys.indexOf(k);
+      const out = [];
+      out.push(1 + wSigners.length + rSigners.length);
+      out.push(rSigners.length);
+      out.push(rNon.length);
+      out.push(...mcSolShortVec(keys.length));
+      for (const k of keys) {
+        const kb = mcB58Decode(k);
+        if (kb.length !== 32) throw new Error("Clave Solana inválida: " + k);
+        out.push(...kb);
+      }
+      const bh = mcB58Decode(blockhashB58);
+      if (bh.length !== 32) throw new Error("Blockhash inválido");
+      out.push(...bh);
+      out.push(...mcSolShortVec(instructions.length));
+      for (const ix of instructions) {
+        out.push(idxOf(ix.programId));
+        out.push(...mcSolShortVec(ix.accounts.length));
+        for (const a of ix.accounts) out.push(idxOf(a.key));
+        out.push(...mcSolShortVec(ix.data.length));
+        out.push(...ix.data);
+      }
+      return new Uint8Array(out);
+    }
+
+    async function mcSolRpc(method, params) {
+      const r = await fetch(MC_SOL_RPC, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+      const j = await r.json();
+      if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+      return j.result;
+    }
+
+    async function mcFetchSolBalances() {
+      const bar = document.getElementById("mcSolBalancesBar");
+      if (!window._mcSolAddr) {
+        showModal({ title: "Falta Dirección Solana", message: "Primero pulsa 'Sincronizar Direcciones (AUTH 30s)' arriba para leer tu dirección Solana desde el ESP32.", icon: "ℹ️", type: "warning" });
+        return;
+      }
+      if (bar) { bar.style.display = "block"; bar.textContent = "⏳ Consultando saldos en Solana Mainnet..."; }
+      try {
+        const [solBal, usdcAcc, usdtAcc] = await Promise.all([
+          mcSolRpc("getBalance", [window._mcSolAddr, { commitment: "confirmed" }]),
+          mcSolRpc("getTokenAccountsByOwner", [window._mcSolAddr, { mint: MC_SOL_MINTS.USDC.mint }, { encoding: "jsonParsed" }]),
+          mcSolRpc("getTokenAccountsByOwner", [window._mcSolAddr, { mint: MC_SOL_MINTS.USDT.mint }, { encoding: "jsonParsed" }])
+        ]);
+        const sol = ((solBal?.value || 0) / 1e9).toFixed(4);
+        const usdc = (usdcAcc?.value?.[0]?.account?.data?.parsed?.info?.tokenAmount?.uiAmountString) || "0.00";
+        const usdt = (usdtAcc?.value?.[0]?.account?.data?.parsed?.info?.tokenAmount?.uiAmountString) || "0.00";
+        if (bar) bar.textContent = `💰 Saldos Solana → SOL: ${sol}  |  USDC: ${usdc}  |  USDT: ${usdt}`;
+        log(`🌐 Saldos Solana → SOL: ${sol}, USDC: ${usdc}, USDT: ${usdt}`);
+      } catch (e) {
+        if (bar) bar.textContent = "⚠️ Error consultando Solana RPC: " + e.message;
+        log("⚠️ Error consultando saldos Solana: " + e.message);
+      }
+    }
+
+    async function mcBuildAndSignSolTx() {
+      if (!connMode) {
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB en la pestaña Bitcoin (PSBT).", icon: "🔌", type: "warning" });
+        return;
+      }
+      if (!window._mcSolAddr) {
+        showModal({ title: "Sincroniza tu ESP32 primero", message: "Pulsa 'Sincronizar Direcciones (AUTH 30s)' arriba para cargar tu dirección Solana antes de enviar.", icon: "🔄", type: "warning" });
+        return;
+      }
+      try {
+        const asset = document.getElementById("mcSolAsset").value;
+        const amtStr = document.getElementById("mcSolAmount").value.trim();
+        const dest = document.getElementById("mcSolTo").value.trim();
+        const destBytes = mcB58Decode(dest);
+        if (destBytes.length !== 32) throw new Error("Dirección destino Solana inválida (debe ser 32 bytes Base58).");
+
+        const owner = window._mcSolAddr;
+        const bhRes = await mcSolRpc("getLatestBlockhash", [{ commitment: "finalized" }]);
+        const blockhash = bhRes.value.blockhash;
+        const instructions = [];
+
+        if (asset === "SOL") {
+          const lamports = mcDecimalToUnits(amtStr, 9);
+          if (lamports <= 0n) throw new Error("El monto debe ser mayor a 0.");
+          const data = new Uint8Array(12);
+          const dv = new DataView(data.buffer);
+          dv.setUint32(0, 2, true); // SystemProgram::Transfer
+          dv.setBigUint64(4, lamports, true);
+          instructions.push({
+            programId: MC_SOL_SYSTEM_PROG,
+            accounts: [
+              { key: owner, isSigner: true, isWritable: true },
+              { key: dest, isSigner: false, isWritable: true }
+            ],
+            data
+          });
+        } else {
+          const cfg = MC_SOL_MINTS[asset];
+          const units = mcDecimalToUnits(amtStr, cfg.decimals);
+          if (units <= 0n) throw new Error("El monto debe ser mayor a 0.");
+          const srcAta = mcSolFindAta(owner, cfg.mint);
+          const dstAta = mcSolFindAta(dest, cfg.mint);
+
+          const [srcInfo, dstInfo] = await Promise.all([
+            mcSolRpc("getAccountInfo", [srcAta, { encoding: "base64" }]),
+            mcSolRpc("getAccountInfo", [dstAta, { encoding: "base64" }])
+          ]);
+          if (!srcInfo?.value) throw new Error(`No tienes cuenta de ${asset} (${srcAta}) con saldo en Solana.`);
+
+          if (!dstInfo?.value) {
+            // Crear ATA destino automáticamente (CreateIdempotent = [1])
+            instructions.push({
+              programId: MC_SOL_ATA_PROG,
+              accounts: [
+                { key: owner, isSigner: true, isWritable: true },
+                { key: dstAta, isSigner: false, isWritable: true },
+                { key: dest, isSigner: false, isWritable: false },
+                { key: cfg.mint, isSigner: false, isWritable: false },
+                { key: MC_SOL_SYSTEM_PROG, isSigner: false, isWritable: false },
+                { key: MC_SOL_TOKEN_PROG, isSigner: false, isWritable: false }
+              ],
+              data: new Uint8Array([1])
+            });
+            log(`ℹ️ El destino no tiene cuenta ${asset} aún: se incluirá creación automática de ATA (~0.002 SOL).`);
+          }
+
+          // SPL Token TransferChecked: [12, u64LE(units), u8(decimals)]
+          const data = new Uint8Array(10);
+          const dv = new DataView(data.buffer);
+          data[0] = 12;
+          dv.setBigUint64(1, units, true);
+          data[9] = cfg.decimals;
+          instructions.push({
+            programId: MC_SOL_TOKEN_PROG,
+            accounts: [
+              { key: srcAta, isSigner: false, isWritable: true },
+              { key: cfg.mint, isSigner: false, isWritable: false },
+              { key: dstAta, isSigner: false, isWritable: true },
+              { key: owner, isSigner: true, isWritable: false }
+            ],
+            data
+          });
+        }
+
+        const msgBytes = mcSolBuildLegacyMessage(owner, blockhash, instructions);
+        _mcPendingSolMsg = msgBytes;
+        _mcSignedSolTxB64 = null;
+        const msgHex = mcBytesToHex(msgBytes);
+        document.getElementById("mcSolResultBox").style.display = "none";
+        document.getElementById("mcSolTxLinkBox").style.display = "none";
+        await sendData(`SIGN_SOL:${msgHex}\n`);
+        log(`📤 Transacción Solana (${amtStr} ${asset}) enviada al ESP32 (${msgBytes.length} bytes). ¡Verifica y confirma en la pantalla del ESP32!`);
+      } catch (e) {
+        showModal({ title: "Error al preparar Solana TX", message: e.message, icon: "⚠️", type: "error" });
+      }
+    }
+
+    function mcAssembleSignedSol(sigHex) {
+      const box = document.getElementById("mcSolResultBox");
+      const el = document.getElementById("mcSolSignedHex");
+      const btnBc = document.getElementById("mcBtnBroadcastSol");
+      if (el) el.textContent = sigHex;
+      if (_mcPendingSolMsg && sigHex.length === 128) {
+        const sigBytes = mcHexToBytes(sigHex);
+        const wire = new Uint8Array(1 + 64 + _mcPendingSolMsg.length);
+        wire[0] = 1; // 1 signature (shortvec)
+        wire.set(sigBytes, 1);
+        wire.set(_mcPendingSolMsg, 65);
+        let bin = "";
+        for (let i = 0; i < wire.length; i++) bin += String.fromCharCode(wire[i]);
+        _mcSignedSolTxB64 = btoa(bin);
+        if (btnBc) btnBc.style.display = "inline-flex";
+        log("✅ Transacción Solana firmada y ensamblada. ¡Pulsa 'Transmitir a Solana' para enviarla!");
+      } else {
+        _mcSignedSolTxB64 = null;
+        if (btnBc) btnBc.style.display = "none";
+        log("✅ Firma Solana Ed25519 recibida del ESP32 (modo manual).");
+      }
+      if (box) box.style.display = "block";
+    }
+
+    async function mcBroadcastSolTx() {
+      if (!_mcSignedSolTxB64) {
+        showModal({ title: "Sin Transacción Lista", message: "Primero prepara y firma la transacción en el ESP32.", icon: "⚠️", type: "warning" });
+        return;
+      }
+      try {
+        const txSig = await mcSolRpc("sendTransaction", [_mcSignedSolTxB64, { encoding: "base64", preflightCommitment: "confirmed" }]);
+        const linkBox = document.getElementById("mcSolTxLinkBox");
+        const link = document.getElementById("mcSolTxLink");
+        if (link && linkBox) {
+          link.href = `https://solscan.io/tx/${txSig}`;
+          link.textContent = txSig;
+          linkBox.style.display = "block";
+        }
+        showModal({ title: "¡Enviado en Solana!", message: "Firma / TXID:\n" + txSig + "\n\nPuedes verla en Solscan desde el enlace verde.", icon: "🚀", type: "success" });
+        log(`🚀 Broadcast Solana OK: https://solscan.io/tx/${txSig}`);
+        _mcSignedSolTxB64 = null;
+        setTimeout(() => mcFetchSolBalances(), 3000);
+      } catch (e) {
+        showModal({ title: "Error al Transmitir a Solana", message: e.message, icon: "❌", type: "error" });
+        log("❌ Error broadcast Solana: " + e.message);
+      }
+    }
+
     async function mcSignSolMsg() {
       if (!connMode) {
         showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB.", icon: "🔌", type: "warning" });
@@ -2463,6 +2869,8 @@
         showModal({ title: "Mensaje Solana Inválido", message: "Ingresa el hex válido del mensaje Solana Legacy.", icon: "⚠️", type: "warning" });
         return;
       }
+      _mcPendingSolMsg = null;
+      _mcSignedSolTxB64 = null;
       document.getElementById("mcSolResultBox").style.display = "none";
       await sendData(`SIGN_SOL:${hex}\n`);
       log("📤 Mensaje Solana enviado al ESP32. Revisa y confirma en la pantalla OLED!");
