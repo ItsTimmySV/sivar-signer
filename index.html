@@ -1655,6 +1655,75 @@
       background: #0052FF;
       color: #fff;
     }
+    /* CUSTOM ASSET PICKER (ZERO NATIVE <select>) */
+    .pf-picker-wrap { position: relative; }
+    .pf-picker-trigger {
+      width: 100%;
+      background: #06080d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: #fff;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pf-picker-trigger:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: #0b0f18;
+    }
+    .pf-picker-trigger.open { border-color: #0052FF; }
+    .pf-picker-menu {
+      display: none;
+      flex-direction: column;
+      margin-top: 6px;
+      background: #080b12;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      overflow: hidden;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+    .pf-picker-menu.open { display: flex; }
+    .pf-picker-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: #fff;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .pf-picker-item:last-child { border-bottom: none; }
+    .pf-picker-item:hover { background: rgba(255, 255, 255, 0.05); }
+    .pf-picker-item.selected { background: rgba(0, 82, 255, 0.16); }
+    .pf-picker-icon {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .pf-picker-icon svg { width: 28px; height: 28px; display: block; }
+    .pf-picker-icon .pf-net-badge {
+      width: 13px;
+      height: 13px;
+      right: -2px;
+      bottom: -2px;
+      border-width: 1.5px;
+    }
+    .pf-picker-icon .pf-net-badge svg { width: 13px; height: 13px; }
     .pf-adv-banner {
       display: flex;
       align-items: center;
@@ -2204,9 +2273,10 @@
         </div>
       </div>
 
-      <div id="pfSendAssetPickerWrap" style="display: none;">
+      <div id="pfSendAssetPickerWrap" class="pf-picker-wrap" style="display: none;">
         <div class="pf-field-label"><span>Activo a enviar</span></div>
-        <select id="pfSendAssetSelect" class="pf-input" onchange="pfOnSendAssetSelectChange()"></select>
+        <button id="pfSendPickerTrigger" type="button" class="pf-picker-trigger" onclick="pfToggleSendPicker()"></button>
+        <div id="pfSendPickerMenu" class="pf-picker-menu"></div>
       </div>
 
       <!-- BARRA CONEXIÓN ESP32 SI ESTÁ DESCONECTADO -->
@@ -4326,8 +4396,19 @@
       }
       pfOpenSendModal(list[0], true);
     }
-    function pfOnSendAssetSelectChange() {
-      const idx = parseInt(document.getElementById("pfSendAssetSelect").value, 10);
+    function pfToggleSendPicker() {
+      const trig = document.getElementById("pfSendPickerTrigger");
+      const menu = document.getElementById("pfSendPickerMenu");
+      if (!trig || !menu) return;
+      const open = !menu.classList.contains("open");
+      menu.classList.toggle("open", open);
+      trig.classList.toggle("open", open);
+    }
+    function pfPickSendAsset(idx) {
+      const trig = document.getElementById("pfSendPickerTrigger");
+      const menu = document.getElementById("pfSendPickerMenu");
+      if (menu) menu.classList.remove("open");
+      if (trig) trig.classList.remove("open");
       if (window._pfSendPickerList && window._pfSendPickerList[idx]) {
         pfOpenSendModal(window._pfSendPickerList[idx], true);
       }
@@ -4338,15 +4419,50 @@
       const expLink = document.getElementById("pfSendExpLink");
       if (expLink) expLink.href = asset.explorerUrl || "#";
       const pickerWrap = document.getElementById("pfSendAssetPickerWrap");
-      const pickerSel = document.getElementById("pfSendAssetSelect");
-      if (pickerWrap && pickerSel) {
+      const pickerTrig = document.getElementById("pfSendPickerTrigger");
+      const pickerMenu = document.getElementById("pfSendPickerMenu");
+      if (pickerWrap && pickerTrig && pickerMenu) {
+        pickerMenu.classList.remove("open");
+        pickerTrig.classList.remove("open");
         const funded = [..._pfLastAssets].filter(a => a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0)).sort((a, b) => b.usd - a.usd);
         const list = funded.length ? funded : _pfLastAssets;
         window._pfSendPickerList = list;
         if (showPicker && list.length > 1) {
-          pickerSel.innerHTML = list.map((x, i) => `<option value="${i}">${x.name} (${x.symbol} · ${x.network}) — ${x.amount.toFixed(x.decimalsShow)}</option>`).join("");
           const curIdx = list.findIndex(x => x.type === asset.type && x.symbol === asset.symbol && String(x.chainId || "") === String(asset.chainId || ""));
-          pickerSel.value = String(curIdx >= 0 ? curIdx : 0);
+          const renderMiniIcon = (x) => {
+            const ic = PF_COIN_ICONS[x.symbol] || PF_COIN_ICONS.ETH;
+            const bd = x.showNetBadge && PF_NET_BADGES[x.network] ? `<span class="pf-net-badge">${PF_NET_BADGES[x.network]}</span>` : "";
+            return `<div class="pf-picker-icon">${ic}${bd}</div>`;
+          };
+          pickerTrig.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              ${renderMiniIcon(asset)}
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:#fff; display:flex; align-items:center; gap:6px;">
+                  <span>${asset.name}</span>
+                  <span class="pf-net-pill">${asset.network}</span>
+                </div>
+                <div style="font-size:11px; color:#8b95a7; font-family:var(--mono);">${asset.amount.toFixed(asset.decimalsShow)} ${asset.symbol} · ${pfFmtUsd(asset.usd)}</div>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+          pickerMenu.innerHTML = list.map((x, i) => `
+            <button type="button" class="pf-picker-item ${i === curIdx ? 'selected' : ''}" onclick="pfPickSendAsset(${i})">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                ${renderMiniIcon(x)}
+                <div style="min-width:0;">
+                  <div style="font-size:13px; font-weight:600; color:#fff; display:flex; align-items:center; gap:6px;">
+                    <span>${x.name}</span>
+                    <span class="pf-net-pill">${x.network}</span>
+                  </div>
+                  <div style="font-size:11px; color:#64748b; font-family:var(--mono);">${x.amount.toFixed(x.decimalsShow)} ${x.symbol}</div>
+                </div>
+              </div>
+              <div style="text-align:right; font-variant-numeric:tabular-nums;">
+                <div style="font-size:13px; font-weight:700; color:#fff;">${pfFmtUsd(x.usd)}</div>
+                ${i === curIdx ? '<div style="font-size:10px; color:#60a5fa; font-weight:700;">Activo</div>' : ''}
+              </div>
+            </button>`).join("");
           pickerWrap.style.display = "block";
         } else {
           pickerWrap.style.display = "none";
