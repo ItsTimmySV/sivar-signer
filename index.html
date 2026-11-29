@@ -1196,12 +1196,17 @@
     <nav class="suite-nav">
       <button class="nav-tab active accent-btc" onclick="switchSuiteTab('sign')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span>Firmar Retiro (PSBT)</span>
+        <span>Bitcoin (PSBT)</span>
+      </button>
+
+      <button class="nav-tab accent-swap" onclick="switchSuiteTab('mc')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg>
+        <span>USDT / USDC (EVM + SOL)</span>
       </button>
 
       <button class="nav-tab accent-swap" onclick="switchSuiteTab('swap')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-        <span>Cold Swap (Cripto ⇄ BTC)</span>
+        <span>Cold Swap</span>
         <span class="badge-tab-tag">Sin KYC</span>
       </button>
     </nav>
@@ -1355,7 +1360,109 @@
       </div>
     </section>
 
-    <!-- ================= PESTAÑA 2: COLD SWAP IN-APP (WIDGET SIVAREXCHANGE) ================= -->
+    <!-- ================= PESTAÑA 2: MULTI-CHAIN (EVM + SOLANA: USDC / USDT) ================= -->
+    <section id="panelMultiChain" class="tab-panel">
+      <div class="card" style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 800; color: #fff;">Bóveda Multi-Chain · USDT / USDC</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Mismas 12 palabras + Passphrase · Ethereum, Arbitrum, Polygon, Base, Optimism, BSC y Solana</div>
+          </div>
+          <button type="button" class="aux-btn" style="background: rgba(0, 82, 255, 0.18); border-color: rgba(0, 82, 255, 0.5); color: #60a5fa; font-weight: 700;" onclick="mcRequestAccounts()">
+            🔄 Sincronizar Direcciones (AUTH 30s)
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase;">EVM (ETH / ARB / POL / BASE / OP / BSC)</div>
+            <div id="mcEvmAddr" style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">(Sincroniza con tu ESP32)</div>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('evm')">📋 Copiar 0x...</button>
+          </div>
+
+          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #a78bfa; text-transform: uppercase;">Solana (SOL / USDC / USDT SPL)</div>
+            <div id="mcSolAddr" style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">(Sincroniza con tu ESP32)</div>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('sol')">📋 Copiar Solana</button>
+          </div>
+        </div>
+
+        <!-- ENVÍO EVM (USDC / USDT / NATIVO) -->
+        <div style="background: rgba(0, 82, 255, 0.05); border: 1px solid rgba(0, 82, 255, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 13px; font-weight: 800; color: #fff;">Enviar en Red EVM (Firma Offline EIP-1559 en ESP32)</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Red EVM</label>
+              <select id="mcEvmChain" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
+                <option value="8453">Base (8453)</option>
+                <option value="137">Polygon (137)</option>
+                <option value="42161">Arbitrum One (42161)</option>
+                <option value="1">Ethereum (1)</option>
+                <option value="10">Optimism (10)</option>
+                <option value="56">BNB Smart Chain (56)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Activo</label>
+              <select id="mcEvmAsset" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px;">
+                <option value="USDC">USDC (Oficial)</option>
+                <option value="USDT">USDT (Oficial)</option>
+                <option value="NATIVE">Moneda Nativa (ETH/POL/BNB)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Monto</label>
+              <input id="mcEvmAmount" type="text" placeholder="10.00" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 11px; color: var(--text-dim);">Dirección Destino (0x...)</label>
+            <input id="mcEvmTo" type="text" placeholder="0x..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Nonce</label>
+              <input id="mcEvmNonce" type="number" value="0" min="0" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Max Fee (Gwei)</label>
+              <input id="mcEvmMaxFee" type="text" value="1.5" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Priority (Gwei)</label>
+              <input id="mcEvmPrioFee" type="text" value="0.1" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 7px; margin-top: 4px; font-family: var(--mono);">
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="aux-btn" onclick="mcFetchEvmParams()">🌐 Consultar Nonce y Gas (RPC)</button>
+            <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="mcSignEvmTx()">⚡ Firmar en ESP32 (EVM)</button>
+          </div>
+          <div id="mcEvmResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
+            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">✅ Transacción EVM Firmada (Raw EIP-1559):</div>
+            <div id="mcEvmSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
+            <div style="display: flex; gap: 8px; margin-top: 8px;">
+              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcEvmSignedHex').textContent)">📋 Copiar Raw TX</button>
+              <button type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastEvmTx()">🚀 Transmitir a la Red</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIRMA SOLANA (SOL / USDC / USDT SPL) -->
+        <div style="background: rgba(167, 139, 250, 0.05); border: 1px solid rgba(167, 139, 250, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 13px; font-weight: 800; color: #fff;">Firmar Mensaje Solana (SOL / USDC / USDT SPL · Ed25519)</div>
+          <div style="font-size: 11.5px; color: var(--text-muted);">Pega el mensaje serializado Solana (Legacy Hex) para verificar monto/token/destino en el OLED del ESP32 y firmar con Ed25519.</div>
+          <textarea id="mcSolMsgHex" rows="2" placeholder="Hex del mensaje Solana Legacy (SOL / SPL TransferChecked)..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; font-family: var(--mono); font-size: 11px;"></textarea>
+          <button type="button" class="aux-btn" style="background: #7c3aed; color: #fff; border: none; font-weight: 700; align-self: flex-start;" onclick="mcSignSolMsg()">⚡ Firmar en ESP32 (Solana Ed25519)</button>
+          <div id="mcSolResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
+            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">✅ Firma Solana Ed25519 (64 bytes Hex):</div>
+            <div id="mcSolSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
+            <button type="button" class="aux-btn" style="margin-top: 8px;" onclick="navigator.clipboard.writeText(document.getElementById('mcSolSignedHex').textContent)">📋 Copiar Firma</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PESTAÑA 3: COLD SWAP IN-APP (WIDGET SIVAREXCHANGE) ================= -->
     <section id="panelSwap" class="tab-panel">
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%;">
         <div style="text-align: center; margin-bottom: 16px;">
@@ -1369,15 +1476,24 @@
           </p>
         </div>
 
-        <div style="width: 100%; max-width: 480px; background: #0c0f17; border: 1px solid var(--border-strong); border-radius: 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); overflow: hidden; position: relative;">
-          <iframe
-            id="sivarSwapIframe"
-            src="https://sivarexchange.com/widget?theme=dark&lang=es&tab=swap&from=usdt&fromNet=trx&to=btc&toNet=btc"
-            width="100%"
-            height="760"
-            style="border: none; width: 100%; min-height: 760px; display: block; background: #0c0f17;"
-            allow="clipboard-read; clipboard-write; ethereum">
-          </iframe>
+        <!-- MODO 100% OFFLINE (hardening anti-código-remoto en la ceremonia de firma):
+             esta suite JAMÁS carga iframes ni scripts de internet. Para recargar tu cold wallet,
+             copia tu dirección y canjea en sivarexchange.com desde tu navegador normal. -->
+        <div id="offlineSwapCard" style="width: 100%; max-width: 480px; background: #0c0f17; border: 1px solid var(--border-strong); border-radius: 24px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);">
+          <div style="font-size: 34px; line-height: 1;">🔌</div>
+          <div style="font-size: 15px; font-weight: 800; color: #fff; margin-top: 10px;">Suite en modo offline</div>
+          <p style="font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 8px;">
+            Por seguridad, esta suite de firma <b>no carga contenido de internet</b> — tu ceremonia de firma es 100% local e inmutable.<br><br>
+            <b>¿Quieres recargar tu cold wallet?</b><br>
+            1. Copia tu dirección de depósito abajo<br>
+            2. Ábrela en <b>sivarexchange.com</b> desde tu navegador normal<br>
+            3. Paga el pedido — los sats llegan directo a tu frío, sin custodia
+          </p>
+          <div id="offlineSwapAddr" style="font-family: monospace; font-size: 11px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,.35); border: 1px dashed rgba(56,189,248,.35); border-radius: 12px; padding: 10px 12px; margin-top: 12px;">(conecta tu wallet para ver la dirección)</div>
+          <button type="button" onclick="copyOfflineSwapAddress()" style="margin-top: 12px; background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 10px 22px; font-weight: 700; font-size: 12px; cursor: pointer;">📋 Copiar dirección</button>
+          <p style="font-size: 10.5px; color: var(--text-dim); margin-top: 14px; line-height: 1.5;">
+            🔒 Intercambio no custodial en <b>SivarExchange.com</b> · 80+ criptomonedas · Sin KYC · Los fondos se liquidan on-chain directo a la dirección que ingreses.
+          </p>
         </div>
 
         <p style="font-size: 11px; color: var(--text-dim); text-align: center; line-height: 1.5; margin-top: 14px; max-width: 480px;">
@@ -1428,8 +1544,13 @@
         if (signBtn) signBtn.classList.add('active');
         const signPanel = document.getElementById('panelSign');
         if (signPanel) signPanel.classList.add('active');
+      } else if (tab === 'mc') {
+        const mcBtn = document.querySelectorAll('.nav-tab')[1];
+        if (mcBtn) mcBtn.classList.add('active');
+        const mcPanel = document.getElementById('panelMultiChain');
+        if (mcPanel) mcPanel.classList.add('active');
       } else if (tab === 'swap') {
-        const swapBtn = document.querySelectorAll('.nav-tab')[1];
+        const swapBtn = document.querySelectorAll('.nav-tab')[2];
         if (swapBtn) swapBtn.classList.add('active');
         const swapPanel = document.getElementById('panelSwap');
         if (swapPanel) swapPanel.classList.add('active');
@@ -1443,15 +1564,53 @@
       }
     }
 
+    // HARDENING OFFLINE: ya no existe iframe remoto. Solo sincronizamos la dirección
+    // de la cold wallet en la tarjeta estática para copiar/pegar a mano.
     function initSwapWidget() {
-      const iframe = document.getElementById('sivarSwapIframe');
-      if (!iframe) return;
-      const isLocal = window.location.protocol === 'file:';
-      const targetBase = isLocal ? 'widget.html' : 'https://sivarexchange.com/widget';
-      const expectedUrl = `${targetBase}?theme=dark&lang=es&tab=swap&from=usdt&fromNet=trx&to=btc&toNet=btc`;
-      if (!iframe.src || !iframe.src.startsWith(targetBase)) {
-        iframe.src = expectedUrl;
+      updateOfflineSwapAddress();
+    }
+
+    function updateOfflineSwapAddress() {
+      const el = document.getElementById('offlineSwapAddr');
+      if (!el) return;
+      try {
+        const latest = localStorage.getItem('sivar_cold_wallet_address') || savedColdAddress || '';
+        if (latest !== savedColdAddress) savedColdAddress = latest; // refrescar siempre al abrir la pestaña
+      } catch (e) {}
+      if (savedColdAddress && savedColdAddress.length > 20) {
+        el.textContent = savedColdAddress;
+      } else {
+        el.textContent = '(conecta tu wallet para ver la dirección)';
       }
+    }
+
+    function copyOfflineSwapAddress() {
+      const addr = (savedColdAddress || '').trim();
+      if (addr.length < 20) {
+        showToast({ title: 'Primero obtén tu dirección', desc: 'Conecta el wallet y revisa la pestaña Dirección', type: 'error' });
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(() => {
+          showToast({ title: 'Dirección copiada', desc: 'Canjéala en sivarexchange.com desde tu navegador normal', type: 'success' });
+        }).catch(() => fallbackCopy(addr));
+      } else {
+        fallbackCopy(addr);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast({ title: 'Dirección copiada', desc: 'Canjéala en sivarexchange.com desde tu navegador normal', type: 'success' });
+      } catch (e) {
+        showToast({ title: 'No se pudo copiar', desc: 'Copia la dirección manualmente', type: 'error' });
+      }
+      document.body.removeChild(ta);
     }
 
     function sendToSwapTab() {
@@ -1850,14 +2009,56 @@
           icon: "🔑",
           type: "info"
         });
+      } else if (line.startsWith("ACCOUNTS:")) {
+        const parts = line.substring(9).trim().split("|");
+        if (parts[1]) {
+          window._mcEvmAddr = parts[1];
+          const el = document.getElementById("mcEvmAddr");
+          if (el) el.textContent = parts[1];
+        }
+        if (parts[2]) {
+          window._mcSolAddr = parts[2];
+          const el = document.getElementById("mcSolAddr");
+          if (el) el.textContent = parts[2];
+        }
+        log(`✅ Cuentas Multi-Chain sincronizadas: EVM=${parts[1] || '-'} | SOL=${parts[2] || '-'}`);
+        if (parts[1] && parts[2]) {
+          showToast({ title: "Direcciones Multi-Chain listas", message: "EVM (0x...) y Solana sincronizadas desde tu ESP32." });
+        }
+      } else if (line === "ERROR:MULTICHAIN_NEEDS_UNLOCK") {
+        showModal({
+          title: "Activar EVM y Solana (1 sola vez)",
+          message: "Tu wallet se creó antes de esta actualización Multi-Chain.\n\nIngresa tu PIN y Passphrase ahora mismo en la pantalla OLED del ESP32 para derivar y guardar tus direcciones EVM (0x...) y Solana de forma permanente.",
+          icon: "🔐",
+          type: "info"
+        });
+        log("🔐 Ingresa tu PIN y Passphrase en el ESP32 para activar EVM y Solana...");
+      } else if (line === "ERROR:PASSPHRASE_MISMATCH") {
+        showModal({
+          title: "Passphrase no coincide",
+          message: "La Passphrase ingresada no coincide con la billetera guardada en el ESP32. Intenta de nuevo.",
+          icon: "⚠️",
+          type: "error"
+        });
+        log("❌ Passphrase no coincide con ZPUB.");
+      } else if (line.startsWith("SIGNED_EVM:")) {
+        const [rHex, sHex, vStr] = line.substring(11).trim().split(":");
+        mcAssembleSignedEvm(rHex, sHex, parseInt(vStr, 10));
+      } else if (line.startsWith("SIGNED_SOL:")) {
+        const sigHex = line.substring(11).trim();
+        const box = document.getElementById("mcSolResultBox");
+        const el = document.getElementById("mcSolSignedHex");
+        if (el) el.textContent = sigHex;
+        if (box) box.style.display = "block";
+        log("✅ Firma Solana Ed25519 recibida del ESP32.");
       } else if (line === "ERROR:NO_AUTH") {
         showModal({
           title: "Exportación ZPUB Bloqueada",
-          message: "El ESP32 protege tu privacidad evitando la lectura remota del ZPUB.\n\nPara autorizar la exportación:\n1. En la pantalla del ESP32, navega hasta el código QR de ZPUB.\n2. Mantén presionado el botón físico hasta ver 'AUTORIZADO (30s)'.\n3. Vuelve a presionar 'Exportar ZPUB' aquí en la web.",
+          message: "El ESP32 protege tu privacidad evitando la lectura remota del ZPUB.\n\nPara autorizar la exportación:\n1. Con el Bluetooth del ESP32 activo, MANTÉN PRESIONADO el botón físico (~1 segundo) hasta ver 'AUTH EXPORT 30s' en su pantalla.\n2. Vuelve a presionar 'Exportar ZPUB' aquí en la web (dentro de los 30 segundos).\n\nLa ventana se puede reabrir manteniendo el botón otra vez.",
           icon: "🔒",
           type: "warning"
         });
-        log("⚠️ Exportación ZPUB bloqueada: Requiere autorización física en el botón del ESP32.");
+        log("⚠️ Exportación ZPUB bloqueada: mantiene presionado el botón del ESP32 ~1s (AUTH EXPORT 30s) y reintenta.");
       } else if (line === "ERROR:CANCELLED_BY_USER") {
         handleSigningError("ERROR:CANCELLED_BY_USER", "⚠️ Firma cancelada en el botón físico del ESP32.\n\nLos datos se mantienen intactos si deseas reintentar.");
       } else if (line === "ERROR:WRONG_PIN") {
@@ -2041,6 +2242,230 @@
       const span = document.getElementById("btnSignText");
       if (span) span.textContent = "Enviar a ESP32 y Autorizar con PIN";
       btnSign.style.opacity = '1';
+    }
+
+    // =========================================================================
+    // MULTI-CHAIN (EVM EIP-1559 + SOLANA ED25519) — PURO JS OFFLINE
+    // =========================================================================
+    const MC_EVM_CHAINS = {
+      "1":     { name: "Ethereum", rpc: "https://ethereum-rpc.publicnode.com", usdc: ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", 6], usdt: ["0xdAC17F958D2ee523a2206206994597C13D831ec7", 6] },
+      "42161": { name: "Arbitrum", rpc: "https://arbitrum-one-rpc.publicnode.com", usdc: ["0xaf88d065e77c8cC2239327C5EDb3A432268e5831", 6], usdt: ["0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", 6] },
+      "137":   { name: "Polygon",  rpc: "https://polygon-bor-rpc.publicnode.com", usdc: ["0x3c499c542cEF5E3811e1192ce70d8cc03d5c3359", 6], usdt: ["0xc2132D05D31c914a87C6611C10748AEb04B58e8F", 6] },
+      "8453":  { name: "Base",     rpc: "https://base-rpc.publicnode.com", usdc: ["0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", 6], usdt: ["0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2", 6] },
+      "10":    { name: "Optimism", rpc: "https://optimism-rpc.publicnode.com", usdc: ["0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", 6], usdt: ["0x94b008aA00579c1307B0EF2c499aD98a8ce58e58", 6] },
+      "56":    { name: "BSC",      rpc: "https://bsc-rpc.publicnode.com", usdc: ["0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", 18], usdt: ["0x55d398326f99059fF775485246999027B3197955", 18] },
+    };
+
+    let _mcPendingEvmFields = null;
+
+    function mcHexToBytes(h) {
+      h = h.replace(/^0x/i, "");
+      if (h.length % 2) h = "0" + h;
+      const out = new Uint8Array(h.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+      return out;
+    }
+
+    function mcBytesToHex(b) {
+      return Array.from(b).map(x => x.toString(16).padStart(2, "0")).join("");
+    }
+
+    function mcBigIntToBytes(v) {
+      if (v === 0n) return new Uint8Array(0);
+      let h = v.toString(16);
+      if (h.length % 2) h = "0" + h;
+      return mcHexToBytes(h);
+    }
+
+    function mcRlpEncode(input) {
+      if (Array.isArray(input)) {
+        const parts = input.map(mcRlpEncode);
+        const total = parts.reduce((a, p) => a + p.length, 0);
+        const hdr = mcRlpLength(total, 0xc0);
+        const out = new Uint8Array(hdr.length + total);
+        out.set(hdr, 0);
+        let off = hdr.length;
+        for (const p of parts) { out.set(p, off); off += p.length; }
+        return out;
+      }
+      const bytes = (input instanceof Uint8Array) ? input : mcHexToBytes(String(input));
+      if (bytes.length === 1 && bytes[0] < 0x80) return bytes;
+      const hdr = mcRlpLength(bytes.length, 0x80);
+      const out = new Uint8Array(hdr.length + bytes.length);
+      out.set(hdr, 0);
+      out.set(bytes, hdr.length);
+      return out;
+    }
+
+    function mcRlpLength(len, offset) {
+      if (len < 56) return new Uint8Array([offset + len]);
+      const lb = mcBigIntToBytes(BigInt(len));
+      const out = new Uint8Array(1 + lb.length);
+      out[0] = offset + 55 + lb.length;
+      out.set(lb, 1);
+      return out;
+    }
+
+    function mcDecimalToUnits(str, decimals) {
+      const clean = String(str || "0").trim().replace(",", ".");
+      if (!/^\d+(\.\d+)?$/.test(clean)) throw new Error("Monto inválido");
+      const [w, f = ""] = clean.split(".");
+      const frac = f.slice(0, decimals).padEnd(decimals, "0");
+      return BigInt(w) * (10n ** BigInt(decimals)) + BigInt(frac || "0");
+    }
+
+    async function mcRequestAccounts() {
+      if (!connMode) {
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB en la pestaña Bitcoin (PSBT).", icon: "🔌", type: "warning" });
+        return;
+      }
+      await sendData("GET_ACCOUNTS\n");
+      log("Solicitando direcciones BTC + EVM + Solana al ESP32...");
+    }
+
+    function mcCopyAddr(kind) {
+      const v = kind === "evm" ? window._mcEvmAddr : window._mcSolAddr;
+      if (!v) return;
+      navigator.clipboard.writeText(v);
+      log(`📋 Dirección ${kind.toUpperCase()} copiada: ${v}`);
+    }
+
+    async function mcFetchEvmParams() {
+      const chainId = document.getElementById("mcEvmChain").value;
+      const cfg = MC_EVM_CHAINS[chainId];
+      if (!window._mcEvmAddr) {
+        showModal({ title: "Falta Dirección EVM", message: "Primero sincroniza tus direcciones con el botón 'Sincronizar Direcciones'.", icon: "ℹ️", type: "warning" });
+        return;
+      }
+      try {
+        const rpc = async (method, params) => {
+          const r = await fetch(cfg.rpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+          const j = await r.json();
+          return j.result;
+        };
+        const [nonceHex, gasHex] = await Promise.all([
+          rpc("eth_getTransactionCount", [window._mcEvmAddr, "pending"]),
+          rpc("eth_gasPrice", [])
+        ]);
+        const nonce = parseInt(nonceHex, 16);
+        const gasGwei = Number(BigInt(gasHex)) / 1e9;
+        document.getElementById("mcEvmNonce").value = nonce;
+        document.getElementById("mcEvmMaxFee").value = Math.max(gasGwei * 1.5, 0.05).toFixed(3);
+        document.getElementById("mcEvmPrioFee").value = Math.max(gasGwei * 0.15, 0.01).toFixed(3);
+        log(`🌐 ${cfg.name} RPC OK → Nonce: ${nonce}, Gas base: ${gasGwei.toFixed(3)} Gwei`);
+      } catch (e) {
+        log(`⚠️ Error RPC ${cfg.name}: ${e.message}`);
+      }
+    }
+
+    async function mcSignEvmTx() {
+      if (!connMode) {
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB.", icon: "🔌", type: "warning" });
+        return;
+      }
+      try {
+        const chainId = document.getElementById("mcEvmChain").value;
+        const cfg = MC_EVM_CHAINS[chainId];
+        const asset = document.getElementById("mcEvmAsset").value;
+        const dest = document.getElementById("mcEvmTo").value.trim();
+        const amtStr = document.getElementById("mcEvmAmount").value.trim();
+        if (!/^0x[0-9a-fA-F]{40}$/.test(dest)) throw new Error("Dirección 0x destino inválida");
+
+        const nonce = BigInt(parseInt(document.getElementById("mcEvmNonce").value || "0", 10));
+        const maxFee = mcDecimalToUnits(document.getElementById("mcEvmMaxFee").value || "1.5", 9);
+        const prioFee = mcDecimalToUnits(document.getElementById("mcEvmPrioFee").value || "0.1", 9);
+
+        let toBytes, valBytes, dataBytes, gasLimit;
+        if (asset === "NATIVE") {
+          toBytes = mcHexToBytes(dest);
+          valBytes = mcBigIntToBytes(mcDecimalToUnits(amtStr, 18));
+          dataBytes = new Uint8Array(0);
+          gasLimit = 21000n;
+        } else {
+          const [contract, dec] = asset === "USDC" ? cfg.usdc : cfg.usdt;
+          const units = mcDecimalToUnits(amtStr, dec);
+          toBytes = mcHexToBytes(contract);
+          valBytes = new Uint8Array(0);
+          const addrPadded = dest.replace(/^0x/i, "").toLowerCase().padStart(64, "0");
+          const amtPadded = units.toString(16).padStart(64, "0");
+          dataBytes = mcHexToBytes("a9059cbb" + addrPadded + amtPadded);
+          gasLimit = 75000n;
+        }
+
+        const fields = [
+          mcBigIntToBytes(BigInt(chainId)),
+          mcBigIntToBytes(nonce),
+          mcBigIntToBytes(prioFee),
+          mcBigIntToBytes(maxFee),
+          mcBigIntToBytes(gasLimit),
+          toBytes,
+          valBytes,
+          dataBytes,
+          []
+        ];
+        _mcPendingEvmFields = { chainId, fields };
+
+        const rlp = mcRlpEncode(fields);
+        const unsignedHex = "02" + mcBytesToHex(rlp);
+        document.getElementById("mcEvmResultBox").style.display = "none";
+        await sendData(`SIGN_EVM:${unsignedHex}\n`);
+        log(`📤 Transacción EVM (${cfg.name} ${asset}) enviada al ESP32. Revisa y confirma en la pantalla OLED!`);
+      } catch (e) {
+        showModal({ title: "Error al preparar EVM TX", message: e.message, icon: "⚠️", type: "error" });
+      }
+    }
+
+    function mcAssembleSignedEvm(rHex, sHex, v) {
+      if (!_mcPendingEvmFields) return;
+      const stripZero = (hex) => {
+        const b = mcHexToBytes(hex);
+        let i = 0; while (i < b.length && b[i] === 0) i++;
+        return b.slice(i);
+      };
+      const signedFields = [
+        ..._mcPendingEvmFields.fields,
+        mcBigIntToBytes(BigInt(v)),
+        stripZero(rHex),
+        stripZero(sHex)
+      ];
+      const rawSigned = "0x02" + mcBytesToHex(mcRlpEncode(signedFields));
+      document.getElementById("mcEvmSignedHex").textContent = rawSigned;
+      document.getElementById("mcEvmResultBox").style.display = "block";
+      log("✅ Transacción EVM EIP-1559 firmada y ensamblada lista para transmitir.");
+    }
+
+    async function mcBroadcastEvmTx() {
+      const rawSigned = document.getElementById("mcEvmSignedHex").textContent.trim();
+      if (!rawSigned || !_mcPendingEvmFields) return;
+      const cfg = MC_EVM_CHAINS[_mcPendingEvmFields.chainId];
+      try {
+        const r = await fetch(cfg.rpc, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_sendRawTransaction", params: [rawSigned] })
+        });
+        const j = await r.json();
+        if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+        showModal({ title: "¡Enviado en " + cfg.name + "!", message: "TX Hash:\n" + j.result, icon: "🚀", type: "success" });
+        log(`🚀 Broadcast ${cfg.name} OK: ${j.result}`);
+      } catch (e) {
+        showModal({ title: "Error de Broadcast", message: e.message, icon: "❌", type: "error" });
+      }
+    }
+
+    async function mcSignSolMsg() {
+      if (!connMode) {
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB.", icon: "🔌", type: "warning" });
+        return;
+      }
+      const hex = document.getElementById("mcSolMsgHex").value.trim().replace(/^0x/i, "");
+      if (!hex || hex.length < 80 || hex.length % 2 !== 0) {
+        showModal({ title: "Mensaje Solana Inválido", message: "Ingresa el hex válido del mensaje Solana Legacy.", icon: "⚠️", type: "warning" });
+        return;
+      }
+      document.getElementById("mcSolResultBox").style.display = "none";
+      await sendData(`SIGN_SOL:${hex}\n`);
+      log("📤 Mensaje Solana enviado al ESP32. Revisa y confirma en la pantalla OLED!");
     }
 
     // Restaurar pestaña activa guardada en localStorage
