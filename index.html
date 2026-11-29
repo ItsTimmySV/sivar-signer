@@ -1164,81 +1164,206 @@
       transform: translateY(-1px);
     }
 
-    /* ================= PORTFOLIO INSTITUCIONAL (WATCH-ONLY) ================= */
-    .pf-hero {
-      position: relative;
-      overflow: hidden;
-      background: radial-gradient(120% 140% at 0% 0%, rgba(0, 82, 255, 0.22) 0%, rgba(12, 16, 28, 0.96) 58%, rgba(7, 9, 14, 1) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      border-radius: 20px;
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    /* ================= FLAGSHIP WALLET DESIGN (MOBILE-FIRST) ================= */
+    body {
+      background: #06080d !important;
+      color: #f8fafc;
+      -webkit-font-smoothing: antialiased;
     }
-    .pf-hero-top {
+    .app-shell {
+      max-width: 680px !important;
+      margin: 0 auto !important;
+      padding: 14px 16px 40px !important;
+      gap: 0 !important;
+    }
+    .top-header {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 6px 2px 18px !important;
+      margin: 0 !important;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 14px;
+      gap: 10px;
     }
-    .pf-eyebrow {
+    .brand-badge {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 10px !important;
+      background: #0052FF !important;
+      box-shadow: 0 4px 16px rgba(0, 82, 255, 0.35) !important;
+    }
+    .brand-meta h1 {
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.02em !important;
+      text-transform: none !important;
+    }
+    .brand-meta p { display: none !important; }
+    .suite-nav { display: none !important; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hw-status-pill {
+      cursor: pointer;
+      padding: 6px 11px !important;
+      font-size: 11px !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .hw-status-pill:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+    .icon-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #cbd5e1;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #60a5fa;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .pf-live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px #10b981;
+    .icon-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
     }
-    .pf-balance-row {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      margin-top: 6px;
-    }
-    .pf-total-usd {
-      font-size: 40px;
-      font-weight: 800;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-    }
-    .pf-currency-tag {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-dim);
-      font-family: var(--mono);
-    }
-    .pf-status-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-    .pf-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .pf-alloc-wrap {
+
+    /* WALLET CANVAS */
+    .pf-wallet-canvas {
       display: flex;
       flex-direction: column;
+      gap: 24px;
+    }
+    .pf-hero-clean {
+      position: relative;
+      padding: 18px 4px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+    .pf-hero-clean::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 320px;
+      height: 180px;
+      background: radial-gradient(ellipse at center, rgba(0, 82, 255, 0.16) 0%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pf-hero-clean > * { position: relative; z-index: 1; }
+    .pf-balance-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #8b95a7;
+    }
+    .pf-total-usd {
+      font-size: clamp(38px, 10vw, 52px);
+      font-weight: 700;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      margin-top: 4px;
+    }
+    .pf-meta-row {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .pf-refresh-link {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pf-refresh-link:hover { color: #93c5fd; }
+
+    /* 4-ACTION DOCK (PHANTOM / COINBASE / LEDGER STYLE) */
+    .pf-dock {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 84px));
+      gap: 12px;
+      justify-content: center;
+      width: 100%;
+    }
+    .pf-dock-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 0;
+      text-decoration: none;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .pf-dock-btn:active { transform: scale(0.95); }
+    .pf-dock-btn:hover { color: #ffffff; }
+    .pf-dock-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: #121723;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pf-dock-btn:hover .pf-dock-circle {
+      background: #192133;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .pf-dock-btn.primary .pf-dock-circle {
+      background: #0052FF;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(0, 82, 255, 0.35);
+    }
+    .pf-dock-btn.primary:hover .pf-dock-circle {
+      background: #1a65ff;
+    }
+
+    /* HAIRLINE ALLOCATION BAR */
+    .pf-alloc-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 6px;
     }
     .pf-alloc-bar {
       width: 100%;
-      height: 8px;
+      height: 4px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       overflow: hidden;
@@ -1251,92 +1376,91 @@
     }
     .pf-alloc-legend {
       display: flex;
+      justify-content: center;
       flex-wrap: wrap;
       gap: 14px;
       font-size: 11.5px;
-      color: var(--text-muted);
+      color: #8b95a7;
       font-variant-numeric: tabular-nums;
     }
     .pf-legend-item {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .pf-legend-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
       flex-shrink: 0;
     }
+
+    /* ASSET LIST (CLEAN HAIRLINES, FULL TOUCH TARGETS) */
     .pf-section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 0 2px;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
     .pf-section-title {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
     }
     .pf-asset-list {
       display: flex;
       flex-direction: column;
-      background: rgba(12, 16, 26, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
+      background: transparent;
+      border: none;
+      border-radius: 0;
     }
     .pf-asset-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      transition: background 0.15s ease;
+      padding: 14px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+      cursor: pointer;
+      border-radius: 12px;
+      transition: background 0.14s ease;
     }
-    .pf-asset-row:last-child { border-bottom: none; }
-    .pf-asset-row:hover { background: rgba(255, 255, 255, 0.03); }
+    .pf-asset-row:hover { background: rgba(255, 255, 255, 0.035); }
+    .pf-asset-row:active { background: rgba(255, 255, 255, 0.06); }
     .pf-asset-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
       min-width: 0;
     }
     .pf-icon-wrap {
       position: relative;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       flex-shrink: 0;
     }
     .pf-icon-main {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
     .pf-net-badge {
       position: absolute;
       right: -2px;
       bottom: -2px;
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
-      border: 2px solid #0c101a;
+      border: 2px solid #06080d;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 8px;
-      font-weight: 800;
-      color: #fff;
+      overflow: hidden;
     }
     .pf-asset-meta {
       display: flex;
@@ -1347,33 +1471,32 @@
     .pf-asset-name-row {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .pf-asset-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.01em;
     }
     .pf-net-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 6px;
       background: rgba(255, 255, 255, 0.06);
-      color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
     }
     .pf-asset-price {
-      font-size: 11.5px;
-      color: var(--text-dim);
-      font-family: var(--mono);
+      font-size: 12px;
+      color: #64748b;
       font-variant-numeric: tabular-nums;
     }
     .pf-asset-right {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-shrink: 0;
     }
     .pf-asset-values {
@@ -1381,65 +1504,43 @@
       font-variant-numeric: tabular-nums;
     }
     .pf-asset-usd {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
     }
     .pf-asset-amt {
-      font-size: 11.5px;
-      color: var(--text-muted);
+      font-size: 12px;
+      color: #8b95a7;
       font-family: var(--mono);
-      margin-top: 1px;
+      margin-top: 2px;
     }
-    .pf-row-actions {
-      display: flex;
-      gap: 6px;
-    }
-    .pf-mini-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-    .pf-mini-btn:hover {
-      background: rgba(0, 82, 255, 0.22);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #fff;
+    .pf-chevron {
+      color: #475569;
+      flex-shrink: 0;
     }
     .pf-empty-state {
-      padding: 28px 18px;
+      padding: 36px 18px;
       text-align: center;
-      color: var(--text-muted);
-      font-size: 12.5px;
+      color: #8b95a7;
+      font-size: 13px;
       line-height: 1.6;
     }
     .pf-utxo-box {
-      background: rgba(0, 0, 0, 0.3);
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      padding: 10px 16px;
+      padding: 6px 10px 10px 58px;
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--text-muted);
+      color: #64748b;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-    }
-    @media (max-width: 600px) {
-      .pf-total-usd { font-size: 30px; }
-      .pf-row-actions { display: none; }
+      gap: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
 
-    /* MODALES UNIFICADOS ENVIAR / RECIBIR DEL PORTFOLIO */
+    /* MODALES / MOBILE BOTTOM SHEETS */
     .pf-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 12, 0.78);
+      background: rgba(2, 4, 9, 0.78);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -1450,16 +1551,16 @@
     .pf-modal-backdrop.open { display: flex; }
     .pf-modal-card {
       width: 100%;
-      max-width: 470px;
-      background: #0d121d;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 20px;
-      padding: 20px 22px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      max-width: 440px;
+      background: #0c1018;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 20px 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 92vh;
+      max-height: 90vh;
       overflow-y: auto;
     }
     .pf-modal-header {
@@ -1475,39 +1576,40 @@
     }
     .pf-modal-close {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      border: none;
+      color: #94a3b8;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
       cursor: pointer;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .pf-modal-close:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
     .pf-field-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     .pf-input {
       width: 100%;
-      background: #05080f;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
+      background: #06080d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
       color: #fff;
-      padding: 10px 12px;
+      padding: 12px 13px;
       font-family: var(--mono);
-      font-size: 12.5px;
-      margin-top: 5px;
+      font-size: 13px;
+      margin-top: 6px;
       outline: none;
     }
-    .pf-input:focus { border-color: #38bdf8; }
+    .pf-input:focus { border-color: #0052FF; }
     .pf-fee-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1515,43 +1617,79 @@
       margin-top: 6px;
     }
     .pf-fee-btn {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 6px;
-      color: var(--text-muted);
+      background: #06080d;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 9px 6px;
+      color: #94a3b8;
       cursor: pointer;
       text-align: center;
-      font-size: 11px;
+      font-size: 11.5px;
       transition: all 0.15s ease;
     }
     .pf-fee-btn.active {
-      background: rgba(0, 82, 255, 0.2);
-      border-color: #38bdf8;
+      background: rgba(0, 82, 255, 0.16);
+      border-color: #0052FF;
       color: #fff;
     }
     .pf-seg-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.4);
+      gap: 4px;
+      background: #06080d;
       padding: 4px;
       border-radius: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .pf-seg-tab {
       background: transparent;
       border: none;
-      color: var(--text-muted);
+      color: #8b95a7;
       padding: 8px 6px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
     .pf-seg-tab.active {
-      background: var(--blue);
+      background: #0052FF;
       color: #fff;
+    }
+    .pf-adv-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      background: #0c1018;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .page-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+      margin-top: 28px !important;
+      padding-top: 18px !important;
+      font-size: 11px !important;
+      color: #475569 !important;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: 10px 12px 28px !important; }
+      .pf-modal-backdrop { align-items: flex-end; padding: 0; }
+      .pf-modal-card {
+        max-width: 100%;
+        border-radius: 24px 24px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+        max-height: 88vh;
+      }
+      .pf-dock { gap: 8px; }
+      .pf-utxo-box { padding-left: 12px; }
+      .pf-chevron { display: none; }
     }
   </style>
 </head>
@@ -1559,83 +1697,85 @@
 
   <div class="app-shell">
 
-    <!-- HEADER INSTITUCIONAL -->
+    <!-- HEADER MINIMALISTA -->
     <header class="top-header">
-      <a href="https://sivarexchange.com" target="_blank" class="brand-wrap" title="Ir a Sivar Exchange">
+      <a href="https://sivarexchange.com" target="_blank" class="brand-wrap" title="Sivar Exchange">
         <div class="brand-badge">
-          <svg viewBox="0 0 64 64" width="22" height="22" fill="none">
+          <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
             <path d="M42 20C42 15.0294 37.9706 11 33 11H25C19.4772 11 15 15.4772 15 21C15 26.5228 19.4772 31 25 31H39C44.5228 31 49 35.4772 49 41C49 46.5228 44.5228 51 39 51H31C26.0294 51 22 46.9706 22 42" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="32" cy="31" r="3.8" fill="#0052FF" stroke="#FFFFFF" stroke-width="1.2"/>
           </svg>
         </div>
         <div class="brand-meta">
-          <h1>SIVAR <span class="accent">COLD WALLET</span> • SUITE</h1>
-          <p>
-            <span>Firmador PSBT + Cold Swap No Custodial</span>
-          </p>
+          <h1>Sivar Cold</h1>
         </div>
       </a>
 
       <div class="header-actions">
-        <div id="connBadge" class="hw-status-pill">
+        <div id="connBadge" class="hw-status-pill" onclick="pfOpenSettingsModal('hw')" title="Conectar o sincronizar ESP32">
           <span class="pulse-dot"></span>
-          <span id="connText">DESCONECTADO</span>
+          <span id="connText">Sin conectar</span>
         </div>
-        <a href="https://sivarexchange.com" target="_blank" class="exchange-cta">
-          <span>SivarExchange.com</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
-        </a>
+        <button type="button" class="icon-nav-btn" onclick="pfOpenSettingsModal('keys')" title="Ajustes y herramientas avanzadas">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </div>
     </header>
 
-    <!-- NAVEGACIÓN INSTITUCIONAL POR PESTAÑAS (TIPO TREZOR SUITE) -->
-    <nav class="suite-nav">
-      <button class="nav-tab accent-btc" data-tab="portfolio" onclick="switchSuiteTab('portfolio')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-        <span>Portfolio</span>
-      </button>
+    <!-- BANNER DE RETORNO CUANDO SE ABRE MODO AVANZADO -->
+    <div id="pfAdvReturnBar" class="pf-adv-banner" style="display: none;">
+      <span>Modo avanzado (PSBT offline / Firma manual)</span>
+      <button type="button" class="aux-btn" style="padding: 5px 12px; font-size: 11.5px; color: #fff; background: #0052FF; border: none;" onclick="switchSuiteTab('portfolio')">Volver al Portfolio</button>
+    </div>
 
-      <button class="nav-tab active accent-btc" data-tab="sign" onclick="switchSuiteTab('sign')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        <span>Bitcoin (PSBT)</span>
-      </button>
-
-      <button class="nav-tab accent-swap" data-tab="mc" onclick="switchSuiteTab('mc')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg>
-        <span>USDT / USDC (EVM + SOL)</span>
-      </button>
-
-      <button class="nav-tab accent-swap" data-tab="swap" onclick="switchSuiteTab('swap')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-        <span>Cold Swap</span>
-        <span class="badge-tab-tag">Sin KYC</span>
-      </button>
-    </nav>
-
-    <!-- ================= PESTAÑA 0: PORTFOLIO WATCH-ONLY (BTC + EVM + SOLANA) ================= -->
-    <section id="panelPortfolio" class="tab-panel">
-      <div class="card" style="display: flex; flex-direction: column; gap: 18px;">
-        <!-- HERO TOTAL USD + BARRA DE ASIGNACIÓN -->
-        <div class="pf-hero">
-          <div class="pf-hero-top">
-            <div>
-              <div class="pf-eyebrow">
-                <span class="pf-live-dot"></span>
-                <span>Bóveda Fría · Solo Lectura (Watch-Only)</span>
-              </div>
-              <div class="pf-balance-row">
-                <div id="pfTotalUsd" class="pf-total-usd">$0.00</div>
-                <span class="pf-currency-tag">USD</span>
-              </div>
-              <div id="pfStatusLine" class="pf-status-sub">Configura tus direcciones públicas abajo o sincroniza tu ESP32.</div>
-            </div>
-            <div class="pf-actions">
-              <button type="button" class="aux-btn" style="background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.4); font-weight: 700;" onclick="pfOpenReceiveModal()">Recibir</button>
-              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfRefreshAll()">Actualizar</button>
-              <button type="button" class="aux-btn" onclick="pfSyncFromEsp32()">Sincronizar ESP32</button>
+    <!-- ================= PANTALLA PRINCIPAL: WALLET / PORTFOLIO ================= -->
+    <section id="panelPortfolio" class="tab-panel active">
+      <div class="pf-wallet-canvas">
+        <div class="pf-hero-clean">
+          <div>
+            <div class="pf-balance-label">Saldo total</div>
+            <div id="pfTotalUsd" class="pf-total-usd">$0.00</div>
+            <div class="pf-meta-row">
+              <span id="pfStatusLine">Solo lectura · Tus llaves no salen del ESP32</span>
+              <button type="button" class="pf-refresh-link" onclick="pfRefreshAll()" title="Actualizar balances">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                <span>Actualizar</span>
+              </button>
             </div>
           </div>
 
+          <!-- DOCK DE 4 ACCIONES -->
+          <div class="pf-dock">
+            <button type="button" class="pf-dock-btn" onclick="pfOpenReceiveModal()">
+              <div class="pf-dock-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17"/><path d="M17 17H7V7"/></svg>
+              </div>
+              <span>Recibir</span>
+            </button>
+
+            <button type="button" class="pf-dock-btn primary" onclick="pfOpenDefaultSend()">
+              <div class="pf-dock-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+              </div>
+              <span>Enviar</span>
+            </button>
+
+            <a class="pf-dock-btn" href="https://sivarexchange.com" target="_blank">
+              <div class="pf-dock-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+              </div>
+              <span>Swap</span>
+            </a>
+
+            <button type="button" class="pf-dock-btn" onclick="pfOpenSettingsModal('hw')">
+              <div class="pf-dock-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+              </div>
+              <span>ESP32</span>
+            </button>
+          </div>
+
+          <!-- BARRA DE ASIGNACIÓN -->
           <div class="pf-alloc-wrap">
             <div class="pf-alloc-bar" id="pfAllocBar">
               <div id="pfSegBtc" class="pf-alloc-seg" style="width: 0%; background: #F7931A;"></div>
@@ -1644,56 +1784,26 @@
               <div id="pfSegEvm" class="pf-alloc-seg" style="width: 0%; background: #627EEA;"></div>
             </div>
             <div class="pf-alloc-legend">
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #F7931A;"></span><span>Bitcoin</span><strong id="pfLegBtc" style="color:#fff;">0%</strong></span>
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #26A17B;"></span><span>Stablecoins</span><strong id="pfLegStable" style="color:#fff;">0%</strong></span>
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #9945FF;"></span><span>Solana</span><strong id="pfLegSol" style="color:#fff;">0%</strong></span>
-              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #627EEA;"></span><span>EVM Nativo</span><strong id="pfLegEvm" style="color:#fff;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #F7931A;"></span><span>Bitcoin</span><strong id="pfLegBtc" style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #26A17B;"></span><span>Stablecoins</span><strong id="pfLegStable" style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #9945FF;"></span><span>Solana</span><strong id="pfLegSol" style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot" style="background: #627EEA;"></span><span>EVM</span><strong id="pfLegEvm" style="color:#e2e8f0;">0%</strong></span>
             </div>
           </div>
         </div>
 
-        <!-- LISTA UNIFICADA DE ACTIVOS (ORDENADA POR VALOR USD) -->
-        <div style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- LISTA DE ACTIVOS -->
+        <div>
           <div class="pf-section-head">
-            <span class="pf-section-title">Activos en Bóveda</span>
-            <label style="font-size: 11px; color: var(--text-dim); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-              <input id="pfShowZero" type="checkbox" onchange="pfRenderAssets()"> Mostrar saldos en $0
+            <span class="pf-section-title">Activos</span>
+            <label style="font-size: 11.5px; color: #64748b; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input id="pfShowZero" type="checkbox" onchange="pfRenderAssets()"> Mostrar $0
             </label>
           </div>
           <div id="pfAssetList" class="pf-asset-list">
-            <div class="pf-empty-state">Guarda tu ZPUB, dirección EVM (0x...) y dirección Solana abajo, o pulsa "Sincronizar ESP32" para ver tu portafolio completo.</div>
+            <div class="pf-empty-state">Conecta tu ESP32 o configura tus direcciones públicas en Ajustes para consultar tus balances.</div>
           </div>
         </div>
-
-        <!-- CONFIGURACIÓN WATCH-ONLY (LOCALSTORAGE) -->
-        <details id="pfConfigDetails" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; padding: 14px;">
-          <summary style="font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;">Direcciones Públicas Watch-Only (Guardadas localmente en este navegador)</summary>
-          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
-            <div>
-              <label style="font-size: 11px; color: var(--text-dim);">Bitcoin ZPUB (Clave pública extendida BIP-84)</label>
-              <input id="pfInputZpub" type="text" placeholder="zpub6..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--text-dim);">Dirección EVM (0x...)</label>
-              <input id="pfInputEvm" type="text" placeholder="0x..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--text-dim);">Dirección Solana (Base58)</label>
-              <input id="pfInputSol" type="text" placeholder="Ej: HAgk14..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--text-dim);">RPC Solana personalizado (Opcional — ej. tu endpoint Helius, solo local)</label>
-              <input id="pfInputSolRpc" type="text" placeholder="https://solana-rpc.publicnode.com (por defecto)" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
-            </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfSaveAndRefresh()">Guardar y Consultar</button>
-              <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);" onclick="pfClearSaved()">Borrar datos locales</button>
-            </div>
-            <div style="font-size: 11px; color: var(--text-dim); line-height: 1.5;">
-              Modo 100% Solo Lectura: jamás ingreses tus 12 palabras ni tu passphrase aquí. Solo se guardan tus llaves públicas en localStorage de este dispositivo.
-            </div>
-          </div>
-        </details>
       </div>
     </section>
 
@@ -2084,11 +2194,19 @@
         <div class="pf-modal-title-wrap">
           <div id="pfSendIcon" class="pf-icon-wrap"></div>
           <div>
-            <div id="pfSendTitle" style="font-size: 15px; font-weight: 800; color: #fff;">Enviar</div>
+            <div id="pfSendTitle" style="font-size: 15px; font-weight: 700; color: #fff;">Enviar</div>
             <div id="pfSendAvail" style="font-size: 11.5px; color: var(--text-muted); font-family: var(--mono);">Disponible: 0</div>
           </div>
         </div>
-        <button type="button" class="pf-modal-close" onclick="pfCloseSendModal()">×</button>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <a id="pfSendExpLink" href="#" target="_blank" class="aux-btn" style="padding: 5px 9px; font-size: 11px; text-decoration: none;">Explorer</a>
+          <button type="button" class="pf-modal-close" onclick="pfCloseSendModal()">×</button>
+        </div>
+      </div>
+
+      <div id="pfSendAssetPickerWrap" style="display: none;">
+        <div class="pf-field-label"><span>Activo a enviar</span></div>
+        <select id="pfSendAssetSelect" class="pf-input" onchange="pfOnSendAssetSelectChange()"></select>
       </div>
 
       <!-- BARRA CONEXIÓN ESP32 SI ESTÁ DESCONECTADO -->
@@ -2150,6 +2268,67 @@
     </div>
   </div>
 
+  <!-- MODAL UNIFICADO: AJUSTES, ESP32 Y DIRECCIONES WATCH-ONLY -->
+  <div id="pfSettingsModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseSettingsModal()">
+    <div class="pf-modal-card">
+      <div class="pf-modal-header">
+        <div style="font-size: 15px; font-weight: 700; color: #fff;">Sivar Cold · Hardware y Ajustes</div>
+        <button type="button" class="pf-modal-close" onclick="pfCloseSettingsModal()">×</button>
+      </div>
+
+      <div class="pf-seg-tabs" style="grid-template-columns: repeat(2, 1fr);">
+        <button type="button" class="pf-seg-tab active" data-set="hw" onclick="pfSelectSettingsTab('hw')">ESP32</button>
+        <button type="button" class="pf-seg-tab" data-set="keys" onclick="pfSelectSettingsTab('keys')">Watch-Only y RPC</button>
+      </div>
+
+      <!-- TAB HARDWARE -->
+      <div id="pfSetHwPanel" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
+          Conecta tu Sivar Cold Wallet para sincronizar direcciones o firmar transacciones de Bitcoin, Solana y EVM.
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;" onclick="toggleUsb()">USB Serial</button>
+          <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;" onclick="toggleBle()">Bluetooth BLE</button>
+        </div>
+        <button type="button" class="aux-btn" style="background: #0052FF; color: #fff; border: none; padding: 11px; font-weight: 700;" onclick="pfSyncFromEsp32()">Sincronizar direcciones (AUTH 30s)</button>
+        <div style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-size: 11.5px; color: #64748b;">Herramientas avanzadas (uso 100% offline)</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="aux-btn" style="font-size: 11.5px;" onclick="pfCloseSettingsModal(); switchSuiteTab('sign')">PSBT Offline (BTC)</button>
+            <button type="button" class="aux-btn" style="font-size: 11.5px;" onclick="pfCloseSettingsModal(); switchSuiteTab('mc')">EVM / SOL Manual</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB WATCH-ONLY & RPC -->
+      <div id="pfSetKeysPanel" style="display: none; flex-direction: column; gap: 10px;">
+        <div>
+          <div class="pf-field-label"><span>Bitcoin ZPUB (BIP-84)</span></div>
+          <input id="pfInputZpub" class="pf-input" type="text" placeholder="zpub6...">
+        </div>
+        <div>
+          <div class="pf-field-label"><span>Dirección EVM (0x...)</span></div>
+          <input id="pfInputEvm" class="pf-input" type="text" placeholder="0x...">
+        </div>
+        <div>
+          <div class="pf-field-label"><span>Dirección Solana (Base58)</span></div>
+          <input id="pfInputSol" class="pf-input" type="text" placeholder="Dirección pública Solana...">
+        </div>
+        <div>
+          <div class="pf-field-label"><span>RPC Solana personalizado (Opcional)</span></div>
+          <input id="pfInputSolRpc" class="pf-input" type="text" placeholder="https://solana-rpc.publicnode.com">
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="aux-btn" style="flex: 1; background: #0052FF; color: #fff; border: none; padding: 10px; font-weight: 700;" onclick="pfSaveAndRefresh(); pfCloseSettingsModal()">Guardar y Consultar</button>
+          <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);" onclick="pfClearSaved()">Borrar</button>
+        </div>
+        <div style="font-size: 11px; color: #64748b; line-height: 1.5;">
+          Solo lectura: nunca ingreses tus 12 palabras ni passphrase aquí. Tus direcciones públicas solo se guardan en este navegador.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     let savedColdAddress = localStorage.getItem('sivar_cold_wallet_address') || "";
 
@@ -2174,26 +2353,27 @@
 
     // ================= TABS SWITCHER (PERSISTENTE EN LOCALSTORAGE) =================
     function switchSuiteTab(tab, savePref = true) {
-      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const advBar = document.getElementById('pfAdvReturnBar');
 
-      const btn = document.querySelector(`.nav-tab[data-tab="${tab}"]`);
-      if (btn) btn.classList.add('active');
-
-      if (tab === 'portfolio') {
-        const pfPanel = document.getElementById('panelPortfolio');
-        if (pfPanel) pfPanel.classList.add('active');
-        if (typeof pfOnTabOpen === 'function') pfOnTabOpen();
-      } else if (tab === 'sign') {
+      if (tab === 'sign') {
         const signPanel = document.getElementById('panelSign');
         if (signPanel) signPanel.classList.add('active');
+        if (advBar) advBar.style.display = 'flex';
       } else if (tab === 'mc') {
         const mcPanel = document.getElementById('panelMultiChain');
         if (mcPanel) mcPanel.classList.add('active');
+        if (advBar) advBar.style.display = 'flex';
       } else if (tab === 'swap') {
         const swapPanel = document.getElementById('panelSwap');
         if (swapPanel) swapPanel.classList.add('active');
+        if (advBar) advBar.style.display = 'flex';
         initSwapWidget();
+      } else {
+        const pfPanel = document.getElementById('panelPortfolio');
+        if (pfPanel) pfPanel.classList.add('active');
+        if (advBar) advBar.style.display = 'none';
+        if (typeof pfOnTabOpen === 'function') pfOnTabOpen();
       }
 
       if (savePref) {
@@ -4124,9 +4304,54 @@
       const bar = document.getElementById("pfSendConnBar");
       if (bar) bar.style.display = connMode ? "none" : "flex";
     }
-    async function pfOpenSendModal(asset) {
+    function pfOpenSettingsModal(tab = "hw") {
+      pfLoadSavedInputs();
+      document.getElementById("pfSettingsModal").classList.add("open");
+      pfSelectSettingsTab(tab);
+    }
+    function pfCloseSettingsModal() {
+      document.getElementById("pfSettingsModal").classList.remove("open");
+    }
+    function pfSelectSettingsTab(tab) {
+      document.querySelectorAll(".pf-seg-tab[data-set]").forEach(b => b.classList.toggle("active", b.dataset.set === tab));
+      document.getElementById("pfSetHwPanel").style.display = tab === "hw" ? "flex" : "none";
+      document.getElementById("pfSetKeysPanel").style.display = tab === "keys" ? "flex" : "none";
+    }
+    function pfOpenDefaultSend() {
+      const funded = [..._pfLastAssets].filter(a => a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0)).sort((a, b) => b.usd - a.usd);
+      const list = funded.length ? funded : _pfLastAssets;
+      if (!list.length) {
+        pfOpenSettingsModal("hw");
+        return;
+      }
+      pfOpenSendModal(list[0], true);
+    }
+    function pfOnSendAssetSelectChange() {
+      const idx = parseInt(document.getElementById("pfSendAssetSelect").value, 10);
+      if (window._pfSendPickerList && window._pfSendPickerList[idx]) {
+        pfOpenSendModal(window._pfSendPickerList[idx], true);
+      }
+    }
+    async function pfOpenSendModal(asset, showPicker = false) {
       _pfSendAsset = asset;
       window._pfModalTxActive = null;
+      const expLink = document.getElementById("pfSendExpLink");
+      if (expLink) expLink.href = asset.explorerUrl || "#";
+      const pickerWrap = document.getElementById("pfSendAssetPickerWrap");
+      const pickerSel = document.getElementById("pfSendAssetSelect");
+      if (pickerWrap && pickerSel) {
+        const funded = [..._pfLastAssets].filter(a => a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0)).sort((a, b) => b.usd - a.usd);
+        const list = funded.length ? funded : _pfLastAssets;
+        window._pfSendPickerList = list;
+        if (showPicker && list.length > 1) {
+          pickerSel.innerHTML = list.map((x, i) => `<option value="${i}">${x.name} (${x.symbol} · ${x.network}) — ${x.amount.toFixed(x.decimalsShow)}</option>`).join("");
+          const curIdx = list.findIndex(x => x.type === asset.type && x.symbol === asset.symbol && String(x.chainId || "") === String(asset.chainId || ""));
+          pickerSel.value = String(curIdx >= 0 ? curIdx : 0);
+          pickerWrap.style.display = "block";
+        } else {
+          pickerWrap.style.display = "none";
+        }
+      }
       const icSvg = PF_COIN_ICONS[asset.symbol] || PF_COIN_ICONS.ETH;
       const badge = asset.showNetBadge && PF_NET_BADGES[asset.network]
         ? `<span class="pf-net-badge" style="background:transparent; overflow:hidden;">${PF_NET_BADGES[asset.network]}</span>` : "";
@@ -4365,7 +4590,7 @@
       box.innerHTML = sorted.map(a => {
         const icSvg = PF_COIN_ICONS[a.symbol] || PF_COIN_ICONS.ETH;
         const badge = a.showNetBadge && PF_NET_BADGES[a.network]
-          ? `<span class="pf-net-badge" style="background:transparent; overflow:hidden;">${PF_NET_BADGES[a.network]}</span>`
+          ? `<span class="pf-net-badge">${PF_NET_BADGES[a.network]}</span>`
           : "";
         const priceStr = a.price ? `${pfFmtUsd(a.price)}` : "—";
         const amtStr = `${a.amount.toFixed(a.decimalsShow)} ${a.symbol}`;
@@ -4373,15 +4598,15 @@
         if (a.type === "btc" && _pfBtcUtxos.length > 0) {
           const uRows = _pfBtcUtxos.map(x =>
             `<div style="display:flex; justify-content:space-between; gap:8px;">
-              <a href="https://mempool.space/address/${x.addr}" target="_blank" style="color:#93c5fd; text-decoration:none;">${x.label}: ${x.addr.slice(0,12)}...${x.addr.slice(-6)}</a>
-              <span style="color:#e2e8f0;">${(x.sats/1e8).toFixed(8)} BTC</span>
+              <a href="https://mempool.space/address/${x.addr}" target="_blank" onclick="event.stopPropagation()" style="color:#60a5fa; text-decoration:none;">${x.label} · ${x.addr.slice(0,10)}...${x.addr.slice(-6)}</a>
+              <span style="color:#94a3b8;">${(x.sats/1e8).toFixed(8)} BTC</span>
             </div>`
           ).join("");
           extraUtxo = `<div class="pf-utxo-box">${uRows}</div>`;
         }
         return `
           <div>
-            <div class="pf-asset-row">
+            <div class="pf-asset-row" onclick="pfQuickSend('${a.type}','${a.chainId || ''}','${a.symbol}')">
               <div class="pf-asset-left">
                 <div class="pf-icon-wrap">
                   <div class="pf-icon-main">${icSvg}</div>
@@ -4400,10 +4625,7 @@
                   <div class="pf-asset-usd">${pfFmtUsd(a.usd)}</div>
                   <div class="pf-asset-amt">${amtStr}</div>
                 </div>
-                <div class="pf-row-actions">
-                  <a class="pf-mini-btn" href="${a.explorerUrl}" target="_blank">Explorer</a>
-                  <button type="button" class="pf-mini-btn" onclick="pfQuickSend('${a.type}','${a.chainId || ''}','${a.symbol}')">Enviar</button>
-                </div>
+                <svg class="pf-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
               </div>
             </div>
             ${extraUtxo}
@@ -4634,9 +4856,8 @@
     }
 
     pfLoadSavedInputs();
-    // Restaurar pestaña activa guardada en localStorage
-    const savedTab = localStorage.getItem('sivar_suite_active_tab') || 'portfolio';
-    switchSuiteTab(savedTab, false);
+    // Iniciar siempre en la vista limpia de Portfolio (sin tabs superiores)
+    switchSuiteTab('portfolio', false);
   </script>
 </body>
 </html>
