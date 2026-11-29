@@ -1260,6 +1260,9 @@
     }
 
     /* ================= FLAGSHIP WALLET DESIGN (MOBILE-FIRST) ================= */
+    html, body {
+      overscroll-behavior-y: contain;
+    }
     body {
       background: #06080d !important;
       color: #f8fafc;
@@ -2120,7 +2123,7 @@
             <div class="pf-balance-label" data-i18n="totalBalance">Saldo total</div>
             <div id="pfTotalUsd" class="pf-total-usd" onclick="pfToggleHideBalance()" title="Toca para ocultar o mostrar saldo">$0.00</div>
             <div class="pf-meta-row">
-              <span id="pfStatusLine" data-i18n="watchOnlySub" onclick="pfRefreshAll()" style="cursor: pointer;" title="Toca o desliza hacia abajo para actualizar">Solo lectura · Tus llaves no salen del ESP32</span>
+              <span id="pfStatusLine" data-i18n="watchOnlySub" onclick="pfRefreshAll()" style="cursor: pointer;">Solo lectura</span>
             </div>
           </div>
 
@@ -5390,11 +5393,11 @@
       const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
       const statusEl = document.getElementById("pfStatusLine");
       if (!zpub && !evm && !sol) {
-        statusEl.textContent = "Configura al menos una dirección pública abajo o pulsa 'Sincronizar ESP32'.";
+        statusEl.textContent = _pfLang === "en" ? "Watch-only" : "Solo lectura";
         return;
       }
-      statusEl.textContent = "Actualizando precios y balances on-chain (Solo Lectura)...";
-      document.getElementById("pfAssetList").innerHTML = `<div class="pf-empty-state">Consultando Bitcoin, Solana y 6 redes EVM...</div>`;
+      statusEl.textContent = _pfLang === "en" ? "Refreshing balances..." : "Actualizando balances...";
+      document.getElementById("pfAssetList").innerHTML = `<div class="pf-empty-state">${_pfLang === "en" ? "Loading Bitcoin, Solana, and EVM networks..." : "Consultando Bitcoin, Solana y redes EVM..."}</div>`;
 
       const prices = await pfFetchPrices();
       const assets = [];
@@ -5540,7 +5543,9 @@
       document.getElementById("pfLegEvm").textContent = pct(evmNatUsd) + "%";
 
       pfRenderAssets();
-      statusEl.textContent = `Actualizado ${new Date().toLocaleTimeString()} · Solo Lectura (sin llaves privadas).`;
+      const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      window._pfLastUpdatedTime = tStr;
+      statusEl.textContent = _pfLang === "en" ? `Updated ${tStr} · Watch-only` : `Actualizado ${tStr} · Solo lectura`;
     }
 
     // =========================================================================
@@ -5552,7 +5557,7 @@
         advMode: "Modo avanzado (PSBT offline / Firma manual)",
         backToPortfolio: "Volver al Portfolio",
         totalBalance: "Saldo total",
-        watchOnlySub: "Solo lectura · Tus llaves no salen del ESP32",
+        watchOnlySub: "Solo lectura",
         refresh: "Actualizar",
         receive: "Recibir",
         send: "Enviar",
@@ -5598,7 +5603,7 @@
         advMode: "Advanced mode (Offline PSBT / Manual signing)",
         backToPortfolio: "Back to Portfolio",
         totalBalance: "Total balance",
-        watchOnlySub: "Watch-only · Private keys never leave your ESP32",
+        watchOnlySub: "Watch-only",
         refresh: "Refresh",
         receive: "Receive",
         send: "Send",
@@ -5655,6 +5660,12 @@
       });
       const btn = document.getElementById("pfLangBtn");
       if (btn) btn.textContent = (_pfLang === "es") ? "EN" : "ES";
+      if (window._pfLastUpdatedTime) {
+        const st = document.getElementById("pfStatusLine");
+        if (st) st.textContent = _pfLang === "en"
+          ? `Updated ${window._pfLastUpdatedTime} · Watch-only`
+          : `Actualizado ${window._pfLastUpdatedTime} · Solo lectura`;
+      }
     }
     function pfToggleLang() {
       pfApplyLang(_pfLang === "es" ? "en" : "es");
@@ -5680,6 +5691,7 @@
         if (!pulling) return;
         const dy = e.touches[0].clientY - startY;
         if (dy > 8 && window.scrollY <= 0) {
+          if (e.cancelable) e.preventDefault();
           const h = Math.min(54, dy * 0.45);
           bar.style.transition = "none";
           bar.style.height = h + "px";
@@ -5691,7 +5703,7 @@
           pulling = false;
           bar.style.height = "0px";
         }
-      }, { passive: true });
+      }, { passive: false });
       document.addEventListener("touchend", async () => {
         if (!pulling) return;
         pulling = false;
