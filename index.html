@@ -1793,11 +1793,12 @@
       </a>
 
       <div class="header-actions">
-        <div id="connBadge" class="hw-status-pill" onclick="pfOpenSettingsModal('hw')" title="Conectar o sincronizar ESP32">
+        <div id="connBadge" class="hw-status-pill" onclick="pfOpenSettingsModal('hw')" title="ESP32">
           <span class="pulse-dot"></span>
-          <span id="connText">Sin conectar</span>
+          <span id="connText" data-i18n="disconnected">Sin conectar</span>
         </div>
-        <button type="button" class="icon-nav-btn" onclick="pfOpenSettingsModal('keys')" title="Ajustes y herramientas avanzadas">
+        <button id="pfLangBtn" type="button" class="icon-nav-btn" style="width: auto; padding: 0 10px; font-size: 11px; font-weight: 700; font-family: var(--mono); letter-spacing: 0.04em;" onclick="pfToggleLang()" title="Switch language">EN</button>
+        <button type="button" class="icon-nav-btn" onclick="pfOpenSettingsModal('keys')" title="Settings">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -1805,8 +1806,8 @@
 
     <!-- BANNER DE RETORNO CUANDO SE ABRE MODO AVANZADO -->
     <div id="pfAdvReturnBar" class="pf-adv-banner" style="display: none;">
-      <span>Modo avanzado (PSBT offline / Firma manual)</span>
-      <button type="button" class="aux-btn" style="padding: 5px 12px; font-size: 11.5px; color: #fff; background: #0052FF; border: none;" onclick="switchSuiteTab('portfolio')">Volver al Portfolio</button>
+      <span data-i18n="advMode">Modo avanzado (PSBT offline / Firma manual)</span>
+      <button type="button" class="aux-btn" style="padding: 5px 12px; font-size: 11.5px; color: #fff; background: #0052FF; border: none;" onclick="switchSuiteTab('portfolio')" data-i18n="backToPortfolio">Volver al Portfolio</button>
     </div>
 
     <!-- ================= PANTALLA PRINCIPAL: WALLET / PORTFOLIO ================= -->
@@ -1814,13 +1815,13 @@
       <div class="pf-wallet-canvas">
         <div class="pf-hero-clean">
           <div>
-            <div class="pf-balance-label">Saldo total</div>
+            <div class="pf-balance-label" data-i18n="totalBalance">Saldo total</div>
             <div id="pfTotalUsd" class="pf-total-usd">$0.00</div>
             <div class="pf-meta-row">
-              <span id="pfStatusLine">Solo lectura · Tus llaves no salen del ESP32</span>
-              <button type="button" class="pf-refresh-link" onclick="pfRefreshAll()" title="Actualizar balances">
+              <span id="pfStatusLine" data-i18n="watchOnlySub">Solo lectura · Tus llaves no salen del ESP32</span>
+              <button type="button" class="pf-refresh-link" onclick="pfRefreshAll()">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-                <span>Actualizar</span>
+                <span data-i18n="refresh">Actualizar</span>
               </button>
             </div>
           </div>
@@ -1831,14 +1832,14 @@
               <div class="pf-dock-circle">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17"/><path d="M17 17H7V7"/></svg>
               </div>
-              <span>Recibir</span>
+              <span data-i18n="receive">Recibir</span>
             </button>
 
             <button type="button" class="pf-dock-btn primary" onclick="pfOpenDefaultSend()">
               <div class="pf-dock-circle">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
               </div>
-              <span>Enviar</span>
+              <span data-i18n="send">Enviar</span>
             </button>
 
             <a class="pf-dock-btn" href="https://sivarexchange.com" target="_blank">
@@ -1876,13 +1877,13 @@
         <!-- LISTA DE ACTIVOS -->
         <div>
           <div class="pf-section-head">
-            <span class="pf-section-title">Activos</span>
+            <span class="pf-section-title" data-i18n="assets">Activos</span>
             <label style="font-size: 11.5px; color: #64748b; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-              <input id="pfShowZero" type="checkbox" onchange="pfRenderAssets()"> Mostrar $0
+              <input id="pfShowZero" type="checkbox" onchange="pfRenderAssets()"> <span data-i18n="showZero">Mostrar $0</span>
             </label>
           </div>
           <div id="pfAssetList" class="pf-asset-list">
-            <div class="pf-empty-state">Conecta tu ESP32 o configura tus direcciones públicas en Ajustes para consultar tus balances.</div>
+            <div class="pf-empty-state" data-i18n="emptyInit">Conecta tu ESP32 o configura tus direcciones públicas en Ajustes para consultar tus balances.</div>
           </div>
         </div>
       </div>
@@ -2236,8 +2237,8 @@
 
     <!-- FOOTER INSTITUCIONAL -->
     <footer class="page-footer">
-      <div>Sivar Cold Wallet Suite · Desarrollado para la soberanía financiera en El Salvador.</div>
-      <div>Tus llaves privadas nunca salen del silicio del ESP32 · Bitcoin PSBT 100% offline · Portfolio y envíos automáticos consultan RPCs públicos.</div>
+      <div data-i18n="footerL1">Sivar Cold Wallet Suite · Soberanía financiera desde El Salvador.</div>
+      <div data-i18n="footerL2">Tus llaves privadas nunca salen del ESP32 · Bitcoin PSBT 100% offline · Portfolio y envíos automáticos consultan RPCs públicos.</div>
     </footer>
 
   </div>
@@ -2247,14 +2248,14 @@
     <div class="pf-modal-card">
       <div class="pf-modal-header">
         <div class="pf-modal-title-wrap">
-          <div style="font-size: 15px; font-weight: 800; color: #fff;">Recibir en Sivar Cold Wallet</div>
+          <div style="font-size: 15px; font-weight: 800; color: #fff;" data-i18n="recTitle">Recibir en Sivar Cold Wallet</div>
         </div>
         <button type="button" class="pf-modal-close" onclick="pfCloseReceiveModal()">×</button>
       </div>
       <div class="pf-seg-tabs">
         <button type="button" class="pf-seg-tab active" data-rec="btc" onclick="pfSelectReceiveTab('btc')">Bitcoin</button>
         <button type="button" class="pf-seg-tab" data-rec="sol" onclick="pfSelectReceiveTab('sol')">Solana</button>
-        <button type="button" class="pf-seg-tab" data-rec="evm" onclick="pfSelectReceiveTab('evm')">EVM (6 redes)</button>
+        <button type="button" class="pf-seg-tab" data-rec="evm" onclick="pfSelectReceiveTab('evm')">EVM (6)</button>
       </div>
       <div id="pfRecSubtitle" style="font-size: 11.5px; color: var(--text-muted); text-align: center;"></div>
       <div style="display: flex; justify-content: center; padding: 8px 0;">
@@ -2262,8 +2263,8 @@
       </div>
       <div id="pfRecAddrText" style="font-family: var(--mono); font-size: 12px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center;"></div>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfCopyReceiveAddr()">Copiar Dirección</button>
-        <button type="button" class="aux-btn" onclick="pfCloseReceiveModal()">Cerrar</button>
+        <button type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfCopyReceiveAddr()" data-i18n="copyAddr">Copiar Dirección</button>
+        <button type="button" class="aux-btn" onclick="pfCloseReceiveModal()" data-i18n="close">Cerrar</button>
       </div>
     </div>
   </div>
@@ -2286,23 +2287,23 @@
       </div>
 
       <div id="pfSendAssetPickerWrap" class="pf-picker-wrap" style="display: none;">
-        <div class="pf-field-label"><span>Activo a enviar</span></div>
+        <div class="pf-field-label"><span data-i18n="assetToSend">Activo a enviar</span></div>
         <button id="pfSendPickerTrigger" type="button" class="pf-picker-trigger" onclick="pfToggleSendPicker()"></button>
         <div id="pfSendPickerMenu" class="pf-picker-menu"></div>
       </div>
 
       <!-- BARRA CONEXIÓN ESP32 SI ESTÁ DESCONECTADO -->
       <div id="pfSendConnBar" style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 10px 12px; flex-direction: column; gap: 8px;">
-        <div style="font-size: 11.5px; color: #fbbf24; font-weight: 700;">Conecta tu Sivar Cold Wallet (ESP32) para firmar esta transacción:</div>
+        <div style="font-size: 11.5px; color: #fbbf24; font-weight: 700;" data-i18n="connectPrompt">Conecta tu Sivar Cold Wallet (ESP32) para firmar esta transacción:</div>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleUsb()">Conectar USB</button>
-          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleBle()">Conectar Bluetooth</button>
+          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleUsb()" data-i18n="connectUsb">Conectar USB</button>
+          <button type="button" class="aux-btn" style="flex: 1; font-size: 11.5px; font-weight: 700;" onclick="toggleBle()" data-i18n="connectBle">Conectar Bluetooth</button>
         </div>
       </div>
 
       <div>
         <div class="pf-field-label">
-          <span>Dirección Destino</span>
+          <span data-i18n="destAddr">Dirección Destino</span>
           <span id="pfSendNetTag" style="color: #60a5fa;"></span>
         </div>
         <input id="pfSendDest" class="pf-input" type="text" placeholder="Dirección destino..." oninput="pfOnSendInputChange()">
@@ -2310,8 +2311,8 @@
 
       <div>
         <div class="pf-field-label">
-          <span>Monto</span>
-          <button type="button" style="background: none; border: none; color: #38bdf8; font-size: 11px; font-weight: 700; cursor: pointer;" onclick="pfFillSendMax()">Usar Máximo</button>
+          <span data-i18n="amount">Monto</span>
+          <button type="button" style="background: none; border: none; color: #38bdf8; font-size: 11px; font-weight: 700; cursor: pointer;" onclick="pfFillSendMax()" data-i18n="useMax">Usar Máximo</button>
         </div>
         <input id="pfSendAmt" class="pf-input" type="text" placeholder="0.00" oninput="pfOnSendInputChange()">
         <div id="pfSendUsdHint" style="font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-top: 4px;">≈ $0.00 USD</div>
@@ -2320,13 +2321,13 @@
       <!-- SELECTOR DE COMISIÓN SOLO PARA BITCOIN -->
       <div id="pfSendBtcFeeWrap" style="display: none;">
         <div class="pf-field-label">
-          <span>Prioridad de Red Bitcoin</span>
+          <span data-i18n="btcFeePriority">Prioridad de Red Bitcoin</span>
           <span id="pfSendBtcFeeEst" style="color: #94a3b8; font-family: var(--mono);"></span>
         </div>
         <div class="pf-fee-grid">
-          <button type="button" class="pf-fee-btn" data-fee="hour" onclick="pfSelectBtcFee('hour')"><div style="font-weight:700;">Económico</div><div id="pfFeeHour">-- sat/vB</div></button>
-          <button type="button" class="pf-fee-btn active" data-fee="half" onclick="pfSelectBtcFee('half')"><div style="font-weight:700;">Normal</div><div id="pfFeeHalf">-- sat/vB</div></button>
-          <button type="button" class="pf-fee-btn" data-fee="fast" onclick="pfSelectBtcFee('fast')"><div style="font-weight:700;">Rápido</div><div id="pfFeeFast">-- sat/vB</div></button>
+          <button type="button" class="pf-fee-btn" data-fee="hour" onclick="pfSelectBtcFee('hour')"><div style="font-weight:700;" data-i18n="feeEco">Económico</div><div id="pfFeeHour">-- sat/vB</div></button>
+          <button type="button" class="pf-fee-btn active" data-fee="half" onclick="pfSelectBtcFee('half')"><div style="font-weight:700;" data-i18n="feeStd">Normal</div><div id="pfFeeHalf">-- sat/vB</div></button>
+          <button type="button" class="pf-fee-btn" data-fee="fast" onclick="pfSelectBtcFee('fast')"><div style="font-weight:700;" data-i18n="feeFast">Rápido</div><div id="pfFeeFast">-- sat/vB</div></button>
         </div>
       </div>
 
@@ -2338,14 +2339,14 @@
 
       <!-- RESULTADO TXID -->
       <div id="pfSendResult" style="display: none; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 10px; padding: 12px; font-size: 12px; color: #fff; line-height: 1.5;">
-        <div style="font-weight: 800; color: #34d399; margin-bottom: 4px;">Transacción Transmitida con Éxito</div>
+        <div style="font-weight: 800; color: #34d399; margin-bottom: 4px;" data-i18n="txSentOk">Transacción Transmitida con Éxito</div>
         <div id="pfSendTxidText" style="font-family: var(--mono); font-size: 11px; word-break: break-all; color: #cbd5e1;"></div>
-        <a id="pfSendTxidLink" href="#" target="_blank" style="display: inline-block; margin-top: 8px; color: #60a5fa; text-decoration: underline; font-weight: 700;">Ver transacción en el Explorador</a>
+        <a id="pfSendTxidLink" href="#" target="_blank" style="display: inline-block; margin-top: 8px; color: #60a5fa; text-decoration: underline; font-weight: 700;" data-i18n="viewExplorer">Ver transacción en el Explorador</a>
       </div>
 
       <div style="display: flex; gap: 8px; margin-top: 2px;">
-        <button id="pfSendSubmitBtn" type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 800; padding: 11px;" onclick="pfSubmitSendModal()">Firmar en ESP32 y Enviar</button>
-        <button type="button" class="aux-btn" onclick="pfCloseSendModal()">Cancelar</button>
+        <button id="pfSendSubmitBtn" type="button" class="aux-btn" style="flex: 1; background: var(--blue); color: #fff; border: none; font-weight: 800; padding: 11px;" onclick="pfSubmitSendModal()" data-i18n="signAndSend">Firmar en ESP32 y Enviar</button>
+        <button type="button" class="aux-btn" onclick="pfCloseSendModal()" data-i18n="cancel">Cancelar</button>
       </div>
     </div>
   </div>
@@ -2354,30 +2355,30 @@
   <div id="pfSettingsModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseSettingsModal()">
     <div class="pf-modal-card">
       <div class="pf-modal-header">
-        <div style="font-size: 15px; font-weight: 700; color: #fff;">Sivar Cold · Hardware y Ajustes</div>
+        <div style="font-size: 15px; font-weight: 700; color: #fff;" data-i18n="settingsTitle">Sivar Cold · Hardware y Ajustes</div>
         <button type="button" class="pf-modal-close" onclick="pfCloseSettingsModal()">×</button>
       </div>
 
       <div class="pf-seg-tabs" style="grid-template-columns: repeat(2, 1fr);">
         <button type="button" class="pf-seg-tab active" data-set="hw" onclick="pfSelectSettingsTab('hw')">ESP32</button>
-        <button type="button" class="pf-seg-tab" data-set="keys" onclick="pfSelectSettingsTab('keys')">Watch-Only y RPC</button>
+        <button type="button" class="pf-seg-tab" data-set="keys" onclick="pfSelectSettingsTab('keys')" data-i18n="watchOnlyTab">Watch-Only y RPC</button>
       </div>
 
       <!-- TAB HARDWARE -->
       <div id="pfSetHwPanel" style="display: flex; flex-direction: column; gap: 10px;">
-        <div style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
+        <div style="font-size: 12px; color: #94a3b8; line-height: 1.5;" data-i18n="hwDesc">
           Conecta tu Sivar Cold Wallet para sincronizar direcciones o firmar transacciones de Bitcoin, Solana y EVM.
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
           <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;" onclick="toggleUsb()">USB Serial</button>
           <button type="button" class="aux-btn" style="padding: 11px; font-weight: 700; color: #fff;" onclick="toggleBle()">Bluetooth BLE</button>
         </div>
-        <button type="button" class="aux-btn" style="background: #0052FF; color: #fff; border: none; padding: 11px; font-weight: 700;" onclick="pfSyncFromEsp32()">Sincronizar direcciones (AUTH 30s)</button>
+        <button type="button" class="aux-btn" style="background: #0052FF; color: #fff; border: none; padding: 11px; font-weight: 700;" onclick="pfSyncFromEsp32()" data-i18n="syncAuth">Sincronizar direcciones (AUTH 30s)</button>
         <div style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
-          <div style="font-size: 11.5px; color: #64748b;">Herramientas avanzadas (uso 100% offline)</div>
+          <div style="font-size: 11.5px; color: #64748b;" data-i18n="advTools">Herramientas avanzadas (uso 100% offline)</div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
             <button type="button" class="aux-btn" style="font-size: 11.5px;" onclick="pfCloseSettingsModal(); switchSuiteTab('sign')">PSBT Offline (BTC)</button>
-            <button type="button" class="aux-btn" style="font-size: 11.5px;" onclick="pfCloseSettingsModal(); switchSuiteTab('mc')">EVM / SOL Manual</button>
+            <button type="button" class="aux-btn" style="font-size: 11.5px;" onclick="pfCloseSettingsModal(); switchSuiteTab('mc')" data-i18n="manualEvmSol">EVM / SOL Manual</button>
           </div>
         </div>
       </div>
@@ -2389,22 +2390,22 @@
           <input id="pfInputZpub" class="pf-input" type="text" placeholder="zpub6...">
         </div>
         <div>
-          <div class="pf-field-label"><span>Dirección EVM (0x...)</span></div>
+          <div class="pf-field-label"><span data-i18n="evmAddrLabel">Dirección EVM (0x...)</span></div>
           <input id="pfInputEvm" class="pf-input" type="text" placeholder="0x...">
         </div>
         <div>
-          <div class="pf-field-label"><span>Dirección Solana (Base58)</span></div>
-          <input id="pfInputSol" class="pf-input" type="text" placeholder="Dirección pública Solana...">
+          <div class="pf-field-label"><span data-i18n="solAddrLabel">Dirección Solana (Base58)</span></div>
+          <input id="pfInputSol" class="pf-input" type="text" placeholder="Solana...">
         </div>
         <div>
-          <div class="pf-field-label"><span>RPC Solana personalizado (Opcional)</span></div>
+          <div class="pf-field-label"><span data-i18n="solRpcLabel">RPC Solana personalizado (Opcional)</span></div>
           <input id="pfInputSolRpc" class="pf-input" type="text" placeholder="https://solana-rpc.publicnode.com">
         </div>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="aux-btn" style="flex: 1; background: #0052FF; color: #fff; border: none; padding: 10px; font-weight: 700;" onclick="pfSaveAndRefresh(); pfCloseSettingsModal()">Guardar y Consultar</button>
-          <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);" onclick="pfClearSaved()">Borrar</button>
+          <button type="button" class="aux-btn" style="flex: 1; background: #0052FF; color: #fff; border: none; padding: 10px; font-weight: 700;" onclick="pfSaveAndRefresh(); pfCloseSettingsModal()" data-i18n="saveAndRefresh">Guardar y Consultar</button>
+          <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);" onclick="pfClearSaved()" data-i18n="clear">Borrar</button>
         </div>
-        <div style="font-size: 11px; color: #64748b; line-height: 1.5;">
+        <div style="font-size: 11px; color: #64748b; line-height: 1.5;" data-i18n="watchOnlyNote">
           Solo lectura: nunca ingreses tus 12 palabras ni passphrase aquí. Tus direcciones públicas solo se guardan en este navegador.
         </div>
       </div>
@@ -5002,7 +5003,123 @@
       statusEl.textContent = `Actualizado ${new Date().toLocaleTimeString()} · Solo Lectura (sin llaves privadas).`;
     }
 
+    // =========================================================================
+    // I18N (ESPAÑOL / ENGLISH) — PERSISTENTE EN LOCALSTORAGE
+    // =========================================================================
+    const PF_I18N = {
+      es: {
+        disconnected: "Sin conectar",
+        advMode: "Modo avanzado (PSBT offline / Firma manual)",
+        backToPortfolio: "Volver al Portfolio",
+        totalBalance: "Saldo total",
+        watchOnlySub: "Solo lectura · Tus llaves no salen del ESP32",
+        refresh: "Actualizar",
+        receive: "Recibir",
+        send: "Enviar",
+        assets: "Activos",
+        showZero: "Mostrar $0",
+        emptyInit: "Conecta tu ESP32 o configura tus direcciones públicas en Ajustes para consultar tus balances.",
+        footerL1: "Sivar Cold Wallet Suite · Soberanía financiera desde El Salvador.",
+        footerL2: "Tus llaves privadas nunca salen del ESP32 · Bitcoin PSBT 100% offline · Portfolio y envíos automáticos consultan RPCs públicos.",
+        recTitle: "Recibir en Sivar Cold Wallet",
+        copyAddr: "Copiar Dirección",
+        close: "Cerrar",
+        assetToSend: "Activo a enviar",
+        connectPrompt: "Conecta tu Sivar Cold Wallet (ESP32) para firmar esta transacción:",
+        connectUsb: "Conectar USB",
+        connectBle: "Conectar Bluetooth",
+        destAddr: "Dirección Destino",
+        amount: "Monto",
+        useMax: "Usar Máximo",
+        btcFeePriority: "Prioridad de Red Bitcoin",
+        feeEco: "Económico",
+        feeStd: "Normal",
+        feeFast: "Rápido",
+        txSentOk: "Transacción Transmitida con Éxito",
+        viewExplorer: "Ver transacción en el Explorador",
+        signAndSend: "Firmar en ESP32 y Enviar",
+        cancel: "Cancelar",
+        settingsTitle: "Sivar Cold · Hardware y Ajustes",
+        watchOnlyTab: "Watch-Only y RPC",
+        hwDesc: "Conecta tu Sivar Cold Wallet para sincronizar direcciones o firmar transacciones de Bitcoin, Solana y EVM.",
+        syncAuth: "Sincronizar direcciones (AUTH 30s)",
+        advTools: "Herramientas avanzadas (uso 100% offline)",
+        manualEvmSol: "EVM / SOL Manual",
+        evmAddrLabel: "Dirección EVM (0x...)",
+        solAddrLabel: "Dirección Solana (Base58)",
+        solRpcLabel: "RPC Solana personalizado (Opcional)",
+        saveAndRefresh: "Guardar y Consultar",
+        clear: "Borrar",
+        watchOnlyNote: "Solo lectura: nunca ingreses tus 12 palabras ni passphrase aquí. Tus direcciones públicas solo se guardan en este navegador."
+      },
+      en: {
+        disconnected: "Disconnected",
+        advMode: "Advanced mode (Offline PSBT / Manual signing)",
+        backToPortfolio: "Back to Portfolio",
+        totalBalance: "Total balance",
+        watchOnlySub: "Watch-only · Private keys never leave your ESP32",
+        refresh: "Refresh",
+        receive: "Receive",
+        send: "Send",
+        assets: "Assets",
+        showZero: "Show $0",
+        emptyInit: "Connect your ESP32 or configure your public addresses in Settings to view your balances.",
+        footerL1: "Sivar Cold Wallet Suite · Financial sovereignty from El Salvador.",
+        footerL2: "Private keys never leave the ESP32 · Bitcoin PSBT 100% offline · Portfolio and auto-broadcast query public RPCs.",
+        recTitle: "Receive to Sivar Cold Wallet",
+        copyAddr: "Copy Address",
+        close: "Close",
+        assetToSend: "Asset to send",
+        connectPrompt: "Connect your Sivar Cold Wallet (ESP32) to sign this transaction:",
+        connectUsb: "Connect USB",
+        connectBle: "Connect Bluetooth",
+        destAddr: "Destination Address",
+        amount: "Amount",
+        useMax: "Max",
+        btcFeePriority: "Bitcoin Network Fee",
+        feeEco: "Economy",
+        feeStd: "Standard",
+        feeFast: "Fast",
+        txSentOk: "Transaction Broadcast Successfully",
+        viewExplorer: "View on Block Explorer",
+        signAndSend: "Sign on ESP32 & Send",
+        cancel: "Cancel",
+        settingsTitle: "Sivar Cold · Hardware & Settings",
+        watchOnlyTab: "Watch-Only & RPC",
+        hwDesc: "Connect your Sivar Cold Wallet to sync addresses or sign Bitcoin, Solana, and EVM transactions.",
+        syncAuth: "Sync addresses (AUTH 30s)",
+        advTools: "Advanced tools (100% offline)",
+        manualEvmSol: "Manual EVM / SOL",
+        evmAddrLabel: "EVM Address (0x...)",
+        solAddrLabel: "Solana Address (Base58)",
+        solRpcLabel: "Custom Solana RPC (Optional)",
+        saveAndRefresh: "Save & Refresh",
+        clear: "Clear",
+        watchOnlyNote: "Watch-only: never enter your 12 words or passphrase here. Your public addresses are stored only in this browser."
+      }
+    };
+    let _pfLang = localStorage.getItem("sivar_lang") || "es";
+    function pfApplyLang(lang) {
+      _pfLang = (lang === "en") ? "en" : "es";
+      localStorage.setItem("sivar_lang", _pfLang);
+      document.documentElement.lang = _pfLang;
+      const dict = PF_I18N[_pfLang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) {
+          if (el.id === "connText" && connMode) return;
+          el.textContent = dict[k];
+        }
+      });
+      const btn = document.getElementById("pfLangBtn");
+      if (btn) btn.textContent = (_pfLang === "es") ? "EN" : "ES";
+    }
+    function pfToggleLang() {
+      pfApplyLang(_pfLang === "es" ? "en" : "es");
+    }
+
     pfLoadSavedInputs();
+    pfApplyLang(_pfLang);
     // Iniciar siempre en la vista limpia de Portfolio (sin tabs superiores)
     switchSuiteTab('portfolio', false);
   </script>
