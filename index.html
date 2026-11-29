@@ -1369,7 +1369,7 @@
             <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Mismas 12 palabras + Passphrase · Ethereum, Arbitrum, Polygon, Base, Optimism, BSC y Solana</div>
           </div>
           <button type="button" class="aux-btn" style="background: rgba(0, 82, 255, 0.18); border-color: rgba(0, 82, 255, 0.5); color: #60a5fa; font-weight: 700;" onclick="mcRequestAccounts()">
-            🔄 Sincronizar Direcciones (AUTH 30s)
+            Sincronizar Direcciones (AUTH 30s)
           </button>
         </div>
 
@@ -1377,13 +1377,13 @@
           <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
             <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase;">EVM (ETH / ARB / POL / BASE / OP / BSC)</div>
             <div id="mcEvmAddr" style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">(Sincroniza con tu ESP32)</div>
-            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('evm')">📋 Copiar 0x...</button>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('evm')">Copiar 0x...</button>
           </div>
 
           <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
             <div style="font-size: 11px; font-weight: 700; color: #a78bfa; text-transform: uppercase;">Solana (SOL / USDC / USDT SPL)</div>
             <div id="mcSolAddr" style="font-family: var(--mono); font-size: 12px; color: #fff; word-break: break-all; margin: 6px 0;">(Sincroniza con tu ESP32)</div>
-            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('sol')">📋 Copiar Solana</button>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="mcCopyAddr('sol')">Copiar Solana</button>
           </div>
         </div>
 
@@ -1434,15 +1434,15 @@
             </div>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="aux-btn" onclick="mcFetchEvmParams()">🌐 Consultar Nonce y Gas (RPC)</button>
-            <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="mcSignEvmTx()">⚡ Firmar en ESP32 (EVM)</button>
+            <button type="button" class="aux-btn" onclick="mcFetchEvmParams()">Consultar Nonce y Gas (RPC)</button>
+            <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="mcSignEvmTx()">Firmar en ESP32 (EVM)</button>
           </div>
           <div id="mcEvmResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
-            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">✅ Transacción EVM Firmada (Raw EIP-1559):</div>
+            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">Transacción EVM Firmada (Raw EIP-1559):</div>
             <div id="mcEvmSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
             <div style="display: flex; gap: 8px; margin-top: 8px;">
-              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcEvmSignedHex').textContent)">📋 Copiar Raw TX</button>
-              <button type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastEvmTx()">🚀 Transmitir a la Red</button>
+              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcEvmSignedHex').textContent)">Copiar Raw TX</button>
+              <button type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastEvmTx()">Transmitir a la Red</button>
             </div>
           </div>
         </div>
@@ -1451,7 +1451,7 @@
         <div style="background: rgba(167, 139, 250, 0.05); border: 1px solid rgba(167, 139, 250, 0.25); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
             <div style="font-size: 13px; font-weight: 800; color: #fff;">Enviar en Solana (SOL / USDC / USDT · Ed25519 en ESP32)</div>
-            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px; border-color: rgba(167, 139, 250, 0.4); color: #c4b5fd;" onclick="mcFetchSolBalances()">🔄 Ver Saldos Solana</button>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px; border-color: rgba(167, 139, 250, 0.4); color: #c4b5fd;" onclick="mcFetchSolBalances()">Actualizar Saldos Solana</button>
           </div>
           <div id="mcSolBalancesBar" style="display: none; font-family: var(--mono); font-size: 11.5px; color: #e2e8f0; background: rgba(0,0,0,0.4); border: 1px solid rgba(167,139,250,0.25); border-radius: 8px; padding: 8px 10px;"></div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
@@ -1472,16 +1472,17 @@
             <label style="font-size: 11px; color: var(--text-dim);">Dirección Destino Solana (Base58 — Phantom / Exchange / Otra Wallet)</label>
             <input id="mcSolTo" type="text" placeholder="Ej: 5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9" style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono);">
           </div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button type="button" class="aux-btn" style="background: #7c3aed; color: #fff; border: none; font-weight: 700;" onclick="mcBuildAndSignSolTx()">⚡ Preparar y Firmar en ESP32 (Solana)</button>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <button type="button" class="aux-btn" style="background: #7c3aed; color: #fff; border: none; font-weight: 700;" onclick="mcBuildAndSignSolTx()">Preparar y Firmar en ESP32 (Solana)</button>
+            <span id="mcSolStatusText" style="font-size: 11.5px; color: #c4b5fd;"></span>
           </div>
-          <div id="mcSolAtaNotice" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #e2e8f0; line-height: 1.45;"></div>
+          <div id="mcSolAtaNotice" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #e2e8f0; line-height: 1.5;"></div>
           <div id="mcSolResultBox" style="display: none; background: rgba(0,0,0,0.45); border: 1px solid var(--success); border-radius: 10px; padding: 10px;">
-            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">✅ Transacción Solana Firmada (Ed25519):</div>
+            <div style="font-size: 11px; color: var(--success); font-weight: 800; margin-bottom: 4px;">Transacción Solana Firmada (Ed25519):</div>
             <div id="mcSolSignedHex" style="font-family: var(--mono); font-size: 11px; color: #fff; word-break: break-all;"></div>
             <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcSolSignedHex').textContent)">📋 Copiar Firma</button>
-              <button id="mcBtnBroadcastSol" type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastSolTx()">🚀 Transmitir a Solana</button>
+              <button type="button" class="aux-btn" onclick="navigator.clipboard.writeText(document.getElementById('mcSolSignedHex').textContent)">Copiar Firma</button>
+              <button id="mcBtnBroadcastSol" type="button" class="aux-btn" style="background: var(--success); color: #000; border: none; font-weight: 800;" onclick="mcBroadcastSolTx()">Transmitir a Solana</button>
             </div>
             <div id="mcSolTxLinkBox" style="display: none; margin-top: 8px; font-size: 12px; font-family: var(--mono); word-break: break-all;">
               <span style="color: var(--text-dim);">Solscan: </span><a id="mcSolTxLink" href="#" target="_blank" style="color: #60a5fa; text-decoration: underline;"></a>
@@ -1491,7 +1492,7 @@
             <summary style="font-size: 11px; color: var(--text-dim); cursor: pointer;">Avanzado: Firmar Hex Solana Legacy manualmente</summary>
             <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
               <textarea id="mcSolMsgHex" rows="2" placeholder="Hex del mensaje Solana Legacy (SOL / SPL TransferChecked)..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; font-family: var(--mono); font-size: 11px;"></textarea>
-              <button type="button" class="aux-btn" style="align-self: flex-start;" onclick="mcSignSolMsg()">⚡ Firmar Hex en ESP32</button>
+              <button type="button" class="aux-btn" style="align-self: flex-start;" onclick="mcSignSolMsg()">Firmar Hex en ESP32</button>
             </div>
           </details>
         </div>
@@ -2081,6 +2082,12 @@
       } else if (line.startsWith("SIGNED_EVM:")) {
         const [rHex, sHex, vStr] = line.substring(11).trim().split(":");
         mcAssembleSignedEvm(rHex, sHex, parseInt(vStr, 10));
+      } else if (line === "SOL_UNLOCK_PIN") {
+        const st = document.getElementById("mcSolStatusText");
+        if (st) st.textContent = "Ingresa tu PIN y Passphrase en el ESP32 (sin limite de tiempo)...";
+        log("Esperando PIN y Passphrase en el ESP32 antes de solicitar blockhash fresco...");
+      } else if (line === "SOL_READY") {
+        mcDispatchPendingSolTx();
       } else if (line.startsWith("SIGNED_SOL:")) {
         const sigHex = line.substring(11).trim();
         mcAssembleSignedSol(sigHex);
@@ -2500,6 +2507,7 @@
     const MC_B58_ALPHA = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
     let _mcPendingSolMsg = null;
     let _mcSignedSolTxB64 = null;
+    let _mcPendingSolPlan = null;
 
     function mcB58Decode(str) {
       let num = 0n;
@@ -2698,7 +2706,7 @@
         showModal({ title: "Falta Dirección Solana", message: "Primero pulsa 'Sincronizar Direcciones (AUTH 30s)' arriba para leer tu dirección Solana desde el ESP32.", icon: "ℹ️", type: "warning" });
         return;
       }
-      if (bar) { bar.style.display = "block"; bar.textContent = "⏳ Consultando saldos en Solana Mainnet..."; }
+      if (bar) { bar.style.display = "block"; bar.textContent = "Consultando saldos en Solana Mainnet..."; }
       try {
         const usdcAta = mcSolFindAta(window._mcSolAddr, MC_SOL_MINTS.USDC.mint);
         const usdtAta = mcSolFindAta(window._mcSolAddr, MC_SOL_MINTS.USDT.mint);
@@ -2718,21 +2726,22 @@
         const sol  = ((byId[1]?.result?.value || 0) / 1e9).toFixed(4);
         const usdc = byId[2]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0.00";
         const usdt = byId[3]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0.00";
-        if (bar) bar.textContent = `💰 Saldos Solana → SOL: ${sol}  |  USDC: ${usdc}  |  USDT: ${usdt}`;
-        log(`🌐 Saldos Solana → SOL: ${sol}, USDC: ${usdc}, USDT: ${usdt}`);
+        if (bar) bar.textContent = `Saldos Solana: SOL ${sol}  |  USDC ${usdc}  |  USDT ${usdt}`;
+        log(`Saldos Solana -> SOL: ${sol}, USDC: ${usdc}, USDT: ${usdt}`);
       } catch (e) {
-        if (bar) bar.textContent = "⚠️ Error consultando Solana RPC: " + e.message;
-        log("⚠️ Error consultando saldos Solana: " + e.message);
+        if (bar) bar.textContent = "Error consultando Solana RPC: " + e.message;
+        log("Error consultando saldos Solana: " + e.message);
       }
     }
 
     async function mcBuildAndSignSolTx() {
+      const st = document.getElementById("mcSolStatusText");
       if (!connMode) {
-        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB en la pestaña Bitcoin (PSBT).", icon: "🔌", type: "warning" });
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB en la pestaña Bitcoin (PSBT).", icon: "USB", type: "warning" });
         return;
       }
       if (!window._mcSolAddr) {
-        showModal({ title: "Sincroniza tu ESP32 primero", message: "Pulsa 'Sincronizar Direcciones (AUTH 30s)' arriba para cargar tu dirección Solana antes de enviar.", icon: "🔄", type: "warning" });
+        showModal({ title: "Sincroniza tu ESP32 primero", message: "Pulsa 'Sincronizar Direcciones (AUTH 30s)' arriba para cargar tu dirección Solana antes de enviar.", icon: "SYNC", type: "warning" });
         return;
       }
       try {
@@ -2743,18 +2752,16 @@
         if (destBytes.length !== 32) throw new Error("Dirección destino Solana inválida (debe ser 32 bytes Base58).");
 
         const owner = window._mcSolAddr;
-        const bhRes = await mcSolRpc("getLatestBlockhash", [{ commitment: "finalized" }]);
-        const blockhash = bhRes.value.blockhash;
         const instructions = [];
-
         const ataNotice = document.getElementById("mcSolAtaNotice");
         if (ataNotice) ataNotice.style.display = "none";
+
         if (asset === "SOL") {
           const lamports = mcDecimalToUnits(amtStr, 9);
           if (lamports <= 0n) throw new Error("El monto debe ser mayor a 0.");
           const data = new Uint8Array(12);
           const dv = new DataView(data.buffer);
-          dv.setUint32(0, 2, true); // SystemProgram::Transfer
+          dv.setUint32(0, 2, true);
           dv.setBigUint64(4, lamports, true);
           instructions.push({
             programId: MC_SOL_SYSTEM_PROG,
@@ -2771,10 +2778,11 @@
           const srcAta = mcSolFindAta(owner, cfg.mint);
           const dstAta = mcSolFindAta(dest, cfg.mint);
           if (ataNotice) {
-            ataNotice.innerHTML = `ℹ️ <b>Cuenta Token ${asset} (ATA) destino:</b><br><span style="font-family: var(--mono); color: #38bdf8; word-break: break-all;">${dstAta}</span><br><span style="color: var(--text-muted); font-size: 11px;">En Solana, los envíos de ${asset} van a la sub-cuenta ATA de tu wallet destino. Esa es la dirección exacta que verás en la pantalla del ESP32.</span>`;
+            ataNotice.innerHTML = `<b>Cuenta Token ${asset} (ATA) destino:</b><br><span style="font-family: var(--mono); color: #38bdf8; word-break: break-all;">${dstAta}</span><br><a href="https://solscan.io/account/${dstAta}" target="_blank" style="color: #93c5fd; text-decoration: underline; font-weight: 700;">Verificar propietario (Owner) en Solscan</a><br><span style="color: var(--text-muted); font-size: 11px;">Esa dirección ATA es la que verás en la pantalla del ESP32 para confirmar el envío.</span>`;
             ataNotice.style.display = "block";
           }
 
+          if (st) st.textContent = "Verificando cuentas en Solana...";
           const [srcInfo, dstInfo] = await Promise.all([
             mcSolRpc("getAccountInfo", [srcAta, { encoding: "base64" }]),
             mcSolRpc("getAccountInfo", [dstAta, { encoding: "base64" }])
@@ -2782,7 +2790,6 @@
           if (!srcInfo?.value) throw new Error(`No tienes cuenta de ${asset} (${srcAta}) con saldo en Solana.`);
 
           if (!dstInfo?.value) {
-            // Crear ATA destino automáticamente (CreateIdempotent = [1])
             instructions.push({
               programId: MC_SOL_ATA_PROG,
               accounts: [
@@ -2795,10 +2802,9 @@
               ],
               data: new Uint8Array([1])
             });
-            log(`ℹ️ El destino no tiene cuenta ${asset} aún: se incluirá creación automática de ATA (~0.002 SOL).`);
+            log(`El destino no tiene cuenta ${asset} aún: se incluirá creación automática de ATA (~0.002 SOL).`);
           }
 
-          // SPL Token TransferChecked: [12, u64LE(units), u8(decimals)]
           const data = new Uint8Array(10);
           const dv = new DataView(data.buffer);
           data[0] = 12;
@@ -2816,20 +2822,43 @@
           });
         }
 
-        const msgBytes = mcSolBuildLegacyMessage(owner, blockhash, instructions);
-        _mcPendingSolMsg = msgBytes;
+        _mcPendingSolPlan = { owner, asset, amtStr, instructions };
+        _mcPendingSolMsg = null;
         _mcSignedSolTxB64 = null;
-        const msgHex = mcBytesToHex(msgBytes);
         document.getElementById("mcSolResultBox").style.display = "none";
         document.getElementById("mcSolTxLinkBox").style.display = "none";
-        await sendData(`SIGN_SOL:${msgHex}\n`);
-        log(`📤 Transacción Solana (${amtStr} ${asset}) enviada al ESP32 (${msgBytes.length} bytes). ¡Verifica y confirma en la pantalla del ESP32!`);
+        if (st) st.textContent = "Desbloquea con PIN y Passphrase en tu ESP32...";
+        await sendData("SOL_UNLOCK\n");
+        log(`Solicitando desbloqueo Solana (PIN + Passphrase) en ESP32 para enviar ${amtStr} ${asset}...`);
       } catch (e) {
-        showModal({ title: "Error al preparar Solana TX", message: e.message, icon: "⚠️", type: "error" });
+        if (st) st.textContent = "";
+        showModal({ title: "Error al preparar Solana TX", message: e.message, icon: "ERR", type: "error" });
+      }
+    }
+
+    async function mcDispatchPendingSolTx() {
+      const st = document.getElementById("mcSolStatusText");
+      if (!_mcPendingSolPlan) return;
+      const plan = _mcPendingSolPlan;
+      _mcPendingSolPlan = null;
+      try {
+        if (st) st.textContent = "Obteniendo blockhash fresco y enviando al ESP32...";
+        const bhRes = await mcSolRpc("getLatestBlockhash", [{ commitment: "confirmed" }]);
+        const blockhash = bhRes.value.blockhash;
+        const msgBytes = mcSolBuildLegacyMessage(plan.owner, blockhash, plan.instructions);
+        _mcPendingSolMsg = msgBytes;
+        const msgHex = mcBytesToHex(msgBytes);
+        await sendData(`SIGN_SOL:${msgHex}\n`);
+        if (st) st.textContent = "Confirma el monto y destino en el boton del ESP32...";
+        log(`Transacción Solana (${plan.amtStr} ${plan.asset}) con blockhash fresco enviada al ESP32. Confirma en pantalla.`);
+      } catch (e) {
+        if (st) st.textContent = "";
+        showModal({ title: "Error obteniendo blockhash", message: e.message, icon: "ERR", type: "error" });
       }
     }
 
     function mcAssembleSignedSol(sigHex) {
+      const st = document.getElementById("mcSolStatusText");
       const box = document.getElementById("mcSolResultBox");
       const el = document.getElementById("mcSolSignedHex");
       const btnBc = document.getElementById("mcBtnBroadcastSol");
@@ -2837,29 +2866,34 @@
       if (_mcPendingSolMsg && sigHex.length === 128) {
         const sigBytes = mcHexToBytes(sigHex);
         const wire = new Uint8Array(1 + 64 + _mcPendingSolMsg.length);
-        wire[0] = 1; // 1 signature (shortvec)
+        wire[0] = 1;
         wire.set(sigBytes, 1);
         wire.set(_mcPendingSolMsg, 65);
         let bin = "";
         for (let i = 0; i < wire.length; i++) bin += String.fromCharCode(wire[i]);
         _mcSignedSolTxB64 = btoa(bin);
         if (btnBc) btnBc.style.display = "inline-flex";
-        log("✅ Transacción Solana firmada y ensamblada. ¡Pulsa 'Transmitir a Solana' para enviarla!");
+        if (box) box.style.display = "block";
+        if (st) st.textContent = "Transmitiendo automáticamente a Solana...";
+        log("Transacción Solana firmada. Transmitiendo a la red...");
+        mcBroadcastSolTx();
       } else {
         _mcSignedSolTxB64 = null;
         if (btnBc) btnBc.style.display = "none";
-        log("✅ Firma Solana Ed25519 recibida del ESP32 (modo manual).");
+        if (box) box.style.display = "block";
+        if (st) st.textContent = "";
+        log("Firma Solana Ed25519 recibida del ESP32 (modo manual).");
       }
-      if (box) box.style.display = "block";
     }
 
     async function mcBroadcastSolTx() {
+      const st = document.getElementById("mcSolStatusText");
       if (!_mcSignedSolTxB64) {
-        showModal({ title: "Sin Transacción Lista", message: "Primero prepara y firma la transacción en el ESP32.", icon: "⚠️", type: "warning" });
+        showModal({ title: "Sin Transacción Lista", message: "Primero prepara y firma la transacción en el ESP32.", icon: "INFO", type: "warning" });
         return;
       }
       try {
-        const txSig = await mcSolRpc("sendTransaction", [_mcSignedSolTxB64, { encoding: "base64", preflightCommitment: "confirmed" }]);
+        const txSig = await mcSolRpc("sendTransaction", [_mcSignedSolTxB64, { encoding: "base64", preflightCommitment: "confirmed", maxRetries: 3 }]);
         const linkBox = document.getElementById("mcSolTxLinkBox");
         const link = document.getElementById("mcSolTxLink");
         if (link && linkBox) {
@@ -2867,13 +2901,15 @@
           link.textContent = txSig;
           linkBox.style.display = "block";
         }
-        showModal({ title: "¡Enviado en Solana!", message: "Firma / TXID:\n" + txSig + "\n\nPuedes verla en Solscan desde el enlace verde.", icon: "🚀", type: "success" });
-        log(`🚀 Broadcast Solana OK: https://solscan.io/tx/${txSig}`);
+        if (st) st.textContent = "Enviado con éxito a Solana.";
+        showModal({ title: "Transacción Enviada en Solana", message: "TXID:\n" + txSig + "\n\nPuedes verificarla en el enlace de Solscan.", icon: "OK", type: "success" });
+        log(`Broadcast Solana OK: https://solscan.io/tx/${txSig}`);
         _mcSignedSolTxB64 = null;
-        setTimeout(() => mcFetchSolBalances(), 3000);
+        setTimeout(() => mcFetchSolBalances(), 4000);
       } catch (e) {
-        showModal({ title: "Error al Transmitir a Solana", message: e.message, icon: "❌", type: "error" });
-        log("❌ Error broadcast Solana: " + e.message);
+        if (st) st.textContent = "Error al transmitir: " + e.message;
+        showModal({ title: "Error al Transmitir a Solana", message: e.message, icon: "ERR", type: "error" });
+        log("Error broadcast Solana: " + e.message);
       }
     }
 
