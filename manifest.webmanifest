@@ -1,0 +1,17 @@
+{
+  "name": "Sivar Cold Wallet Suite",
+  "short_name": "Sivar Cold",
+  "description": "Portfolio Watch-Only (BTC, EVM, Solana) y Firmador Hardware ESP32",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07090e",
+  "theme_color": "#0052FF",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

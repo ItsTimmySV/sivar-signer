@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sivar Cold Wallet — Hardware Signing Suite & Cold Swap</title>
+  <meta name="theme-color" content="#0052FF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sivar Cold">
+  <title>Sivar Cold Wallet — Hardware Signing Suite & Portfolio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'><rect width='64' height='64' rx='16' fill='%230052FF'/><path d='M42 20C42 15.0294 37.9706 11 33 11H25C19.4772 11 15 15.4772 15 21C15 26.5228 19.4772 31 25 31H39C44.5228 31 49 35.4772 49 41C49 46.5228 44.5228 51 39 51H31C26.0294 51 22 46.9706 22 42' stroke='%23FFFFFF' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/><circle cx='32' cy='31' r='4' fill='%230052FF' stroke='%23FFFFFF' stroke-width='1.5'/></svg>">
   <script src="qrcode.min.js"></script>
 
@@ -1194,22 +1200,121 @@
 
     <!-- NAVEGACIÓN INSTITUCIONAL POR PESTAÑAS (TIPO TREZOR SUITE) -->
     <nav class="suite-nav">
-      <button class="nav-tab active accent-btc" onclick="switchSuiteTab('sign')">
+      <button class="nav-tab accent-btc" data-tab="portfolio" onclick="switchSuiteTab('portfolio')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Portfolio</span>
+      </button>
+
+      <button class="nav-tab active accent-btc" data-tab="sign" onclick="switchSuiteTab('sign')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         <span>Bitcoin (PSBT)</span>
       </button>
 
-      <button class="nav-tab accent-swap" onclick="switchSuiteTab('mc')">
+      <button class="nav-tab accent-swap" data-tab="mc" onclick="switchSuiteTab('mc')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg>
         <span>USDT / USDC (EVM + SOL)</span>
       </button>
 
-      <button class="nav-tab accent-swap" onclick="switchSuiteTab('swap')">
+      <button class="nav-tab accent-swap" data-tab="swap" onclick="switchSuiteTab('swap')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
         <span>Cold Swap</span>
         <span class="badge-tab-tag">Sin KYC</span>
       </button>
     </nav>
+
+    <!-- ================= PESTAÑA 0: PORTFOLIO WATCH-ONLY (BTC + EVM + SOLANA) ================= -->
+    <section id="panelPortfolio" class="tab-panel">
+      <div class="card" style="display: flex; flex-direction: column; gap: 16px;">
+        <!-- HERO TOTAL USD -->
+        <div style="background: linear-gradient(135deg, rgba(0, 82, 255, 0.16) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid rgba(0, 82, 255, 0.35); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px;">Balance Total · Solo Lectura (Watch-Only)</div>
+              <div id="pfTotalUsd" style="font-size: 34px; font-weight: 800; color: #fff; font-family: var(--mono); letter-spacing: -0.02em; margin-top: 4px;">$0.00</div>
+              <div id="pfStatusLine" style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Guarda tu ZPUB, 0x... y dirección Solana abajo o sincroniza tu ESP32.</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfRefreshAll()">Actualizar Balances</button>
+              <button type="button" class="aux-btn" onclick="pfSyncFromEsp32()">Leer desde ESP32</button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 4px;">
+            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
+              <div style="font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Bitcoin (BTC)</div>
+              <div id="pfSumBtcUsd" style="font-family: var(--mono); font-size: 15px; font-weight: 800; color: #fff; margin-top: 2px;">$0.00</div>
+              <div id="pfSumBtcAmt" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">0.00000000 BTC</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
+              <div style="font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Stablecoins (USDC + USDT)</div>
+              <div id="pfSumStableUsd" style="font-family: var(--mono); font-size: 15px; font-weight: 800; color: #10b981; margin-top: 2px;">$0.00</div>
+              <div id="pfSumStableSub" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">EVM + Solana</div>
+            </div>
+            <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
+              <div style="font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Solana + EVM Nativo</div>
+              <div id="pfSumOtherUsd" style="font-family: var(--mono); font-size: 15px; font-weight: 800; color: #a78bfa; margin-top: 2px;">$0.00</div>
+              <div id="pfSumOtherSub" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">SOL / ETH / POL / BNB</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESGLOSE POR RED -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+          <!-- BITCOIN -->
+          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase;">Bitcoin · SegWit BIP-84</span>
+              <span id="pfBtcPriceTag" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);"></span>
+            </div>
+            <div id="pfBtcList" style="font-family: var(--mono); font-size: 12px; color: var(--text-muted); line-height: 1.6;">Sin ZPUB configurado.</div>
+          </div>
+
+          <!-- SOLANA -->
+          <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; font-weight: 800; color: #a78bfa; text-transform: uppercase;">Solana Mainnet</span>
+              <span id="pfSolPriceTag" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);"></span>
+            </div>
+            <div id="pfSolList" style="font-family: var(--mono); font-size: 12px; color: var(--text-muted); line-height: 1.6;">Sin dirección Solana configurada.</div>
+          </div>
+        </div>
+
+        <!-- EVM (6 REDES) -->
+        <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+            <span style="font-size: 12px; font-weight: 800; color: #60a5fa; text-transform: uppercase;">Redes EVM · Ethereum, Arbitrum, Polygon, Base, Optimism, BSC</span>
+            <span id="pfEthPriceTag" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);"></span>
+          </div>
+          <div id="pfEvmList" style="font-family: var(--mono); font-size: 12px; color: var(--text-muted); line-height: 1.6;">Sin dirección EVM (0x...) configurada.</div>
+        </div>
+
+        <!-- CONFIGURACIÓN WATCH-ONLY (LOCALSTORAGE) -->
+        <details id="pfConfigDetails" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; padding: 12px;">
+          <summary style="font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;">Configurar Direcciones Públicas (Watch-Only · Guardado local en este navegador)</summary>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Bitcoin ZPUB (Clave pública extendida BIP-84)</label>
+              <input id="pfInputZpub" type="text" placeholder="zpub6..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Dirección EVM (0x...)</label>
+              <input id="pfInputEvm" type="text" placeholder="0x..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
+            </div>
+            <div>
+              <label style="font-size: 11px; color: var(--text-dim);">Dirección Solana (Base58)</label>
+              <input id="pfInputSol" type="text" placeholder="Ej: HAgk14..." style="width: 100%; background: #030508; border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px; margin-top: 4px; font-family: var(--mono); font-size: 11.5px;">
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="aux-btn" style="background: var(--blue); color: #fff; border: none; font-weight: 700;" onclick="pfSaveAndRefresh()">Guardar y Consultar Balances</button>
+              <button type="button" class="aux-btn" style="color: #f87171; border-color: rgba(239, 68, 68, 0.35);" onclick="pfClearSaved()">Borrar datos locales</button>
+            </div>
+            <div style="font-size: 11px; color: var(--text-dim); line-height: 1.5;">
+              Modo 100% Solo Lectura: jamás ingreses tus 12 palabras ni tu passphrase aquí. Solo se guardan tus llaves públicas en localStorage de este dispositivo.
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
 
     <!-- ================= PESTAÑA 1: FIRMAR PSBT ================= -->
     <section id="panelSign" class="tab-panel active">
@@ -1592,19 +1697,20 @@
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
 
-      if (tab === 'sign') {
-        const signBtn = document.querySelectorAll('.nav-tab')[0];
-        if (signBtn) signBtn.classList.add('active');
+      const btn = document.querySelector(`.nav-tab[data-tab="${tab}"]`);
+      if (btn) btn.classList.add('active');
+
+      if (tab === 'portfolio') {
+        const pfPanel = document.getElementById('panelPortfolio');
+        if (pfPanel) pfPanel.classList.add('active');
+        if (typeof pfOnTabOpen === 'function') pfOnTabOpen();
+      } else if (tab === 'sign') {
         const signPanel = document.getElementById('panelSign');
         if (signPanel) signPanel.classList.add('active');
       } else if (tab === 'mc') {
-        const mcBtn = document.querySelectorAll('.nav-tab')[1];
-        if (mcBtn) mcBtn.classList.add('active');
         const mcPanel = document.getElementById('panelMultiChain');
         if (mcPanel) mcPanel.classList.add('active');
       } else if (tab === 'swap') {
-        const swapBtn = document.querySelectorAll('.nav-tab')[2];
-        if (swapBtn) swapBtn.classList.add('active');
         const swapPanel = document.getElementById('panelSwap');
         if (swapPanel) swapPanel.classList.add('active');
         initSwapWidget();
@@ -2055,28 +2161,38 @@
         log("⚠️ No se puede auditar dirección mientras el dispositivo está firmando.");
       } else if (line.startsWith("ZPUB:")) {
         const zpub = line.substring(5).trim();
+        localStorage.setItem("sivar_watch_zpub", zpub);
+        if (typeof pfLoadSavedInputs === "function") pfLoadSavedInputs();
         navigator.clipboard.writeText(zpub);
         showModal({
           title: "ZPUB Copiado al Portapapeles",
-          message: zpub + "\n\nImpórtalo en BlueWallet o Sparrow como billetera de Solo Lectura (Watch-Only) para auditar saldos de forma segura.",
-          icon: "🔑",
+          message: zpub + "\n\nTambién quedó guardado en tu Portfolio (Solo Lectura) de este navegador.",
+          icon: "KEY",
           type: "info"
         });
       } else if (line.startsWith("ACCOUNTS:")) {
         const parts = line.substring(9).trim().split("|");
+        if (parts[0]) localStorage.setItem("sivar_watch_zpub", parts[0]);
         if (parts[1]) {
           window._mcEvmAddr = parts[1];
+          localStorage.setItem("sivar_watch_evm", parts[1]);
           const el = document.getElementById("mcEvmAddr");
           if (el) el.textContent = parts[1];
           mcFetchEvmBalances();
         }
         if (parts[2]) {
           window._mcSolAddr = parts[2];
+          localStorage.setItem("sivar_watch_sol", parts[2]);
           const el = document.getElementById("mcSolAddr");
           if (el) el.textContent = parts[2];
           mcFetchSolBalances();
         }
-        log(`✅ Cuentas Multi-Chain sincronizadas: EVM=${parts[1] || '-'} | SOL=${parts[2] || '-'}`);
+        if (typeof pfLoadSavedInputs === "function") {
+          pfLoadSavedInputs();
+          const pfPanel = document.getElementById("panelPortfolio");
+          if (pfPanel && pfPanel.classList.contains("active")) pfRefreshAll();
+        }
+        log(`Cuentas Multi-Chain sincronizadas: EVM=${parts[1] || '-'} | SOL=${parts[2] || '-'}`);
         if (parts[1] && parts[2]) {
           showToast({ title: "Direcciones Multi-Chain listas", message: "EVM (0x...) y Solana sincronizadas desde tu ESP32." });
         }
@@ -3015,8 +3131,406 @@
       log("📤 Mensaje Solana enviado al ESP32. Revisa y confirma en la pantalla OLED!");
     }
 
+    // =========================================================================
+    // PORTFOLIO WATCH-ONLY (BTC ZPUB + 6 REDES EVM + SOLANA + USD EN VIVO)
+    // 100% PURO JS — SOLO LECTURA (SIN LLAVES PRIVADAS)
+    // =========================================================================
+    function pfRipemd160(msg) {
+      const r1 = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15, 7,4,13,1,10,6,15,3,12,0,9,5,2,14,11,8, 3,10,14,4,9,15,8,1,2,7,0,6,13,11,5,12, 1,9,11,10,0,8,12,4,13,3,7,15,14,5,6,2, 4,0,5,9,7,12,2,10,14,1,3,8,11,6,15,13];
+      const r2 = [5,14,7,0,9,2,11,4,13,6,15,8,1,10,3,12, 6,11,3,7,0,13,5,10,14,15,8,12,4,9,1,2, 15,5,1,3,7,14,6,9,11,8,12,2,10,0,4,13, 8,6,4,1,3,11,15,0,5,12,2,13,9,7,10,14, 12,15,10,4,1,5,8,7,6,2,13,14,0,3,9,11];
+      const s1 = [11,14,15,12,5,8,7,9,11,13,14,15,6,7,9,8, 7,6,8,13,11,9,7,15,7,12,15,9,11,7,13,12, 11,13,6,7,14,9,13,15,14,8,13,6,5,12,7,5, 11,12,14,15,14,15,9,8,9,14,5,6,8,6,5,12, 9,15,5,11,6,8,13,12,5,12,13,14,11,8,5,6];
+      const s2 = [8,9,9,11,13,15,15,5,7,7,8,11,14,14,12,6, 9,13,15,7,12,8,9,11,7,7,12,7,6,15,13,11, 9,7,15,11,8,6,6,14,12,13,5,14,13,13,7,5, 15,5,8,11,14,14,6,14,6,9,12,9,12,5,15,8, 8,5,12,9,12,5,14,6,8,13,6,5,15,13,11,11];
+      const rotl = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
+      const f = (j, x, y, z) => j < 16 ? (x ^ y ^ z) : j < 32 ? ((x & y) | (~x & z)) : j < 48 ? ((x | ~y) ^ z) : j < 64 ? ((x & z) | (y & ~z)) : (x ^ (y | ~z));
+      const K1 = j => j < 16 ? 0 : j < 32 ? 0x5a827999 : j < 48 ? 0x6ed9eba1 : j < 64 ? 0x8f1bbcdc : 0xa953fd4e;
+      const K2 = j => j < 16 ? 0x50a28be6 : j < 32 ? 0x5c4dd124 : j < 48 ? 0x6d703ef3 : j < 64 ? 0x7a6d76e9 : 0;
+      const padLen = ((msg.length + 9 + 63) & ~63);
+      const buf = new Uint8Array(padLen);
+      buf.set(msg); buf[msg.length] = 0x80;
+      const dv = new DataView(buf.buffer);
+      const bitLen = msg.length * 8;
+      dv.setUint32(padLen - 8, bitLen >>> 0, true);
+      dv.setUint32(padLen - 4, Math.floor(bitLen / 0x100000000), true);
+      let h0 = 0x67452301, h1 = 0xefcdab89, h2 = 0x98badcfe, h3 = 0x10325476, h4 = 0xc3d2e1f0;
+      const X = new Uint32Array(16);
+      for (let off = 0; off < padLen; off += 64) {
+        for (let i = 0; i < 16; i++) X[i] = dv.getUint32(off + i * 4, true);
+        let a1 = h0, b1 = h1, c1 = h2, d1 = h3, e1 = h4;
+        let a2 = h0, b2 = h1, c2 = h2, d2 = h3, e2 = h4;
+        for (let j = 0; j < 80; j++) {
+          let t = (rotl((a1 + f(j, b1, c1, d1) + X[r1[j]] + K1(j)) >>> 0, s1[j]) + e1) >>> 0;
+          a1 = e1; e1 = d1; d1 = rotl(c1, 10); c1 = b1; b1 = t;
+          t = (rotl((a2 + f(79 - j, b2, c2, d2) + X[r2[j]] + K2(j)) >>> 0, s2[j]) + e2) >>> 0;
+          a2 = e2; e2 = d2; d2 = rotl(c2, 10); c2 = b2; b2 = t;
+        }
+        const t = (h1 + c1 + d2) >>> 0;
+        h1 = (h2 + d1 + e2) >>> 0; h2 = (h3 + e1 + a2) >>> 0;
+        h3 = (h4 + a1 + b2) >>> 0; h4 = (h0 + b1 + c2) >>> 0; h0 = t;
+      }
+      const out = new Uint8Array(20); const odv = new DataView(out.buffer);
+      [h0,h1,h2,h3,h4].forEach((v, i) => odv.setUint32(i * 4, v, true));
+      return out;
+    }
+
+    const PF_SECP_P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
+    const PF_SECP_GX = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n;
+    const PF_SECP_GY = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n;
+    const pfMod = (a, m = PF_SECP_P) => ((a % m) + m) % m;
+    function pfModPow(base, exp, m = PF_SECP_P) {
+      let res = 1n; base = pfMod(base, m);
+      while (exp > 0n) { if (exp & 1n) res = (res * base) % m; base = (base * base) % m; exp >>= 1n; }
+      return res;
+    }
+    function pfSecpAdd(P1, P2) {
+      if (!P1) return P2; if (!P2) return P1;
+      const [x1, y1] = P1, [x2, y2] = P2;
+      if (x1 === x2 && y1 !== y2) return null;
+      const lam = (x1 === x2)
+        ? pfMod(3n * x1 * x1 * pfModPow(2n * y1, PF_SECP_P - 2n))
+        : pfMod((y2 - y1) * pfModPow(x2 - x1, PF_SECP_P - 2n));
+      const x3 = pfMod(lam * lam - x1 - x2);
+      const y3 = pfMod(lam * (x1 - x3) - y1);
+      return [x3, y3];
+    }
+    function pfSecpMulG(k) {
+      let R = null, Q = [PF_SECP_GX, PF_SECP_GY];
+      while (k > 0n) { if (k & 1n) R = pfSecpAdd(R, Q); Q = pfSecpAdd(Q, Q); k >>= 1n; }
+      return R;
+    }
+    function pfSecpDecompress(pub33) {
+      let x = 0n;
+      for (let i = 1; i < 33; i++) x = (x << 8n) | BigInt(pub33[i]);
+      let y = pfModPow(pfMod(x * x * x + 7n), (PF_SECP_P + 1n) >> 2n);
+      if ((y & 1n) !== BigInt(pub33[0] & 1)) y = PF_SECP_P - y;
+      return [x, y];
+    }
+    function pfSecpCompress([x, y]) {
+      const out = new Uint8Array(33);
+      out[0] = (y & 1n) ? 3 : 2;
+      let t = x;
+      for (let i = 32; i >= 1; i--) { out[i] = Number(t & 0xffn); t >>= 8n; }
+      return out;
+    }
+    function pfToBech32Segwit(hash20) {
+      const CS = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+      const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+      const polymod = (vals) => {
+        let chk = 1;
+        for (const v of vals) {
+          const b = chk >> 25;
+          chk = ((chk & 0x1ffffff) << 5) ^ v;
+          for (let i = 0; i < 5; i++) if ((b >> i) & 1) chk ^= GEN[i];
+        }
+        return chk;
+      };
+      const data5 = [0];
+      let acc = 0, bits = 0;
+      for (const b of hash20) {
+        acc = (acc << 8) | b; bits += 8;
+        while (bits >= 5) { bits -= 5; data5.push((acc >> bits) & 31); }
+      }
+      if (bits > 0) data5.push((acc << (5 - bits)) & 31);
+      const hrp = "bc";
+      const exp = [...[...hrp].map(c => c.charCodeAt(0) >> 5), 0, ...[...hrp].map(c => c.charCodeAt(0) & 31)];
+      const pm = polymod([...exp, ...data5, 0,0,0,0,0,0]) ^ 1;
+      const chk = [0,1,2,3,4,5].map(i => (pm >> (5 * (5 - i))) & 31);
+      return hrp + "1" + [...data5, ...chk].map(d => CS[d]).join("");
+    }
+    async function pfCkdPub(pub33, chain32, index) {
+      const data = new Uint8Array(37);
+      data.set(pub33, 0);
+      new DataView(data.buffer).setUint32(33, index, false);
+      const key = await crypto.subtle.importKey("raw", chain32, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+      const I = new Uint8Array(await crypto.subtle.sign("HMAC", key, data));
+      let il = 0n;
+      for (let i = 0; i < 32; i++) il = (il << 8n) | BigInt(I[i]);
+      const pt = pfSecpAdd(pfSecpMulG(il), pfSecpDecompress(pub33));
+      return { pub: pfSecpCompress(pt), chain: I.slice(32) };
+    }
+    async function pfDeriveBtcAddresses(zpubStr, extCount = 12, chgCount = 6) {
+      const raw = mcB58Decode(zpubStr.trim());
+      if (raw.length !== 82) throw new Error("ZPUB inválido (longitud incorrecta)");
+      const chain = raw.slice(13, 45);
+      const pub = raw.slice(45, 78);
+      const out = { external: [], change: [] };
+      const extNode = await pfCkdPub(pub, chain, 0);
+      for (let i = 0; i < extCount; i++) {
+        const child = await pfCkdPub(extNode.pub, extNode.chain, i);
+        const h160 = pfRipemd160(mcSha256(child.pub));
+        out.external.push(pfToBech32Segwit(h160));
+      }
+      const chgNode = await pfCkdPub(pub, chain, 1);
+      for (let i = 0; i < chgCount; i++) {
+        const child = await pfCkdPub(chgNode.pub, chgNode.chain, i);
+        const h160 = pfRipemd160(mcSha256(child.pub));
+        out.change.push(pfToBech32Segwit(h160));
+      }
+      return out;
+    }
+
+    function pfFmtUsd(n) {
+      return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function pfLoadSavedInputs() {
+      const z = localStorage.getItem("sivar_watch_zpub") || "";
+      const e = localStorage.getItem("sivar_watch_evm") || "";
+      const s = localStorage.getItem("sivar_watch_sol") || "";
+      const iz = document.getElementById("pfInputZpub");
+      const ie = document.getElementById("pfInputEvm");
+      const is = document.getElementById("pfInputSol");
+      if (iz) iz.value = z;
+      if (ie) ie.value = e;
+      if (is) is.value = s;
+      // Pre-poblar también la pestaña Multi-Chain si no está conectada aún
+      if (e && !window._mcEvmAddr) {
+        window._mcEvmAddr = e;
+        const el = document.getElementById("mcEvmAddr");
+        if (el) el.textContent = e;
+      }
+      if (s && !window._mcSolAddr) {
+        window._mcSolAddr = s;
+        const el = document.getElementById("mcSolAddr");
+        if (el) el.textContent = s;
+      }
+      const det = document.getElementById("pfConfigDetails");
+      if (det && !z && !e && !s) det.open = true;
+    }
+
+    function pfSaveAndRefresh() {
+      const z = (document.getElementById("pfInputZpub")?.value || "").trim();
+      const e = (document.getElementById("pfInputEvm")?.value || "").trim();
+      const s = (document.getElementById("pfInputSol")?.value || "").trim();
+      if (z) localStorage.setItem("sivar_watch_zpub", z); else localStorage.removeItem("sivar_watch_zpub");
+      if (e) localStorage.setItem("sivar_watch_evm", e); else localStorage.removeItem("sivar_watch_evm");
+      if (s) localStorage.setItem("sivar_watch_sol", s); else localStorage.removeItem("sivar_watch_sol");
+      const det = document.getElementById("pfConfigDetails");
+      if (det) det.open = false;
+      pfRefreshAll();
+    }
+
+    function pfClearSaved() {
+      localStorage.removeItem("sivar_watch_zpub");
+      localStorage.removeItem("sivar_watch_evm");
+      localStorage.removeItem("sivar_watch_sol");
+      pfLoadSavedInputs();
+      document.getElementById("pfTotalUsd").textContent = "$0.00";
+      document.getElementById("pfSumBtcUsd").textContent = "$0.00";
+      document.getElementById("pfSumBtcAmt").textContent = "0.00000000 BTC";
+      document.getElementById("pfSumStableUsd").textContent = "$0.00";
+      document.getElementById("pfSumOtherUsd").textContent = "$0.00";
+      document.getElementById("pfBtcList").textContent = "Sin ZPUB configurado.";
+      document.getElementById("pfSolList").textContent = "Sin dirección Solana configurada.";
+      document.getElementById("pfEvmList").textContent = "Sin dirección EVM (0x...) configurada.";
+      document.getElementById("pfStatusLine").textContent = "Datos públicos locales borrados.";
+    }
+
+    async function pfSyncFromEsp32() {
+      if (!connMode) {
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por USB o Bluetooth en la pestaña Bitcoin (PSBT), abre AUTH 30s (mantén 1s el botón) y vuelve a pulsar 'Leer desde ESP32'.", icon: "USB", type: "warning" });
+        return;
+      }
+      await sendData("GET_ACCOUNTS\n");
+      document.getElementById("pfStatusLine").textContent = "Solicitando ZPUB, EVM y Solana al ESP32...";
+    }
+
+    async function pfFetchPrices() {
+      try {
+        const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,polygon-ecosystem-token,binancecoin&vs_currencies=usd");
+        if (r.ok) {
+          const j = await r.json();
+          if (j.bitcoin?.usd) {
+            return {
+              BTC: j.bitcoin.usd,
+              ETH: j.ethereum?.usd || 0,
+              SOL: j.solana?.usd || 0,
+              POL: j["polygon-ecosystem-token"]?.usd || 0,
+              BNB: j.binancecoin?.usd || 0
+            };
+          }
+        }
+      } catch (_) {}
+      // Fallback a Binance public ticker
+      const out = { BTC: 0, ETH: 0, SOL: 0, POL: 0, BNB: 0 };
+      const syms = [["BTC","BTCUSDT"],["ETH","ETHUSDT"],["SOL","SOLUSDT"],["POL","POLUSDT"],["BNB","BNBUSDT"]];
+      await Promise.all(syms.map(async ([k, pair]) => {
+        try {
+          const r = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${pair}`);
+          const j = await r.json();
+          out[k] = parseFloat(j.price) || 0;
+        } catch (_) {}
+      }));
+      return out;
+    }
+
+    let _pfAutoLoadedOnce = false;
+    function pfOnTabOpen() {
+      pfLoadSavedInputs();
+      if (!_pfAutoLoadedOnce) {
+        const hasAny = localStorage.getItem("sivar_watch_zpub") || localStorage.getItem("sivar_watch_evm") || localStorage.getItem("sivar_watch_sol");
+        if (hasAny) {
+          _pfAutoLoadedOnce = true;
+          pfRefreshAll();
+        }
+      }
+    }
+
+    async function pfRefreshAll() {
+      pfLoadSavedInputs();
+      const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
+      const evm  = (localStorage.getItem("sivar_watch_evm") || "").trim();
+      const sol  = (localStorage.getItem("sivar_watch_sol") || "").trim();
+      const statusEl = document.getElementById("pfStatusLine");
+      if (!zpub && !evm && !sol) {
+        statusEl.textContent = "Configura al menos una dirección pública abajo o pulsa 'Leer desde ESP32'.";
+        return;
+      }
+      statusEl.textContent = "Consultando precios y balances on-chain (Solo Lectura)...";
+
+      const prices = await pfFetchPrices();
+      document.getElementById("pfBtcPriceTag").textContent = prices.BTC ? `BTC ${pfFmtUsd(prices.BTC)}` : "";
+      document.getElementById("pfSolPriceTag").textContent = prices.SOL ? `SOL ${pfFmtUsd(prices.SOL)}` : "";
+      document.getElementById("pfEthPriceTag").textContent = prices.ETH ? `ETH ${pfFmtUsd(prices.ETH)}` : "";
+
+      let btcTotal = 0, btcUsd = 0, stableUsd = 0, otherUsd = 0;
+
+      // 1. BITCOIN (ZPUB -> mempool.space)
+      const btcPromise = (async () => {
+        const box = document.getElementById("pfBtcList");
+        if (!zpub) { box.textContent = "Sin ZPUB configurado."; return; }
+        box.textContent = "Escaneando direcciones SegWit desde ZPUB...";
+        try {
+          const addrs = await pfDeriveBtcAddresses(zpub, 12, 6);
+          const scanChain = async (list, label) => {
+            const found = [];
+            let emptyStreak = 0;
+            for (let i = 0; i < list.length; i++) {
+              const a = list[i];
+              const r = await fetch(`https://mempool.space/api/address/${a}`);
+              if (!r.ok) continue;
+              const j = await r.json();
+              const txCount = (j.chain_stats?.tx_count || 0) + (j.mempool_stats?.tx_count || 0);
+              const sats = (j.chain_stats?.funded_txo_sum || 0) - (j.chain_stats?.spent_txo_sum || 0)
+                         + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
+              if (sats > 0) found.push({ addr: a, sats, label: `${label}#${i}` });
+              if (txCount === 0) { emptyStreak++; if (emptyStreak >= 5) break; } else { emptyStreak = 0; }
+            }
+            return found;
+          };
+          const [extFound, chgFound] = await Promise.all([scanChain(addrs.external, "Ext"), scanChain(addrs.change, "Chg")]);
+          const allFound = [...extFound, ...chgFound];
+          const totalSats = allFound.reduce((acc, x) => acc + x.sats, 0);
+          btcTotal = totalSats / 1e8;
+          btcUsd = btcTotal * (prices.BTC || 0);
+          if (allFound.length === 0) {
+            box.innerHTML = `0.00000000 BTC ($0.00)<br><span style="color: var(--text-dim); font-size: 11px;">Primera dirección: ${addrs.external[0]}</span>`;
+          } else {
+            const rows = allFound.map(x =>
+              `<div style="display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+                <a href="https://mempool.space/address/${x.addr}" target="_blank" style="color:#93c5fd; text-decoration:none;">${x.label}: ${x.addr.slice(0,10)}...${x.addr.slice(-6)}</a>
+                <span style="color:#fff;">${(x.sats/1e8).toFixed(8)} BTC</span>
+              </div>`
+            ).join("");
+            box.innerHTML = `<div style="color:#fff; font-weight:700; margin-bottom:6px;">${btcTotal.toFixed(8)} BTC (${pfFmtUsd(btcUsd)})</div>${rows}`;
+          }
+        } catch (e) {
+          box.textContent = "Error escaneando ZPUB: " + e.message;
+        }
+      })();
+
+      // 2. SOLANA (Batched PublicNode)
+      const solPromise = (async () => {
+        const box = document.getElementById("pfSolList");
+        if (!sol) { box.textContent = "Sin dirección Solana configurada."; return; }
+        box.textContent = "Consultando Solana Mainnet...";
+        try {
+          const usdcAta = mcSolFindAta(sol, MC_SOL_MINTS.USDC.mint);
+          const usdtAta = mcSolFindAta(sol, MC_SOL_MINTS.USDT.mint);
+          const r = await fetch(MC_SOL_RPC, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify([
+              { jsonrpc: "2.0", id: 1, method: "getBalance", params: [sol, { commitment: "confirmed" }] },
+              { jsonrpc: "2.0", id: 2, method: "getAccountInfo", params: [usdcAta, { encoding: "jsonParsed" }] },
+              { jsonrpc: "2.0", id: 3, method: "getAccountInfo", params: [usdtAta, { encoding: "jsonParsed" }] }
+            ])
+          });
+          const arr = await r.json();
+          const byId = Object.fromEntries(arr.map(x => [x.id, x]));
+          const solAmt = (byId[1]?.result?.value || 0) / 1e9;
+          const usdcAmt = parseFloat(byId[2]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0") || 0;
+          const usdtAmt = parseFloat(byId[3]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0") || 0;
+          const solVal = solAmt * (prices.SOL || 0);
+          otherUsd += solVal;
+          stableUsd += usdcAmt + usdtAmt;
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>SOL</span><span style="color:#fff;">${solAmt.toFixed(4)} (${pfFmtUsd(solVal)})</span></div>
+            <div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span>USDC (SPL)</span><span style="color:#10b981;">${usdcAmt.toFixed(2)} (${pfFmtUsd(usdcAmt)})</span></div>
+            <div style="display:flex; justify-content:space-between; padding:3px 0;"><span>USDT (SPL)</span><span style="color:#10b981;">${usdtAmt.toFixed(2)} (${pfFmtUsd(usdtAmt)})</span></div>
+            <div style="margin-top:6px; font-size:11px;"><a href="https://solscan.io/account/${sol}" target="_blank" style="color:#c4b5fd; text-decoration:underline;">Ver en Solscan</a></div>
+          `;
+        } catch (e) {
+          box.textContent = "Error consultando Solana: " + e.message;
+        }
+      })();
+
+      // 3. EVM (6 redes en paralelo)
+      const evmPromise = (async () => {
+        const box = document.getElementById("pfEvmList");
+        if (!evm || !/^0x[0-9a-fA-F]{40}$/.test(evm)) { box.textContent = "Sin dirección EVM (0x...) configurada."; return; }
+        box.textContent = "Consultando 6 redes EVM en paralelo...";
+        const addrPad = evm.replace(/^0x/i, "").toLowerCase().padStart(64, "0");
+        const balCall = "0x70a08231" + addrPad;
+        const rows = [];
+        await Promise.all(Object.entries(MC_EVM_CHAINS).map(async ([cid, cfg]) => {
+          try {
+            const r = await fetch(cfg.rpc, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify([
+                { jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [evm, "latest"] },
+                { jsonrpc: "2.0", id: 2, method: "eth_call", params: [{ to: cfg.usdc[0], data: balCall }, "latest"] },
+                { jsonrpc: "2.0", id: 3, method: "eth_call", params: [{ to: cfg.usdt[0], data: balCall }, "latest"] }
+              ])
+            });
+            const arr = await r.json();
+            const byId = Object.fromEntries(arr.map(x => [x.id, x]));
+            const natAmt  = parseFloat(mcFormatUnits(byId[1]?.result, 18, 6)) || 0;
+            const usdcAmt = parseFloat(mcFormatUnits(byId[2]?.result, cfg.usdc[1], 4)) || 0;
+            const usdtAmt = parseFloat(mcFormatUnits(byId[3]?.result, cfg.usdt[1], 4)) || 0;
+            const natUsd  = natAmt * (prices[cfg.native] || 0);
+            otherUsd += natUsd;
+            stableUsd += usdcAmt + usdtAmt;
+            if (natAmt > 0.000001 || usdcAmt > 0.001 || usdtAmt > 0.001) {
+              const parts = [];
+              if (natAmt > 0.000001) parts.push(`${natAmt.toFixed(5)} ${cfg.native} (${pfFmtUsd(natUsd)})`);
+              if (usdcAmt > 0.001) parts.push(`${usdcAmt.toFixed(2)} USDC`);
+              if (usdtAmt > 0.001) parts.push(`${usdtAmt.toFixed(2)} USDT`);
+              const expAddr = cfg.explorer.replace("/tx/", "/address/") + evm;
+              rows.push(`<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+                <a href="${expAddr}" target="_blank" style="color:#60a5fa; text-decoration:none; font-weight:700;">${cfg.name}</a>
+                <span style="color:#fff;">${parts.join("  |  ")}</span>
+              </div>`);
+            }
+          } catch (_) {}
+        }));
+        box.innerHTML = rows.length ? rows.join("") : "Sin saldos mayores a $0.00 en las 6 redes EVM.";
+      })();
+
+      await Promise.all([btcPromise, solPromise, evmPromise]);
+
+      const grandTotal = btcUsd + stableUsd + otherUsd;
+      document.getElementById("pfTotalUsd").textContent = pfFmtUsd(grandTotal);
+      document.getElementById("pfSumBtcUsd").textContent = pfFmtUsd(btcUsd);
+      document.getElementById("pfSumBtcAmt").textContent = `${btcTotal.toFixed(8)} BTC`;
+      document.getElementById("pfSumStableUsd").textContent = pfFmtUsd(stableUsd);
+      document.getElementById("pfSumOtherUsd").textContent = pfFmtUsd(otherUsd);
+      statusEl.textContent = `Actualizado ${new Date().toLocaleTimeString()} · Solo Lectura (sin llaves privadas).`;
+    }
+
+    pfLoadSavedInputs();
     // Restaurar pestaña activa guardada en localStorage
-    const savedTab = localStorage.getItem('sivar_suite_active_tab') || 'sign';
+    const savedTab = localStorage.getItem('sivar_suite_active_tab') || 'portfolio';
     switchSuiteTab(savedTab, false);
   </script>
 </body>
