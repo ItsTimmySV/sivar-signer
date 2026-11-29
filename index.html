@@ -1537,6 +1537,10 @@
     }
 
     /* MODALES / MOBILE BOTTOM SHEETS */
+    body.pf-modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
     .pf-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1547,6 +1551,7 @@
       justify-content: center;
       z-index: 9500;
       padding: 16px;
+      overscroll-behavior: contain;
     }
     .pf-modal-backdrop.open { display: flex; }
     .pf-modal-card {
@@ -1562,6 +1567,8 @@
       gap: 14px;
       max-height: 90vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .pf-modal-header {
       display: flex;
@@ -1681,14 +1688,19 @@
     .pf-picker-menu {
       display: none;
       flex-direction: column;
-      margin-top: 6px;
-      background: #080b12;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: #0b0f19;
+      border: 1px solid rgba(56, 189, 248, 0.25);
       border-radius: 14px;
       overflow: hidden;
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      overscroll-behavior: contain;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.88);
     }
     .pf-picker-menu.open { display: flex; }
     .pf-picker-item {
@@ -4301,14 +4313,20 @@
     // =========================================================================
     // MODALES UNIFICADOS: RECIBIR (QR) Y ENVIAR (BTC / SOLANA / EVM)
     // =========================================================================
+    function pfUpdateBodyScrollLock() {
+      const anyOpen = !!document.querySelector(".pf-modal-backdrop.open, .sivar-modal-overlay.show");
+      document.body.classList.toggle("pf-modal-open", anyOpen);
+    }
     let _pfRecActiveTab = "btc";
     let _pfRecCurrentAddr = "";
     function pfOpenReceiveModal() {
       document.getElementById("pfReceiveModal").classList.add("open");
+      pfUpdateBodyScrollLock();
       pfSelectReceiveTab("btc");
     }
     function pfCloseReceiveModal() {
       document.getElementById("pfReceiveModal").classList.remove("open");
+      pfUpdateBodyScrollLock();
     }
     async function pfSelectReceiveTab(tab) {
       _pfRecActiveTab = tab;
@@ -4377,10 +4395,12 @@
     function pfOpenSettingsModal(tab = "hw") {
       pfLoadSavedInputs();
       document.getElementById("pfSettingsModal").classList.add("open");
+      pfUpdateBodyScrollLock();
       pfSelectSettingsTab(tab);
     }
     function pfCloseSettingsModal() {
       document.getElementById("pfSettingsModal").classList.remove("open");
+      pfUpdateBodyScrollLock();
     }
     function pfSelectSettingsTab(tab) {
       document.querySelectorAll(".pf-seg-tab[data-set]").forEach(b => b.classList.toggle("active", b.dataset.set === tab));
@@ -4498,11 +4518,22 @@
         feeWrap.style.display = "none";
       }
       document.getElementById("pfSendModal").classList.add("open");
+      pfUpdateBodyScrollLock();
     }
     function pfCloseSendModal() {
       window._pfModalTxActive = null;
       document.getElementById("pfSendModal").classList.remove("open");
+      pfUpdateBodyScrollLock();
     }
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("pfSendAssetPickerWrap");
+      const menu = document.getElementById("pfSendPickerMenu");
+      const trig = document.getElementById("pfSendPickerTrigger");
+      if (wrap && menu && menu.classList.contains("open") && !wrap.contains(e.target)) {
+        menu.classList.remove("open");
+        if (trig) trig.classList.remove("open");
+      }
+    });
     async function pfLoadBtcFeeRates() {
       try {
         const r = await fetch("https://mempool.space/api/v1/fees/recommended");
