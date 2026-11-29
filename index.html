@@ -1209,17 +1209,64 @@
     }
     .hw-status-pill {
       cursor: pointer;
-      padding: 6px 11px !important;
-      font-size: 11px !important;
-      border-radius: 999px !important;
+      width: 34px !important;
+      height: 34px !important;
+      padding: 0 !important;
+      border-radius: 10px !important;
       background: rgba(255, 255, 255, 0.04) !important;
       border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .hw-status-pill:hover {
       background: rgba(255, 255, 255, 0.08) !important;
       border-color: rgba(255, 255, 255, 0.18) !important;
     }
+    .hw-status-pill .pulse-dot {
+      width: 9px !important;
+      height: 9px !important;
+      margin: 0 !important;
+      background: #475569 !important;
+      box-shadow: none !important;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hw-status-pill.connected .pulse-dot {
+      background: #10b981 !important;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.85) !important;
+    }
+    #connText { display: none !important; }
+    .pf-total-usd {
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s ease;
+    }
+    .pf-total-usd:active { opacity: 0.7; }
+    /* PULL-TO-REFRESH NATIVO */
+    .pf-ptr-bar {
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #94a3b8;
+      transition: height 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pf-ptr-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: pfSpin 0.7s linear infinite;
+      display: none;
+    }
+    .pf-ptr-bar.loading .pf-ptr-spinner { display: inline-block; }
+    @keyframes pfSpin { to { transform: rotate(360deg); } }
     .icon-nav-btn {
       width: 34px;
       height: 34px;
@@ -1812,17 +1859,17 @@
 
     <!-- ================= PANTALLA PRINCIPAL: WALLET / PORTFOLIO ================= -->
     <section id="panelPortfolio" class="tab-panel active">
+      <div id="pfPtrBar" class="pf-ptr-bar">
+        <span class="pf-ptr-spinner"></span>
+        <span id="pfPtrText"></span>
+      </div>
       <div class="pf-wallet-canvas">
         <div class="pf-hero-clean">
           <div>
             <div class="pf-balance-label" data-i18n="totalBalance">Saldo total</div>
-            <div id="pfTotalUsd" class="pf-total-usd">$0.00</div>
+            <div id="pfTotalUsd" class="pf-total-usd" onclick="pfToggleHideBalance()" title="Toca para ocultar o mostrar saldo">$0.00</div>
             <div class="pf-meta-row">
-              <span id="pfStatusLine" data-i18n="watchOnlySub">Solo lectura · Tus llaves no salen del ESP32</span>
-              <button type="button" class="pf-refresh-link" onclick="pfRefreshAll()">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-                <span data-i18n="refresh">Actualizar</span>
-              </button>
+              <span id="pfStatusLine" data-i18n="watchOnlySub" onclick="pfRefreshAll()" style="cursor: pointer;" title="Toca o desliza hacia abajo para actualizar">Solo lectura · Tus llaves no salen del ESP32</span>
             </div>
           </div>
 
@@ -4124,6 +4171,20 @@
 
     let _pfLastAssets = [];
     let _pfBtcUtxos = [];
+    let _pfLastGrandTotal = 0;
+    let _pfHideBalances = localStorage.getItem("sivar_hide_bal") === "1";
+
+    function pfToggleHideBalance() {
+      _pfHideBalances = !_pfHideBalances;
+      localStorage.setItem("sivar_hide_bal", _pfHideBalances ? "1" : "0");
+      pfRenderTotalUsd();
+      pfRenderAssets();
+    }
+    function pfRenderTotalUsd() {
+      const el = document.getElementById("pfTotalUsd");
+      if (!el) return;
+      el.textContent = _pfHideBalances ? "••••••" : pfFmtUsd(_pfLastGrandTotal);
+    }
 
     function pfQuickSend(type, chainId, assetSym) {
       const asset = _pfLastAssets.find(a => a.type === type && a.symbol === assetSym && String(a.chainId || "") === String(chainId || ""));
@@ -4741,9 +4802,10 @@
           ? `<span class="pf-net-badge">${PF_NET_BADGES[a.network]}</span>`
           : "";
         const priceStr = a.price ? `${pfFmtUsd(a.price)}` : "—";
-        const amtStr = `${a.amount.toFixed(a.decimalsShow)} ${a.symbol}`;
+        const amtStr = _pfHideBalances ? `•••• ${a.symbol}` : `${a.amount.toFixed(a.decimalsShow)} ${a.symbol}`;
+        const usdStr = _pfHideBalances ? "••••" : pfFmtUsd(a.usd);
         let extraUtxo = "";
-        if (a.type === "btc" && _pfBtcUtxos.length > 0) {
+        if (a.type === "btc" && _pfBtcUtxos.length > 0 && !_pfHideBalances) {
           const uRows = _pfBtcUtxos.map(x =>
             `<div style="display:flex; justify-content:space-between; gap:8px;">
               <a href="https://mempool.space/address/${x.addr}" target="_blank" onclick="event.stopPropagation()" style="color:#60a5fa; text-decoration:none;">${x.label} · ${x.addr.slice(0,10)}...${x.addr.slice(-6)}</a>
@@ -4770,7 +4832,7 @@
               </div>
               <div class="pf-asset-right">
                 <div class="pf-asset-values">
-                  <div class="pf-asset-usd">${pfFmtUsd(a.usd)}</div>
+                  <div class="pf-asset-usd">${usdStr}</div>
                   <div class="pf-asset-amt">${amtStr}</div>
                 </div>
                 <svg class="pf-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
@@ -4982,8 +5044,9 @@
       await Promise.all([btcPromise, solPromise, evmPromise]);
 
       _pfLastAssets = assets;
-      const grandTotal = btcUsd + stableUsd + solUsd + evmNatUsd;
-      document.getElementById("pfTotalUsd").textContent = pfFmtUsd(grandTotal);
+      _pfLastGrandTotal = btcUsd + stableUsd + solUsd + evmNatUsd;
+      const grandTotal = _pfLastGrandTotal;
+      pfRenderTotalUsd();
 
       const pct = (v) => grandTotal > 0 ? Math.round((v / grandTotal) * 100) : 0;
       const pBtc = grandTotal > 0 ? (btcUsd / grandTotal) * 100 : 0;
@@ -5118,8 +5181,58 @@
       pfApplyLang(_pfLang === "es" ? "en" : "es");
     }
 
+    // PULL-TO-REFRESH NATIVO (TOUCH)
+    (function initPullToRefresh() {
+      let startY = 0, pulling = false, triggered = false;
+      const bar = document.getElementById("pfPtrBar");
+      const txt = document.getElementById("pfPtrText");
+      if (!bar || !txt) return;
+      document.addEventListener("touchstart", (e) => {
+        if (document.body.classList.contains("pf-modal-open")) return;
+        const pfPanel = document.getElementById("panelPortfolio");
+        if (!pfPanel || !pfPanel.classList.contains("active")) return;
+        if (window.scrollY <= 0 && e.touches.length === 1) {
+          startY = e.touches[0].clientY;
+          pulling = true;
+          triggered = false;
+        }
+      }, { passive: true });
+      document.addEventListener("touchmove", (e) => {
+        if (!pulling) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy > 8 && window.scrollY <= 0) {
+          const h = Math.min(54, dy * 0.45);
+          bar.style.transition = "none";
+          bar.style.height = h + "px";
+          triggered = dy >= 78;
+          txt.textContent = triggered
+            ? (_pfLang === "en" ? "Release to refresh" : "Suelta para actualizar")
+            : (_pfLang === "en" ? "Pull to refresh" : "Desliza para actualizar");
+        } else if (dy <= 0) {
+          pulling = false;
+          bar.style.height = "0px";
+        }
+      }, { passive: true });
+      document.addEventListener("touchend", async () => {
+        if (!pulling) return;
+        pulling = false;
+        bar.style.transition = "height 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+        if (triggered) {
+          bar.classList.add("loading");
+          bar.style.height = "42px";
+          txt.textContent = _pfLang === "en" ? "Refreshing balances..." : "Actualizando balances...";
+          try { await pfRefreshAll(); } catch (_) {}
+          bar.classList.remove("loading");
+          bar.style.height = "0px";
+        } else {
+          bar.style.height = "0px";
+        }
+      });
+    })();
+
     pfLoadSavedInputs();
     pfApplyLang(_pfLang);
+    pfRenderTotalUsd();
     // Iniciar siempre en la vista limpia de Portfolio (sin tabs superiores)
     switchSuiteTab('portfolio', false);
   </script>
