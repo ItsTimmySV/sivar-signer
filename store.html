@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sivar Cold — Hardware Wallet</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <style>
+    :root {
+      --bg: #06080d;
+      --surface: #0c1018;
+      --surface-2: #121826;
+      --border: rgba(255, 255, 255, 0.08);
+      --blue: #0052FF;
+      --blue-glow: rgba(0, 82, 255, 0.28);
+      --text: #f8fafc;
+      --muted: #8b95a7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px 72px;
+    }
+
+    /* NAV */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 8, 13, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px var(--blue-glow);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 28px var(--blue-glow);
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* HERO */
+    .hero {
+      padding: 48px 0 36px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 82, 255, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 490px;
+      margin-bottom: 24px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* HARDWARE ILLUSTRATION CARD */
+    .hw-stage {
+      background: radial-gradient(circle at 50% 35%, rgba(0, 82, 255, 0.22), rgba(12, 16, 24, 0.96) 72%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hw-caption {
+      font-size: 11.5px;
+      font-family: var(--mono);
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+    }
+
+    /* SPECS STRIP */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0 42px;
+    }
+
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .spec-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      font-family: var(--mono);
+      margin-bottom: 4px;
+    }
+
+    .spec-lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* SECTION HEAD */
+    .sec-head {
+      margin-bottom: 18px;
+    }
+
+    .sec-head h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sec-head p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* PRODUCTS */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+
+    .prod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .prod-card.featured {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(180deg, rgba(0, 82, 255, 0.09) 0%, var(--surface) 45%);
+    }
+
+    .prod-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prod-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0, 82, 255, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      white-space: nowrap;
+    }
+
+    .prod-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .prod-price {
+      font-size: 26px;
+      font-weight: 800;
+      font-family: var(--mono);
+      color: #fff;
+    }
+
+    .prod-price span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .feat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+      flex: 1;
+    }
+
+    .feat-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* SECURITY GRID */
+    .sec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(0, 82, 255, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .info-card h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .info-card p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* PREORDER MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 9, 0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-bg.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #0c1018;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(20px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-bg.open .modal-box {
+      transform: translateY(0);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .demo-banner {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 28px;
+      }
+      .specs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .products, .sec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="https://sivarexchange.com" class="brand" target="_blank" rel="noopener">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+            <path d="M41.5 19.5C41.5 14.8 37.2 11.5 31.8 11.5C26.1 11.5 22 14.9 22 19.8C22 24.4 25.5 27.1 32 28.8C38.8 30.6 43.2 33.8 43.2 40.2C43.2 46.5 38 51.5 30.8 51.5C24.2 51.5 19.5 47.4 19.5 41.5" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+            <circle cx="32" cy="31.5" r="3.8" fill="#fff"/>
+          </svg>
+        </div>
+        <span>Sivar Cold</span>
+      </a>
+      <div class="nav-actions">
+        <button type="button" id="langBtn" class="btn-ghost" onclick="toggleLang()">EN</button>
+        <a href="#models" class="btn-ghost" data-i18n="navOrder">Ver modelos</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span data-i18n="badge">Preventa · Diseñada en El Salvador</span>
+        </div>
+        <h1 data-i18n="heroTitle">Tu bóveda fría sin custodia. En tu mano.</h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          Firma transacciones de Bitcoin, Solana y redes EVM físicamente en tu dispositivo Sivar Cold por Bluetooth BLE o USB-C. Tus llaves privadas jamás tocan internet.
+        </p>
+        <div class="hero-ctas">
+          <a href="#models" class="btn-primary" data-i18n="ctaExplore">Elegir mi Sivar Cold</a>
+          <a href="https://sivarexchange.com" target="_blank" rel="noopener" class="btn-ghost" style="padding: 12px 16px;" data-i18n="ctaSite">Ir a Sivar Exchange</a>
+        </div>
+      </div>
+
+      <div class="hw-stage">
+        <svg width="210" height="230" viewBox="0 0 210 230" fill="none" aria-label="Sivar Cold Hardware Wallet">
+          <rect x="35" y="12" width="140" height="206" rx="22" fill="#0d1320" stroke="rgba(148,163,184,0.32)" stroke-width="2"/>
+          <rect x="47" y="28" width="116" height="82" rx="10" fill="#04070d" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
+          <text x="105" y="51" text-anchor="middle" fill="#60a5fa" font-family="monospace" font-size="10" font-weight="700">SIVAR COLD</text>
+          <line x1="60" y1="60" x2="150" y2="60" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <text x="105" y="77" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="700">SIGN 0.025 BTC</text>
+          <text x="105" y="94" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="9">bc1q...9x4k · OK</text>
+          <circle cx="105" cy="156" r="22" fill="#11192a" stroke="rgba(56,189,248,0.4)" stroke-width="2"/>
+          <circle cx="105" cy="156" r="10" fill="#0052FF"/>
+          <rect x="86" y="208" width="38" height="5" rx="2.5" fill="rgba(148,163,184,0.35)"/>
+        </svg>
+        <div class="hw-caption">ANTI-BLIND-SIGNING · PBKDF2 600K</div>
+      </div>
+    </section>
+
+    <section class="specs-grid">
+      <div class="spec-card">
+        <div class="spec-val">600,000</div>
+        <div class="spec-lbl" data-i18n="spec1">Iteraciones PBKDF2-HMAC-SHA256</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-val">BTC · SOL · EVM</div>
+        <div class="spec-lbl" data-i18n="spec2">8 redes en un solo dispositivo</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-val">BLE + USB-C</div>
+        <div class="spec-lbl" data-i18n="spec3">Compatible con app Android y Web</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-val">100% Offline</div>
+        <div class="spec-lbl" data-i18n="spec4">Llaves privadas nunca salen del chip</div>
+      </div>
+    </section>
+
+    <section id="models">
+      <div class="sec-head">
+        <h2 data-i18n="modelsTitle">Ediciones Sivar Cold</h2>
+        <p data-i18n="modelsSub">Precios de referencia en preventa. Selecciona tu modelo para reservar o consultar disponibilidad.</p>
+      </div>
+
+      <div class="products">
+        <div class="prod-card">
+          <div class="prod-top">
+            <div>
+              <div class="prod-name">Sivar Cold Classic</div>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 2px;" data-i18n="m1Sub">Pantalla OLED · Compacta</div>
+            </div>
+            <span class="prod-tag" data-i18n="preorderTag">Preventa</span>
+          </div>
+          <div class="prod-price">$59 <span>USD</span></div>
+          <ul class="feat-list">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m1f1">Pantalla OLED de alto contraste</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m1f2">Bluetooth LE exclusivo + USB-C</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m1f3">PIN físico + Passphrase BIP-39</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m1f4">Bitcoin PSBT, Solana SPL y 6 redes EVM</span></li>
+          </ul>
+          <button type="button" class="btn-primary" style="width: 100%;" onclick="openReserve('Sivar Cold Classic ($59 USD)')" data-i18n="reserveBtn">Reservar dispositivo</button>
+        </div>
+
+        <div class="prod-card featured">
+          <div class="prod-top">
+            <div>
+              <div class="prod-name">Sivar Cold Display</div>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 2px;" data-i18n="m2Sub">Pantalla TFT a Color · Batería</div>
+            </div>
+            <span class="prod-tag" data-i18n="featuredTag">Recomendado</span>
+          </div>
+          <div class="prod-price">$79 <span>USD</span></div>
+          <ul class="feat-list">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m2f1">Pantalla IPS TFT a color de alta nitidez</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m2f2">Carcasa ergonómica con botones físicos duales</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m2f3">Códigos QR de recepción en pantalla</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="m2f4">Bluetooth LE + USB-C + Anti-Blind-Signing</span></li>
+          </ul>
+          <button type="button" class="btn-primary" style="width: 100%;" onclick="openReserve('Sivar Cold Display ($79 USD)')" data-i18n="reserveBtn">Reservar dispositivo</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2 data-i18n="secTitle">Seguridad diseñada desde cero</h2>
+      </div>
+      <div class="sec-grid">
+        <div class="info-card">
+          <div class="info-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3 data-i18n="s1t">Sin custodia real</h3>
+          <p data-i18n="s1d">Tu frase semilla BIP-39 se genera y cifra dentro del hardware con AES-256 + PBKDF2 de 600,000 rondas.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 data-i18n="s2t">Cero Blind Signing</h3>
+          <p data-i18n="s2d">Cada transacción muestra en pantalla el monto exacto, comisión y dirección destino antes de confirmar con tu PIN.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
+          </div>
+          <h3 data-i18n="s3t">App Companion Android</h3>
+          <p data-i18n="s3d">Consulta saldos Watch-Only, historial y envía transacciones conectando tu dispositivo por Bluetooth BLE en segundos.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Sivar Cold Hardware · El Salvador</div>
+      <div style="margin-top: 6px;">
+        <a href="privacy.html" style="color: #60a5fa; text-decoration: none;">Privacy Policy</a>
+        &nbsp;·&nbsp;
+        <a href="https://sivarexchange.com" target="_blank" rel="noopener" style="color: #60a5fa; text-decoration: none;">sivarexchange.com</a>
+      </div>
+    </footer>
+  </main>
+
+  <div id="reserveModal" class="modal-bg" onclick="if(event.target===this) closeReserve()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="font-size: 16px; font-weight: 800; color: #fff;" id="resModelTitle">Sivar Cold</div>
+        <button type="button" class="close-btn" onclick="closeReserve()">×</button>
+      </div>
+      <div class="demo-banner" data-i18n="demoNote">
+        Tienda en fase de preventa inicial. Para confirmar disponibilidad, envío en El Salvador o internacional y métodos de pago (BTC / USDT / tarjeta), contáctanos directamente.
+      </div>
+      <a href="https://sivarexchange.com" target="_blank" rel="noopener" class="btn-primary" style="width: 100%;" data-i18n="contactBtn">Contactar en sivarexchange.com</a>
+      <button type="button" class="btn-ghost" style="width: 100%; padding: 10px;" onclick="closeReserve()" data-i18n="closeBtn">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    let lang = (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
+    const I18N = {
+      es: {
+        navOrder: "Ver modelos",
+        badge: "Preventa · Diseñada en El Salvador",
+        heroTitle: "Tu bóveda fría sin custodia. En tu mano.",
+        heroSub: "Firma transacciones de Bitcoin, Solana y redes EVM físicamente en tu dispositivo Sivar Cold por Bluetooth BLE o USB-C. Tus llaves privadas jamás tocan internet.",
+        ctaExplore: "Elegir mi Sivar Cold",
+        ctaSite: "Ir a Sivar Exchange",
+        spec1: "Iteraciones PBKDF2-HMAC-SHA256",
+        spec2: "8 redes en un solo dispositivo",
+        spec3: "Compatible con app Android y Web",
+        spec4: "Llaves privadas nunca salen del chip",
+        modelsTitle: "Ediciones Sivar Cold",
+        modelsSub: "Precios de referencia en preventa. Selecciona tu modelo para reservar o consultar disponibilidad.",
+        preorderTag: "Preventa",
+        featuredTag: "Recomendado",
+        m1Sub: "Pantalla OLED · Compacta",
+        m2Sub: "Pantalla TFT a Color · Batería",
+        m1f1: "Pantalla OLED de alto contraste",
+        m1f2: "Bluetooth LE exclusivo + USB-C",
+        m1f3: "PIN físico + Passphrase BIP-39",
+        m1f4: "Bitcoin PSBT, Solana SPL y 6 redes EVM",
+        m2f1: "Pantalla IPS TFT a color de alta nitidez",
+        m2f2: "Carcasa ergonómica con botones físicos duales",
+        m2f3: "Códigos QR de recepción en pantalla",
+        m2f4: "Bluetooth LE + USB-C + Anti-Blind-Signing",
+        reserveBtn: "Reservar dispositivo",
+        secTitle: "Seguridad diseñada desde cero",
+        s1t: "Sin custodia real",
+        s1d: "Tu frase semilla BIP-39 se genera y cifra dentro del hardware con AES-256 + PBKDF2 de 600,000 rondas.",
+        s2t: "Cero Blind Signing",
+        s2d: "Cada transacción muestra en pantalla el monto exacto, comisión y dirección destino antes de confirmar con tu PIN.",
+        s3t: "App Companion Android",
+        s3d: "Consulta saldos Watch-Only, historial y envía transacciones conectando tu dispositivo por Bluetooth BLE en segundos.",
+        demoNote: "Tienda en fase de preventa inicial. Para confirmar disponibilidad, envío en El Salvador o internacional y métodos de pago (BTC / USDT / tarjeta), contáctanos directamente.",
+        contactBtn: "Contactar en sivarexchange.com",
+        closeBtn: "Cerrar"
+      },
+      en: {
+        navOrder: "Models",
+        badge: "Pre-order · Designed in El Salvador",
+        heroTitle: "Your non-custodial cold vault. In your hand.",
+        heroSub: "Physically sign Bitcoin, Solana, and EVM transactions on your Sivar Cold hardware device over Bluetooth LE or USB-C. Your private keys never touch the internet.",
+        ctaExplore: "Choose my Sivar Cold",
+        ctaSite: "Visit Sivar Exchange",
+        spec1: "PBKDF2-HMAC-SHA256 iterations",
+        spec2: "8 networks on one device",
+        spec3: "Works with Android & Web app",
+        spec4: "Private keys never leave the chip",
+        modelsTitle: "Sivar Cold Editions",
+        modelsSub: "Reference pre-order pricing. Select your model to reserve or check availability.",
+        preorderTag: "Pre-order",
+        featuredTag: "Recommended",
+        m1Sub: "OLED Display · Compact",
+        m2Sub: "Color TFT Display · Battery",
+        m1f1: "High-contrast OLED display",
+        m1f2: "Dedicated Bluetooth LE + USB-C",
+        m1f3: "Physical PIN + BIP-39 Passphrase",
+        m1f4: "Bitcoin PSBT, Solana SPL & 6 EVM chains",
+        m2f1: "Sharp color IPS TFT screen",
+        m2f2: "Ergonomic enclosure with dual tactile buttons",
+        m2f3: "On-screen receive QR codes",
+        m2f4: "Bluetooth LE + USB-C + Anti-Blind-Signing",
+        reserveBtn: "Reserve device",
+        secTitle: "Security built from the ground up",
+        s1t: "True self-custody",
+        s1d: "Your BIP-39 seed is generated and encrypted inside the hardware using AES-256 + 600,000 PBKDF2 rounds.",
+        s2t: "Zero Blind Signing",
+        s2d: "Every transaction displays the exact amount, fee, and destination address on screen before PIN confirmation.",
+        s3t: "Android Companion App",
+        s3d: "Track Watch-Only balances, history, and sign transactions over Bluetooth LE in seconds.",
+        demoNote: "Initial pre-order showcase. To confirm stock, El Salvador or international shipping, and payment methods (BTC / USDT / card), contact us directly.",
+        contactBtn: "Contact at sivarexchange.com",
+        closeBtn: "Close"
+      }
+    };
+
+    function applyLang() {
+      const dict = I18N[lang] || I18N.es;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById("langBtn").textContent = lang === "es" ? "EN" : "ES";
+    }
+
+    function toggleLang() {
+      lang = lang === "es" ? "en" : "es";
+      applyLang();
+    }
+
+    function openReserve(name) {
+      document.getElementById("resModelTitle").textContent = name;
+      document.getElementById("reserveModal").classList.add("open");
+    }
+
+    function closeReserve() {
+      document.getElementById("reserveModal").classList.remove("open");
+    }
+
+    applyLang();
+  </script>
+</body>
+</html>
