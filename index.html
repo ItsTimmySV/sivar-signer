@@ -3320,18 +3320,16 @@
 
       <!-- Formulario custom SPL / ERC-20 -->
       <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-        <div>
+        <div style="position:relative;">
           <label id="pfAddTokNetLbl" style="font-size:11.5px; color:#94a3b8; font-weight:600; display:block; margin-bottom:4px;">Red</label>
-          <select id="pfCustomTokNet" onchange="pfOnCustomTokNetChange()"
-            style="width:100%; background:#06080d; border:1px solid rgba(255,255,255,0.12); color:#fff; border-radius:10px; padding:10px 12px; font-size:12.5px; outline:none;">
-            <option value="sol">Solana (SPL)</option>
-            <option value="1">Ethereum (ERC-20)</option>
-            <option value="8453">Base (ERC-20)</option>
-            <option value="42161">Arbitrum (ERC-20)</option>
-            <option value="137">Polygon (ERC-20)</option>
-            <option value="10">Optimism (ERC-20)</option>
-            <option value="56">BNB Smart Chain (ERC-20)</option>
-          </select>
+          <input type="hidden" id="pfCustomTokNet" value="sol">
+          <button type="button" id="pfNetPickerBtn" onclick="pfToggleNetPicker(event)"
+            style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; background:#06080d; border:1px solid rgba(255,255,255,0.12); color:#fff; border-radius:11px; padding:9px 12px; font-size:13px; cursor:pointer; transition:border-color 0.15s;">
+            <span id="pfNetPickerSelected" style="display:flex; align-items:center; gap:9px; min-width:0;"></span>
+            <svg id="pfNetPickerChev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; transition:transform 0.18s;"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="pfNetPickerMenu"
+            style="display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:40; background:#0c111d; border:1px solid rgba(255,255,255,0.14); border-radius:12px; padding:6px; box-shadow:0 16px 38px rgba(0,0,0,0.72); max-height:240px; overflow-y:auto;"></div>
         </div>
         <div>
           <label id="pfAddTokMintLbl" style="font-size:11.5px; color:#94a3b8; font-weight:600; display:block; margin-bottom:4px;">Contrato / Mint Address</label>
@@ -6439,7 +6437,7 @@
         </div>`;
     }
 
-    let _pfNetFilter = "ALL";
+    let _pfNetFilter = localStorage.getItem("sivar_pf_net_filter") || "ALL";
     const PF_NET_ORDER = {
       "Bitcoin": 1, "Solana": 2, "Ethereum": 3, "Base": 4,
       "Arbitrum": 5, "Polygon": 6, "Optimism": 7, "BSC": 8
@@ -6455,6 +6453,7 @@
     }
     function pfSetNetFilter(net) {
       _pfNetFilter = net || "ALL";
+      localStorage.setItem("sivar_pf_net_filter", _pfNetFilter);
       pfRenderAssets();
     }
     function pfRenderNetFilterPills() {
@@ -6462,7 +6461,10 @@
       if (!row) return;
       if (_pfLastAssets.length === 0) { row.style.display = "none"; return; }
       const nets = ["ALL", ...[...new Set(_pfLastAssets.map(a => pfAssetFilterNet(a)))].sort((a, b) => (PF_NET_ORDER[a] || 99) - (PF_NET_ORDER[b] || 99))];
-      if (!nets.includes(_pfNetFilter)) _pfNetFilter = "ALL";
+      if (!nets.includes(_pfNetFilter)) {
+        _pfNetFilter = "ALL";
+        localStorage.setItem("sivar_pf_net_filter", "ALL");
+      }
       row.style.display = "flex";
       row.innerHTML = nets.map(n => {
         const active = _pfNetFilter === n;
@@ -7981,6 +7983,84 @@
         return new TextDecoder().decode(bytes).replace(/\0/g, "").trim();
       } catch (_) { return ""; }
     }
+    const PF_CUSTOM_TOK_NETS = [
+      { id: "sol",   name: "Solana",          badge: "Solana",   std: "SPL" },
+      { id: "1",     name: "Ethereum",        badge: "Ethereum", std: "ERC-20" },
+      { id: "8453",  name: "Base",            badge: "Base",     std: "ERC-20" },
+      { id: "42161", name: "Arbitrum",        badge: "Arbitrum", std: "ERC-20" },
+      { id: "137",   name: "Polygon",         badge: "Polygon",  std: "ERC-20" },
+      { id: "10",    name: "Optimism",        badge: "Optimism", std: "ERC-20" },
+      { id: "56",    name: "BNB Smart Chain", badge: "BSC",      std: "ERC-20" }
+    ];
+    function pfNetIconHtml(badgeKey, size = 22) {
+      const svg = PF_NET_BADGES[badgeKey] || "";
+      return `<span style="width:${size}px; height:${size}px; border-radius:50%; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">${svg.replace(/width="16" height="16"/g, `width="${size}" height="${size}"`)}</span>`;
+    }
+    function pfRenderNetPicker() {
+      const cur = document.getElementById("pfCustomTokNet")?.value || "sol";
+      const cfg = PF_CUSTOM_TOK_NETS.find(n => n.id === cur) || PF_CUSTOM_TOK_NETS[0];
+      const selEl = document.getElementById("pfNetPickerSelected");
+      if (selEl) {
+        selEl.innerHTML = `
+          ${pfNetIconHtml(cfg.badge, 22)}
+          <span style="font-weight:700; color:#fff; font-size:13px;">${cfg.name}</span>
+          <span style="font-size:10px; font-weight:700; color:#94a3b8; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:2px 6px;">${cfg.std}</span>`;
+      }
+      const menu = document.getElementById("pfNetPickerMenu");
+      if (menu) {
+        menu.innerHTML = PF_CUSTOM_TOK_NETS.map(n => {
+          const active = n.id === cur;
+          return `
+            <button type="button" onclick="pfSelectCustomTokNet('${n.id}')"
+              style="width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:none; border-radius:9px; cursor:pointer; text-align:left; background:${active ? 'rgba(0,82,255,0.16)' : 'transparent'}; color:#fff; margin-bottom:2px;">
+              <span style="display:flex; align-items:center; gap:9px; min-width:0;">
+                ${pfNetIconHtml(n.badge, 22)}
+                <span style="font-size:12.5px; font-weight:${active ? '700' : '600'}; color:${active ? '#fff' : '#cbd5e1'};">${n.name}</span>
+                <span style="font-size:9.5px; font-weight:700; color:${active ? '#93c5fd' : '#64748b'}; background:rgba(255,255,255,0.05); border-radius:5px; padding:1px 5px;">${n.std}</span>
+              </span>
+              ${active ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6L9 17l-5-5"/></svg>' : ''}
+            </button>`;
+        }).join("");
+      }
+    }
+    function pfCloseNetPicker() {
+      const menu = document.getElementById("pfNetPickerMenu");
+      const chev = document.getElementById("pfNetPickerChev");
+      const btn = document.getElementById("pfNetPickerBtn");
+      if (menu) menu.style.display = "none";
+      if (chev) chev.style.transform = "rotate(0deg)";
+      if (btn) btn.style.borderColor = "rgba(255,255,255,0.12)";
+    }
+    function pfToggleNetPicker(ev) {
+      if (ev) ev.stopPropagation();
+      const menu = document.getElementById("pfNetPickerMenu");
+      const chev = document.getElementById("pfNetPickerChev");
+      const btn = document.getElementById("pfNetPickerBtn");
+      if (!menu) return;
+      const opening = menu.style.display !== "block";
+      if (opening) {
+        pfRenderNetPicker();
+        menu.style.display = "block";
+        if (chev) chev.style.transform = "rotate(180deg)";
+        if (btn) btn.style.borderColor = "#0052FF";
+      } else {
+        pfCloseNetPicker();
+      }
+    }
+    function pfSelectCustomTokNet(id) {
+      const hidden = document.getElementById("pfCustomTokNet");
+      if (hidden) hidden.value = id;
+      pfRenderNetPicker();
+      pfCloseNetPicker();
+      pfOnCustomTokNetChange();
+    }
+    document.addEventListener("click", (e) => {
+      const menu = document.getElementById("pfNetPickerMenu");
+      const btn = document.getElementById("pfNetPickerBtn");
+      if (menu && menu.style.display === "block" && !menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        pfCloseNetPicker();
+      }
+    });
     function pfOnCustomTokNetChange() {
       const net = document.getElementById("pfCustomTokNet")?.value || "sol";
       const inp = document.getElementById("pfCustomSolMint");
@@ -7993,12 +8073,15 @@
       document.getElementById("pfCustomSolSym").value = "";
       const st = document.getElementById("pfAddTokStatus");
       if (st) { st.style.display = "none"; st.textContent = ""; }
+      pfRenderNetPicker();
+      pfCloseNetPicker();
       pfOnCustomTokNetChange();
       pfRenderCustomTokenModalList();
       m.classList.add("open");
       if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
     }
     function pfCloseAddTokenModal() {
+      pfCloseNetPicker();
       const m = document.getElementById("pfAddTokenModal");
       if (m) m.classList.remove("open");
       if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
