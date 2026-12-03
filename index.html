@@ -7440,8 +7440,14 @@
         if (asset.type === "btc") items = await pfFetchBtcHistory();
         else if (asset.type === "sol") items = await pfFetchSolHistory(asset);
         else items = await pfFetchEvmHistory(asset);
-        pfWriteHistCache(pfHistCacheKey(asset), items);
-        if (_pfHistAsset === asset) pfRenderHistoryRows(items, asset.symbol, asset.decimalsShow);
+        const cacheKey = pfHistCacheKey(asset);
+        const prevCached = pfReadHistCache(cacheKey);
+        if (items.length > 0) {
+          pfWriteHistCache(cacheKey, items);
+        } else if (prevCached?.items?.length > 0) {
+          items = prevCached.items;
+        }
+        if (_pfHistAsset === asset) pfRenderHistoryRows(items, asset.symbol, asset.decimalsShow, asset.price);
       } catch (_) {
         if (!silent && _pfHistAsset === asset && listEl) {
           listEl.innerHTML = `<div style="padding: 24px 12px; text-align: center; color: #f87171; font-size: 12px;">${_pfLang === "en" ? "Could not load history right now." : "No se pudo cargar el historial en este momento."}</div>`;
@@ -7451,9 +7457,10 @@
       }
     }
 
-    function pfRenderHistoryRows(items, symbol, decimalsShow) {
+    function pfRenderHistoryRows(items, symbol, decimalsShow, unitPrice) {
       const box = document.getElementById("pfHistList");
       if (!box) return;
+      const px = Number(unitPrice ?? _pfHistAsset?.price ?? 0) || 0;
       if (!items || items.length === 0) {
         box.innerHTML = `<div style="padding: 26px 12px; text-align: center; color: #64748b; font-size: 12px;">${_pfLang === "en" ? "No recent transactions found." : "No se encontraron transacciones recientes."}</div>`;
         return;
@@ -7468,7 +7475,15 @@
         const label = isIn ? (_pfLang === "en" ? "Received" : "Recibido") : (_pfLang === "en" ? "Sent" : "Enviado");
         const sign = isIn ? "+" : "-";
         const amtNum = Math.abs(tx.amount || 0);
-        const amtText = _pfHideBalances ? `•••• ${symbol}` : `${sign}${amtNum.toFixed(Math.min(decimalsShow || 6, 6))} ${symbol}`;
+        const amtText = tx.unknownAmount
+          ? "—"
+          : (_pfHideBalances ? `•••• ${symbol}` : `${sign}${amtNum.toFixed(Math.min(decimalsShow || 6, 6))} ${symbol}`);
+        let usdLine = "";
+        if (!tx.unknownAmount && px > 0 && amtNum > 0) {
+          const usdVal = amtNum * px;
+          const usdFormatted = usdVal < 0.01 ? `<$0.01` : `${sign}${pfFmtUsd(usdVal)}`;
+          usdLine = `<div style="font-size:11px; color:#8b95a7; margin-top:2px; font-family:var(--mono);">${_pfHideBalances ? "••••" : usdFormatted}</div>`;
+        }
         const statusDot = tx.confirmed === false
           ? `<span style="color:#fbbf24;">${_pfLang === "en" ? "Pending" : "Pendiente"}</span>`
           : pfFmtTxTime(tx.time);
@@ -7484,6 +7499,7 @@
             </div>
             <div style="text-align:right; flex-shrink:0;">
               <div style="font-size:12.5px; font-weight:700; color:${isIn ? '#34d399' : '#f8fafc'}; font-family:var(--mono);">${amtText}</div>
+              ${usdLine}
             </div>
           </a>`;
       }).join("");
@@ -7503,7 +7519,7 @@
       for (const addr of checkAddrs) {
         let arr = null;
         for (const url of [`https://mempool.space/api/address/${addr}/txs`, `https://blockstream.info/api/address/${addr}/txs`]) {
-          try { const r = await fetch(url); if (r.ok) { arr = await r.json(); break; } } catch (_) {}
+          try { const r = await pfFetchTimeout(url, {}, 5000); if (r.ok) { arr = await r.json(); break; } } catch (_) {}
         }
         if (Array.isArray(arr)) {
           for (const t of arr) {
@@ -7548,11 +7564,11 @@
         });
         return typeof res.data === "string" ? JSON.parse(res.data) : res.data;
       }
-      const r = await fetch(url, {
+      const r = await pfFetchTimeout(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
-      });
+      }, 6500);
       if (!r.ok) throw new Error("HTTP " + r.status);
       return await r.json();
     }
@@ -7561,9 +7577,9 @@
       const solAddr = (localStorage.getItem("sivar_watch_sol") || "").trim();
       if (!solAddr) return [];
       const customRpc = (localStorage.getItem("sivar_custom_sol_rpc") || localStorage.getItem("sivar_sol_rpc") || "").trim();
-      const targetAddr = (asset.symbol !== "SOL") && MC_SOL_MINTS[asset.symbol]
-        ? mcSolFindAta(solAddr, MC_SOL_MINTS[asset.symbol].mint)
-        : solAddr;
+      const mintAddr = asset.mint || MC_SOL_MINTS[asset.symbol]?.mint || "";
+      const isSpl = asset.symbol !== "SOL" && !!mintAddr;
+      const ataAddr = isSpl ? mcSolFindAta(solAddr, mintAddr) : solAddr;
 
       const endpoints = customRpc
         ? [customRpc]
@@ -7573,36 +7589,68 @@
 
       let sigs = [];
       let activeRpc = endpoints[0];
-      for (const rpcUrl of endpoints) {
-        try {
-          const sigJson = await pfSolRpcPost(rpcUrl, {
-            jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params: [targetAddr, { limit: 12 }]
-          });
-          if (Array.isArray(sigJson?.result) && sigJson.result.length > 0) {
-            sigs = sigJson.result;
-            activeRpc = rpcUrl;
-            break;
-          }
-        } catch (_) {}
+      let scannedMainForSpl = false;
+      const querySigs = async (addr, limit = 14) => {
+        for (const rpcUrl of endpoints) {
+          try {
+            const sigJson = await pfSolRpcPost(rpcUrl, {
+              jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params: [addr, { limit }]
+            });
+            if (Array.isArray(sigJson?.result) && sigJson.result.length > 0) {
+              activeRpc = rpcUrl;
+              return sigJson.result;
+            }
+          } catch (_) {}
+        }
+        return [];
+      };
+
+      sigs = await querySigs(ataAddr, 14);
+      // Fallback: si el RPC público no devuelve firmas para el ATA, escanear la cuenta principal y filtrar por mint
+      if (sigs.length === 0 && isSpl && ataAddr !== solAddr) {
+        sigs = await querySigs(solAddr, 20);
+        scannedMainForSpl = true;
       }
       if (sigs.length === 0) return [];
 
+      const maxDetails = Math.min(sigs.length, scannedMainForSpl ? 15 : 10);
+      const slice = sigs.slice(0, maxDetails);
+      let details = new Array(slice.length).fill(null);
+
+      // Intentar batch JSON-RPC primero (más rápido y evita rate-limit)
+      try {
+        const batchReq = slice.map((s, i) => ({
+          jsonrpc: "2.0", id: i + 1, method: "getTransaction",
+          params: [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]
+        }));
+        const batchRes = await pfSolRpcPost(activeRpc, batchReq);
+        if (Array.isArray(batchRes)) {
+          const byId = Object.fromEntries(batchRes.map(x => [x.id, x?.result || null]));
+          details = slice.map((_, i) => byId[i + 1] || null);
+        }
+      } catch (_) {}
+
+      // Fallback individual si el batch no trajo detalles
+      if (details.every(d => !d)) {
+        for (let i = 0; i < Math.min(slice.length, 8); i++) {
+          try {
+            const txJson = await pfSolRpcPost(activeRpc, {
+              jsonrpc: "2.0", id: i + 1, method: "getTransaction",
+              params: [slice[i].signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]
+            });
+            details[i] = txJson?.result || null;
+          } catch (_) {}
+        }
+      }
+
       const out = [];
-      const maxDetails = Math.min(sigs.length, 8);
-      for (let i = 0; i < maxDetails; i++) {
-        const s = sigs[i];
-        let detail = null;
-        try {
-          const txJson = await pfSolRpcPost(activeRpc, {
-            jsonrpc: "2.0", id: i + 1, method: "getTransaction",
-            params: [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]
-          });
-          detail = txJson?.result || null;
-        } catch (_) {}
+      for (let i = 0; i < slice.length; i++) {
+        const s = slice[i];
+        const detail = details[i];
         let delta = 0;
         let hasDelta = false;
         if (detail && detail.meta) {
-          if (asset.symbol === "SOL") {
+          if (!isSpl) {
             const keys = (detail.transaction?.message?.accountKeys || []).map(k => typeof k === "string" ? k : k.pubkey);
             const idx = keys.indexOf(solAddr);
             if (idx !== -1) {
@@ -7610,19 +7658,23 @@
               hasDelta = true;
             }
           } else {
-            const mint = MC_SOL_MINTS[asset.symbol]?.mint;
-            const pre = (detail.meta.preTokenBalances || []).find(b => b.mint === mint && b.owner === solAddr);
-            const post = (detail.meta.postTokenBalances || []).find(b => b.mint === mint && b.owner === solAddr);
+            const pre = (detail.meta.preTokenBalances || []).find(b => b.mint === mintAddr && b.owner === solAddr);
+            const post = (detail.meta.postTokenBalances || []).find(b => b.mint === mintAddr && b.owner === solAddr);
             const preAmt = parseFloat(pre?.uiTokenAmount?.uiAmountString || "0");
             const postAmt = parseFloat(post?.uiTokenAmount?.uiAmountString || "0");
             delta = postAmt - preAmt;
-            hasDelta = (pre || post) ? true : false;
+            hasDelta = !!(pre || post);
           }
         }
+        // Si escaneamos la cuenta principal buscando un SPL, omitir txs que no movieron ese token
+        if (scannedMainForSpl && (!hasDelta || Math.abs(delta) < 1e-9)) continue;
+        // En SOL nativo, omitir txs donde el saldo SOL no cambió nada (ej. recepción pura de SPL)
+        if (!isSpl && hasDelta && Math.abs(delta) < 1e-8) continue;
         out.push({
           hash: s.signature,
           dir: (!hasDelta || delta >= 0) ? "in" : "out",
           amount: hasDelta ? Math.abs(delta) : 0,
+          unknownAmount: !hasDelta,
           time: s.blockTime || 0,
           confirmed: s.confirmationStatus === "finalized" || s.confirmationStatus === "confirmed",
           url: `https://solscan.io/tx/${s.signature}`
@@ -7637,20 +7689,25 @@
       const cfg = PF_BLOCKSCOUT_API[asset.chainId];
       if (!cfg || !cfg.api) return [];
       const addrLow = evmAddr.toLowerCase();
-      const isToken = asset.symbol === "USDC" || asset.symbol === "USDT";
+      const isToken = asset.symbol === "USDC" || asset.symbol === "USDT" || !!asset.custom;
       const url = isToken
         ? `${cfg.api}/addresses/${evmAddr}/token-transfers?type=ERC-20`
         : `${cfg.api}/addresses/${evmAddr}/transactions`;
-      const r = await fetch(url);
+      const r = await pfFetchTimeout(url, {}, 6500);
       if (!r.ok) return [];
       const j = await r.json();
       const items = j?.items || [];
       const out = [];
       for (const it of items) {
         if (isToken) {
-          const sym = String(it?.token?.symbol || "").toUpperCase();
-          if (!sym.includes(asset.symbol)) continue;
-          const dec = parseInt(it?.total?.decimals || it?.token?.decimals || "6", 10);
+          if (asset.contract) {
+            const tokAddr = String(it?.token?.address || it?.token?.address_hash || "").toLowerCase();
+            if (tokAddr !== asset.contract.toLowerCase()) continue;
+          } else {
+            const sym = String(it?.token?.symbol || "").toUpperCase();
+            if (!sym.includes(asset.symbol)) continue;
+          }
+          const dec = parseInt(it?.total?.decimals || it?.token?.decimals || String(asset.decimals || 6), 10);
           const rawVal = parseFloat(it?.total?.value || "0");
           const amt = rawVal / Math.pow(10, dec);
           const toAddr = String(it?.to?.hash || "").toLowerCase();
@@ -7706,7 +7763,7 @@
 
       const cached = pfReadHistCache(pfHistCacheKey(asset));
       if (cached && Array.isArray(cached.items)) {
-        pfRenderHistoryRows(cached.items, asset.symbol, asset.decimalsShow);
+        pfRenderHistoryRows(cached.items, asset.symbol, asset.decimalsShow, asset.price);
         if (Date.now() - (cached.ts || 0) > 60000) {
           pfRefreshActiveHistory(true);
         }
