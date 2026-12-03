@@ -2411,6 +2411,7 @@
                 $0</span>
             </label>
           </div>
+          <div id="pfNetFilterRow" style="display:none; gap:6px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:none; -ms-overflow-style:none;"></div>
           <div id="pfAssetList" class="pf-asset-list">
             <div class="pf-empty-state" data-i18n="emptyInit">Conecta tu ESP32 o configura tus direcciones públicas en
               Ajustes para consultar tus balances.</div>
@@ -5411,10 +5412,15 @@
       BNB: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#FFF" d="M12.116 14.404L16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.003-.003 2.263-2.257zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16zm-3.188-.002h.002V16L16 18.294l-2.291-2.29-.004-.004.004-.003.401-.402.195-.195L16 13.706l2.293 2.293z"/></g></svg>`,
       SIVAR: `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#0052FF"/><path fill="#FFF" d="M21.2 11.4c0-1.9-1.7-3.2-4.8-3.2-2.9 0-5 1.3-5 3.6 0 2 1.4 3 4.1 3.6l1.7.4c1.5.3 2.1.8 2.1 1.6 0 1-1 1.6-2.7 1.6-1.8 0-2.9-.7-3.1-2h-2.8c.2 2.7 2.4 4.3 5.9 4.3 3.5 0 5.6-1.6 5.6-4.1 0-2.1-1.3-3.2-4.3-3.9l-1.7-.4c-1.4-.3-2-.7-2-1.4 0-.8.9-1.4 2.2-1.4 1.4 0 2.2.6 2.3 1.5h2.5z"/></svg>`
     };
-    function pfGetCoinIconSvg(sym) {
+    function pfGetCoinIconSvg(sym, logoUrl) {
       if (PF_COIN_ICONS[sym]) return PF_COIN_ICONS[sym];
       const lbl = (sym || "T").slice(0, 3).toUpperCase();
-      return `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#1e293b"/><text x="16" y="20" text-anchor="middle" fill="#e2e8f0" font-size="${lbl.length > 2 ? 9 : 11}" font-weight="800" font-family="sans-serif">${lbl}</text></svg>`;
+      const fallback = `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#1e293b"/><text x="16" y="20" text-anchor="middle" fill="#e2e8f0" font-size="${lbl.length > 2 ? 9 : 11}" font-weight="800" font-family="sans-serif">${lbl}</text></svg>`;
+      if (logoUrl && /^https:\/\//i.test(logoUrl)) {
+        const safeUrl = logoUrl.replace(/"/g, "&quot;");
+        return `<img src="${safeUrl}" alt="${lbl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#1e293b;" onerror="this.outerHTML=pfGetCoinIconSvg('${lbl}','')">`;
+      }
+      return fallback;
     }
     const PF_NET_BADGES = {
       "Solana": `<svg viewBox="0 0 32 32" width="16" height="16"><defs><linearGradient id="solNetGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solNetGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
@@ -5929,7 +5935,7 @@
         if (showPicker && list.length > 1) {
           const curIdx = list.findIndex(x => x.type === asset.type && x.symbol === asset.symbol && String(x.chainId || "") === String(asset.chainId || ""));
           const renderMiniIcon = (x) => {
-            const ic = pfGetCoinIconSvg(x.symbol);
+            const ic = pfGetCoinIconSvg(x.symbol, x.logoUrl);
             const bd = x.showNetBadge && PF_NET_BADGES[x.network] ? `<span class="pf-net-badge">${PF_NET_BADGES[x.network]}</span>` : "";
             return `<div class="pf-picker-icon">${ic}${bd}</div>`;
           };
@@ -5967,7 +5973,7 @@
           pickerWrap.style.display = "none";
         }
       }
-      const icSvg = pfGetCoinIconSvg(asset.symbol);
+      const icSvg = pfGetCoinIconSvg(asset.symbol, asset.logoUrl);
       const badge = asset.showNetBadge && PF_NET_BADGES[asset.network]
         ? `<span class="pf-net-badge" style="background:transparent; overflow:hidden;">${PF_NET_BADGES[asset.network]}</span>` : "";
       document.getElementById("pfSendIcon").innerHTML = `<div class="pf-icon-main">${icSvg}</div>${badge}`;
@@ -6373,26 +6379,71 @@
         </div>`;
     }
 
+    let _pfNetFilter = "ALL";
+    const PF_NET_ORDER = {
+      "Bitcoin": 1, "Solana": 2, "Ethereum": 3, "Base": 4,
+      "Arbitrum": 5, "Polygon": 6, "Optimism": 7, "BSC": 8
+    };
+    function pfAssetRoleRank(a) {
+      if (a.custom) return 3;
+      if (a.symbol === "USDC") return 1;
+      if (a.symbol === "USDT") return 2;
+      return 0; // Native (BTC, SOL, ETH, POL, BNB)
+    }
+    function pfSetNetFilter(net) {
+      _pfNetFilter = net || "ALL";
+      pfRenderAssets();
+    }
+    function pfRenderNetFilterPills() {
+      const row = document.getElementById("pfNetFilterRow");
+      if (!row) return;
+      if (_pfLastAssets.length === 0) { row.style.display = "none"; return; }
+      const nets = ["ALL", ...[...new Set(_pfLastAssets.map(a => a.network))].sort((a, b) => (PF_NET_ORDER[a] || 99) - (PF_NET_ORDER[b] || 99))];
+      if (!nets.includes(_pfNetFilter)) _pfNetFilter = "ALL";
+      row.style.display = "flex";
+      row.innerHTML = nets.map(n => {
+        const active = _pfNetFilter === n;
+        const lbl = n === "ALL" ? (_pfLang === "en" ? "All" : "Todas") : n;
+        return `<button type="button" onclick="pfSetNetFilter('${n}')" style="flex-shrink:0; border-radius:999px; padding:5px 11px; font-size:11px; font-weight:700; cursor:pointer; border:1px solid ${active ? '#0052FF' : 'rgba(255,255,255,0.1)'}; background:${active ? '#0052FF' : 'rgba(255,255,255,0.04)'}; color:${active ? '#fff' : '#94a3b8'};">${lbl}</button>`;
+      }).join("");
+    }
+
     function pfRenderAssets() {
       const box = document.getElementById("pfAssetList");
       const showZero = document.getElementById("pfShowZero")?.checked || false;
       const addWrap = document.getElementById("pfAddTokenWrap");
       const hasSolOrEvm = !!((localStorage.getItem("sivar_watch_sol") || "").trim() || (localStorage.getItem("sivar_watch_evm") || "").trim());
       if (addWrap) addWrap.style.display = hasSolOrEvm ? "flex" : "none";
-      const list = showZero ? _pfLastAssets : _pfLastAssets.filter(a => a.custom || a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0));
+      pfRenderNetFilterPills();
 
       if (_pfLastAssets.length === 0) {
         box.innerHTML = pfBuildWelcomeCardHtml();
         return;
       }
+      const byNet = _pfNetFilter === "ALL" ? _pfLastAssets : _pfLastAssets.filter(a => a.network === _pfNetFilter);
+      const list = showZero ? byNet : byNet.filter(a => a.custom || a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0));
+
       if (list.length === 0) {
-        box.innerHTML = `<div class="pf-empty-state">Todas las redes consultadas tienen saldo $0.00. Activa "Mostrar saldos en $0" para ver los activos configurados.</div>`;
+        box.innerHTML = `<div class="pf-empty-state">${_pfLang === "en" ? 'No assets with balance in this filter. Enable "Show $0" to view all.' : 'Sin activos con saldo en este filtro. Activa "Mostrar $0" para ver todos.'}</div>`;
         return;
       }
 
-      const sorted = [...list].sort((a, b) => b.usd - a.usd || b.amount - a.amount);
+      const sorted = [...list].sort((a, b) => {
+        // 1. Mayor valor en USD primero
+        if ((b.usd || 0) !== (a.usd || 0)) return (b.usd || 0) - (a.usd || 0);
+        // 2. Activos con saldo en unidades (ej. SIVAR sin precio USD aún) antes que saldos en 0
+        const aHas = (a.amount || 0) > 0 ? 1 : 0;
+        const bHas = (b.amount || 0) > 0 ? 1 : 0;
+        if (bHas !== aHas) return bHas - aHas;
+        if (aHas && bHas && b.amount !== a.amount) return b.amount - a.amount;
+        // 3. Jerarquía de red (BTC -> SOL -> ETH -> Base -> Arb -> Pol -> OP -> BSC)
+        const netDiff = (PF_NET_ORDER[a.network] || 99) - (PF_NET_ORDER[b.network] || 99);
+        if (netDiff !== 0) return netDiff;
+        // 4. Dentro de la red: Nativo -> USDC -> USDT -> Custom
+        return pfAssetRoleRank(a) - pfAssetRoleRank(b);
+      });
       box.innerHTML = sorted.map(a => {
-        const icSvg = pfGetCoinIconSvg(a.symbol);
+        const icSvg = pfGetCoinIconSvg(a.symbol, a.logoUrl);
         const badge = a.showNetBadge && PF_NET_BADGES[a.network]
           ? `<span class="pf-net-badge">${PF_NET_BADGES[a.network]}</span>`
           : "";
@@ -6607,8 +6658,9 @@
           assets.push({ type: "sol", symbol: "USDC", name: "USD Coin", network: "Solana", showNetBadge: true, price: 1, amount: usdcAmt, usd: usdcAmt, decimalsShow: 2, explorerUrl: solExp });
           assets.push({ type: "sol", symbol: "USDT", name: "Tether USD", network: "Solana", showNetBadge: true, price: 1, amount: usdtAmt, usd: usdtAmt, decimalsShow: 2, explorerUrl: solExp });
 
-          // Precios opcionales de tokens SPL custom vía DexScreener
+          // Precios y logos reales opcionales de tokens SPL custom vía DexScreener
           const customPrices = {};
+          const customLogos = {};
           if (customTokens.length > 0) {
             try {
               const mintsCsv = customTokens.map(t => t.mint).join(",");
@@ -6619,6 +6671,7 @@
                   const addr = p?.baseToken?.address;
                   const px = parseFloat(p?.priceUsd || "0");
                   if (addr && px > 0 && !customPrices[addr]) customPrices[addr] = px;
+                  if (addr && p?.info?.imageUrl && !customLogos[addr]) customLogos[addr] = p.info.imageUrl;
                 }
               }
             } catch (_) {}
@@ -6640,7 +6693,8 @@
               decimalsShow: Math.min(4, Number(ct.decimals) || 4),
               explorerUrl: solExp,
               custom: true,
-              mint: ct.mint
+              mint: ct.mint,
+              logoUrl: customLogos[ct.mint] || ct.logoUrl || ""
             });
           });
         } catch (e) {
@@ -6655,6 +6709,7 @@
         const balCall = "0x70a08231" + addrPad;
         const allCustomEvm = (typeof pfLoadCustomEvmTokens === "function") ? pfLoadCustomEvmTokens() : [];
         const customEvmPrices = {};
+        const customEvmLogos = {};
         if (allCustomEvm.length > 0) {
           try {
             const addrsCsv = [...new Set(allCustomEvm.map(t => t.contract))].join(",");
@@ -6665,6 +6720,7 @@
                 const a = (p?.baseToken?.address || "").toLowerCase();
                 const px = parseFloat(p?.priceUsd || "0");
                 if (a && px > 0 && !customEvmPrices[a]) customEvmPrices[a] = px;
+                if (a && p?.info?.imageUrl && !customEvmLogos[a]) customEvmLogos[a] = p.info.imageUrl;
               }
             }
           } catch (_) {}
@@ -6719,7 +6775,8 @@
                 explorerUrl: expAddr,
                 custom: true,
                 contract: ct.contract,
-                decimals: dec
+                decimals: dec,
+                logoUrl: customEvmLogos[ct.contract.toLowerCase()] || ct.logoUrl || ""
               });
             });
           } catch (_) { }
@@ -7369,7 +7426,7 @@
       if (!asset) return;
       _pfHistAsset = asset;
 
-      const icSvg = pfGetCoinIconSvg(asset.symbol);
+      const icSvg = pfGetCoinIconSvg(asset.symbol, asset.logoUrl);
       const badge = asset.showNetBadge && PF_NET_BADGES[asset.network]
         ? `<span class="pf-net-badge" style="background:transparent; overflow:hidden;">${PF_NET_BADGES[asset.network]}</span>` : "";
       document.getElementById("pfHistIcon").innerHTML = `<div class="pf-icon-main">${icSvg}</div>${badge}`;
