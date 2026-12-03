@@ -6623,35 +6623,85 @@
       document.getElementById("pfStatusLine").textContent = "Solicitando ZPUB, EVM y Solana al ESP32...";
     }
 
-    async function pfFetchPrices() {
+    async function pfFetchTimeout(url, opts = {}, ms = 6500) {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), ms);
       try {
-        const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,polygon-ecosystem-token,binancecoin&vs_currencies=usd");
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+      } finally {
+        clearTimeout(tid);
+      }
+    }
+
+    let _pfPriceCache = null;
+    let _pfPriceCacheAt = 0;
+    async function pfFetchPrices(force = false) {
+      const now = Date.now();
+      if (!force && _pfPriceCache && (now - _pfPriceCacheAt) < 45000) {
+        return { ..._pfPriceCache };
+      }
+      const savePrices = (p) => {
+        if (p && p.BTC > 0) {
+          _pfPriceCache = { ...p };
+          _pfPriceCacheAt = Date.now();
+          try { localStorage.setItem("sivar_pf_prices_cache", JSON.stringify(p)); } catch (_) {}
+        }
+        return p;
+      };
+      try {
+        const r = await pfFetchTimeout("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,polygon-ecosystem-token,binancecoin&vs_currencies=usd", {}, 5000);
         if (r.ok) {
           const j = await r.json();
           if (j.bitcoin?.usd) {
-            return {
+            return savePrices({
               BTC: j.bitcoin.usd,
               ETH: j.ethereum?.usd || 0,
               SOL: j.solana?.usd || 0,
               POL: j["polygon-ecosystem-token"]?.usd || 0,
               BNB: j.binancecoin?.usd || 0
-            };
+            });
           }
         }
       } catch (_) { }
       const out = { BTC: 0, ETH: 0, SOL: 0, POL: 0, BNB: 0 };
       const syms = [["BTC", "BTCUSDT"], ["ETH", "ETHUSDT"], ["SOL", "SOLUSDT"], ["POL", "POLUSDT"], ["BNB", "BNBUSDT"]];
-      await Promise.all(syms.map(async ([k, pair]) => {
+      await Promise.allSettled(syms.map(async ([k, pair]) => {
         try {
-          const r = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${pair}`);
-          const j = await r.json();
-          out[k] = parseFloat(j.price) || 0;
+          const r = await pfFetchTimeout(`https://api.binance.com/api/v3/ticker/price?symbol=${pair}`, {}, 4000);
+          if (r.ok) {
+            const j = await r.json();
+            out[k] = parseFloat(j.price) || 0;
+          }
         } catch (_) { }
       }));
+      if (out.BTC > 0) return savePrices(out);
+      if (_pfPriceCache) return { ..._pfPriceCache };
+      try {
+        const saved = JSON.parse(localStorage.getItem("sivar_pf_prices_cache") || "null");
+        if (saved && saved.BTC > 0) return saved;
+      } catch (_) {}
       return out;
     }
 
     let _pfAutoLoadedOnce = false;
+    let _pfRefreshInFlight = null;
+    function pfRestoreCachedPortfolio() {
+      try {
+        const raw = localStorage.getItem("sivar_pf_assets_cache");
+        if (!raw) return false;
+        const c = JSON.parse(raw);
+        if (!c || !Array.isArray(c.assets) || c.assets.length === 0) return false;
+        const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
+        const evm = (localStorage.getItem("sivar_watch_evm") || "").trim();
+        const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
+        if (c.key !== `${zpub}|${evm}|${sol}`) return false;
+        _pfLastAssets = c.assets;
+        _pfLastGrandTotal = Number(c.total) || 0;
+        pfRenderTotalUsd();
+        pfRenderAssets();
+        return true;
+      } catch (_) { return false; }
+    }
     function pfOnTabOpen() {
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
       document.body.classList.add("pf-native-app");
@@ -6661,12 +6711,15 @@
         const hasAny = localStorage.getItem("sivar_watch_zpub") || localStorage.getItem("sivar_watch_evm") || localStorage.getItem("sivar_watch_sol");
         if (hasAny) {
           _pfAutoLoadedOnce = true;
+          pfRestoreCachedPortfolio();
           pfRefreshAll();
         }
       }
     }
 
     async function pfRefreshAll() {
+      if (_pfRefreshInFlight) return _pfRefreshInFlight;
+      _pfRefreshInFlight = (async () => {
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
       document.body.classList.add("pf-native-app");
     }
@@ -6680,15 +6733,20 @@
         pfRenderAssets();
         return;
       }
+      const prevAssets = Array.isArray(_pfLastAssets) ? [..._pfLastAssets] : [];
       statusEl.textContent = _pfLang === "en" ? "Refreshing balances..." : "Actualizando balances...";
-      document.getElementById("pfAssetList").innerHTML = `<div class="pf-empty-state">${_pfLang === "en" ? "Loading Bitcoin, Solana, and EVM networks..." : "Consultando Bitcoin, Solana y redes EVM..."}</div>`;
+      if (prevAssets.length === 0) {
+        document.getElementById("pfAssetList").innerHTML = `<div class="pf-empty-state">${_pfLang === "en" ? "Loading Bitcoin, Solana, and EVM networks..." : "Consultando Bitcoin, Solana y redes EVM..."}</div>`;
+      }
 
       const prices = await pfFetchPrices();
       const assets = [];
-      _pfBtcUtxos = [];
+      let btcOk = false, solOk = false;
+      const evmOkChains = new Set();
+      const nextBtcUtxos = [];
       let btcUsd = 0, stableUsd = 0, solUsd = 0, evmNatUsd = 0;
 
-      // 1. BITCOIN (ZPUB -> mempool.space con fallback a blockstream.info)
+      // 1. BITCOIN (ZPUB -> mempool.space con fallback a blockstream.info + timeout estricto)
       const btcPromise = (async () => {
         if (!zpub) return;
         const fetchBtcAddr = async (addr) => {
@@ -6698,7 +6756,7 @@
           ];
           for (const url of endpoints) {
             try {
-              const r = await fetch(url);
+              const r = await pfFetchTimeout(url, {}, 5000);
               if (r.ok) return await r.json();
             } catch (_) { }
           }
@@ -6706,6 +6764,7 @@
         };
         try {
           const addrs = await pfDeriveBtcAddresses(zpub, 12, 6);
+          let anyResp = false;
           const scanChain = async (list, label) => {
             const found = [];
             let emptyStreak = 0;
@@ -6713,27 +6772,32 @@
               const a = list[i];
               const j = await fetchBtcAddr(a);
               if (!j) continue;
+              anyResp = true;
               const txCount = (j.chain_stats?.tx_count || 0) + (j.mempool_stats?.tx_count || 0);
               const sats = (j.chain_stats?.funded_txo_sum || 0) - (j.chain_stats?.spent_txo_sum || 0)
                 + (j.mempool_stats?.funded_txo_sum || 0) - (j.mempool_stats?.spent_txo_sum || 0);
               if (sats > 0) found.push({ addr: a, sats, label: `${label}#${i}` });
               if (txCount === 0) { emptyStreak++; if (emptyStreak >= 4) break; } else { emptyStreak = 0; }
-              await new Promise(res => setTimeout(res, 100));
+              await new Promise(res => setTimeout(res, 80));
             }
             return found;
           };
           const extFound = await scanChain(addrs.external, "Ext");
           const chgFound = await scanChain(addrs.change, "Chg");
-          _pfBtcUtxos = [...extFound, ...chgFound];
-          const totalSats = _pfBtcUtxos.reduce((acc, x) => acc + x.sats, 0);
-          const btcAmt = totalSats / 1e8;
-          btcUsd = btcAmt * (prices.BTC || 0);
-          const firstAddr = _pfBtcUtxos[0]?.addr || addrs.external[0];
-          assets.push({
-            type: "btc", symbol: "BTC", name: "Bitcoin", network: "Native SegWit",
-            showNetBadge: false, price: prices.BTC || 0, amount: btcAmt, usd: btcUsd,
-            decimalsShow: 8, explorerUrl: `https://mempool.space/address/${firstAddr}`
-          });
+          if (anyResp) {
+            btcOk = true;
+            nextBtcUtxos.push(...extFound, ...chgFound);
+            _pfBtcUtxos = nextBtcUtxos;
+            const totalSats = _pfBtcUtxos.reduce((acc, x) => acc + x.sats, 0);
+            const btcAmt = totalSats / 1e8;
+            btcUsd = btcAmt * (prices.BTC || 0);
+            const firstAddr = _pfBtcUtxos[0]?.addr || addrs.external[0];
+            assets.push({
+              type: "btc", symbol: "BTC", name: "Bitcoin", network: "Native SegWit",
+              showNetBadge: false, price: prices.BTC || 0, amount: btcAmt, usd: btcUsd,
+              decimalsShow: 8, explorerUrl: `https://mempool.space/address/${firstAddr}`
+            });
+          }
         } catch (e) {
           log("Error escaneando ZPUB: " + e.message);
         }
@@ -6758,12 +6822,15 @@
               batch.push({ jsonrpc: "2.0", id: 100 + idx, method: "getAccountInfo", params: [ata, { encoding: "jsonParsed" }] });
             } catch (_) {}
           });
-          const r = await fetch(pfGetSolRpc(), {
+          const r = await pfFetchTimeout(pfGetSolRpc(), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(batch)
-          });
+          }, 7000);
+          if (!r.ok) throw new Error("Solana RPC HTTP " + r.status);
           const arr = await r.json();
+          if (!Array.isArray(arr)) throw new Error("Solana RPC batch invalid");
+          solOk = true;
           const byId = Object.fromEntries(arr.map(x => [x.id, x]));
           const solAmt = (byId[1]?.result?.value || 0) / 1e9;
           const usdcAmt = parseFloat(byId[2]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0") || 0;
@@ -6782,7 +6849,7 @@
           if (customTokens.length > 0) {
             try {
               const mintsCsv = customTokens.map(t => t.mint).join(",");
-              const dr = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${mintsCsv}`);
+              const dr = await pfFetchTimeout(`https://api.dexscreener.com/latest/dex/tokens/${mintsCsv}`, {}, 4500);
               if (dr.ok) {
                 const dd = await dr.json();
                 for (const p of (dd.pairs || [])) {
@@ -6847,7 +6914,7 @@
         if (allCustomEvm.length > 0) {
           try {
             const addrsCsv = [...new Set(allCustomEvm.map(t => t.contract))].join(",");
-            const dr = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${addrsCsv}`);
+            const dr = await pfFetchTimeout(`https://api.dexscreener.com/latest/dex/tokens/${addrsCsv}`, {}, 4500);
             if (dr.ok) {
               const dd = await dr.json();
               for (const p of (dd.pairs || [])) {
@@ -6870,12 +6937,15 @@
             chainCustoms.forEach((ct, idx) => {
               batch.push({ jsonrpc: "2.0", id: 100 + idx, method: "eth_call", params: [{ to: ct.contract, data: balCall }, "latest"] });
             });
-            const r = await fetch(cfg.rpc, {
+            const r = await pfFetchTimeout(cfg.rpc, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(batch)
-            });
+            }, 6500);
+            if (!r.ok) throw new Error("EVM RPC HTTP " + r.status);
             const arr = await r.json();
+            if (!Array.isArray(arr)) throw new Error("EVM RPC batch invalid");
+            evmOkChains.add(String(cid));
             const byId = Object.fromEntries(arr.map(x => [x.id, x]));
             const natAmt = parseFloat(mcFormatUnits(byId[1]?.result, 18, 6)) || 0;
             const usdcAmt = parseFloat(mcFormatUnits(byId[2]?.result, cfg.usdc[1], 4)) || 0;
@@ -6919,11 +6989,44 @@
         }));
       })();
 
-      await Promise.all([btcPromise, solPromise, evmPromise]);
+      await Promise.race([
+        Promise.allSettled([btcPromise, solPromise, evmPromise]),
+        new Promise(res => setTimeout(res, 15000))
+      ]);
+
+      // Preservar saldos previos de cualquier red que haya dado timeout o rate-limit (429)
+      if (zpub && !btcOk) {
+        prevAssets.filter(a => a.type === "btc").forEach(a => { assets.push(a); btcUsd += (a.usd || 0); });
+      }
+      if (sol && !solOk) {
+        prevAssets.filter(a => a.type === "sol").forEach(a => {
+          assets.push(a);
+          if (a.symbol === "USDC" || a.symbol === "USDT") stableUsd += (a.usd || 0);
+          else solUsd += (a.usd || 0);
+        });
+      }
+      if (evm) {
+        Object.keys(MC_EVM_CHAINS).forEach(cid => {
+          if (!evmOkChains.has(String(cid))) {
+            prevAssets.filter(a => a.type === "evm" && String(a.chainId) === String(cid)).forEach(a => {
+              assets.push(a);
+              if (a.symbol === "USDC" || a.symbol === "USDT") stableUsd += (a.usd || 0);
+              else evmNatUsd += (a.usd || 0);
+            });
+          }
+        });
+      }
 
       _pfLastAssets = assets;
       _pfLastGrandTotal = btcUsd + stableUsd + solUsd + evmNatUsd;
       const grandTotal = _pfLastGrandTotal;
+      try {
+        localStorage.setItem("sivar_pf_assets_cache", JSON.stringify({
+          key: `${zpub}|${evm}|${sol}`,
+          total: grandTotal,
+          assets
+        }));
+      } catch (_) {}
       pfRenderTotalUsd();
 
       const pct = (v) => grandTotal > 0 ? Math.round((v / grandTotal) * 100) : 0;
@@ -6944,6 +7047,15 @@
       const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       window._pfLastUpdatedTime = tStr;
       statusEl.textContent = _pfLang === "en" ? `Updated ${tStr} · Watch-only` : `Actualizado ${tStr} · Solo lectura`;
+      })().catch((e) => {
+        log("Error refrescando portfolio: " + (e?.message || e));
+        const st = document.getElementById("pfStatusLine");
+        if (st) st.textContent = _pfLang === "en" ? "Watch-only" : "Solo lectura";
+        pfRenderAssets();
+      }).finally(() => {
+        _pfRefreshInFlight = null;
+      });
+      return _pfRefreshInFlight;
     }
 
     // =========================================================================
