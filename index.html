@@ -1263,29 +1263,63 @@
     html, body {
       overscroll-behavior-y: contain;
     }
+    * {
+      -webkit-tap-highlight-color: transparent !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+
+    *::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    html, body {
+      overscroll-behavior: none !important;
+    }
+
+    body.pf-native-app .page-footer {
+      display: none !important;
+    }
+
     body {
       background: #06080d !important;
       color: #f8fafc;
       -webkit-font-smoothing: antialiased;
+      min-height: 0 !important;
+      padding: 0 !important;
     }
 
     .app-shell {
       max-width: 680px !important;
       margin: 0 auto !important;
-      padding: 14px 16px 40px !important;
+      padding: 0 16px 20px !important;
       gap: 0 !important;
     }
 
     .top-header {
-      background: transparent !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 40 !important;
+      background: rgba(6, 8, 13, 0.92) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
       border: none !important;
       box-shadow: none !important;
-      padding: 6px 2px 18px !important;
+      padding: 12px 2px 14px !important;
       margin: 0 !important;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .pf-action-btn:active,
+    .pf-icon-btn:active,
+    .aux-btn:active {
+      transform: scale(0.95);
+      transition: transform 0.1s ease;
     }
 
     .brand-badge {
@@ -1761,16 +1795,23 @@
       inset: 0;
       background: rgba(2, 4, 9, 0.78);
       backdrop-filter: blur(8px);
-      display: none;
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
       align-items: center;
       justify-content: center;
       z-index: 9500;
       padding: 16px;
       overscroll-behavior: contain;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
 
     .pf-modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .pf-modal-card {
@@ -1779,7 +1820,7 @@
       background: #0c1018;
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 22px;
-      padding: 20px 20px 22px;
+      padding: 14px 20px 22px;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
       display: flex;
       flex-direction: column;
@@ -1788,6 +1829,25 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+      transform: translateY(28px) scale(0.98);
+      opacity: 0.92;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .pf-modal-card::before {
+      content: "";
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 auto 2px;
+      flex-shrink: 0;
+    }
+
+    .pf-modal-backdrop.open .pf-modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
     }
 
     .pf-modal-header {
@@ -1801,21 +1861,24 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .pf-modal-close {
       background: rgba(255, 255, 255, 0.06);
       border: none;
       color: #94a3b8;
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       cursor: pointer;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      margin-left: auto;
+      flex-shrink: 0;
     }
 
     .pf-modal-close:hover {
@@ -1851,9 +1914,145 @@
 
     .pf-fee-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       margin-top: 6px;
+    }
+
+    .pf-input-action-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .pf-input-action-wrap .pf-input {
+      margin-top: 0;
+      padding-right: 44px;
+    }
+
+    .pf-qr-inline-btn {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .pf-qr-inline-btn:hover,
+    .pf-qr-inline-btn:active {
+      background: rgba(0, 82, 255, 0.25);
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .pf-tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: #06080d;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pf-tx-row:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .pf-tx-dir-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pf-bio-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #06080d;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .pf-bio-overlay.open {
+      display: flex;
+    }
+
+    .pf-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: #06080d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pf-switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .pf-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .pf-switch-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .pf-switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+
+    .pf-switch input:checked + .pf-switch-slider {
+      background: #0052FF;
+    }
+
+    .pf-switch input:checked + .pf-switch-slider::before {
+      transform: translateX(18px);
     }
 
     .pf-fee-btn {
@@ -2062,6 +2261,7 @@
       }
     }
   </style>
+  <script src="jsqr.min.js"></script>
 </head>
 
 <body>
@@ -2151,16 +2351,17 @@
               <span data-i18n="send">Enviar</span>
             </button>
 
-            <a class="pf-dock-btn" href="https://sivarexchange.com" target="_blank">
+            <button type="button" class="pf-dock-btn" onclick="pfOpenSivarExchange()">
               <div class="pf-dock-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 16V4m0 0L3 8m4-4l4 4" />
-                  <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                 </svg>
               </div>
-              <span>Swap</span>
-            </a>
+              <span>Sivar</span>
+            </button>
 
             <button type="button" class="pf-dock-btn" onclick="pfOpenSettingsModal('hw')">
               <div class="pf-dock-circle">
@@ -2225,7 +2426,7 @@
         <div class="comm-grid">
           <button id="btnBle" class="comm-btn" onclick="toggleBle()">
             <div class="comm-btn-head">
-              <span>🔵 Bluetooth Low Energy (BLE)</span>
+              <span>Bluetooth Low Energy (BLE)</span>
               <span style="font-size: 11px; opacity: 0.7;">Inalámbrico</span>
             </div>
             <div class="comm-btn-desc">Para Android (Chrome) e iPhone / iPad (App Bluefy)</div>
@@ -2233,7 +2434,7 @@
 
           <button id="btnUsb" class="comm-btn" onclick="toggleUsb()">
             <div class="comm-btn-head">
-              <span>🔌 Cable USB Serial</span>
+              <span>Cable USB Serial</span>
               <span style="font-size: 11px; opacity: 0.7;">115200 Baud</span>
             </div>
             <div class="comm-btn-desc">Para PC, Mac y Linux (Google Chrome / Brave / Edge)</div>
@@ -2262,7 +2463,7 @@
               <button id="btnVerifyAddr" type="button" class="aux-btn"
                 style="color: #38bdf8; border-color: rgba(0, 82, 255, 0.4); font-weight: 700;"
                 onclick="requestAddressVerification()" disabled>
-                <span>👁️ Proyectar en ESP32</span>
+                <span>Proyectar en ESP32</span>
               </button>
             </div>
           </div>
@@ -2354,7 +2555,7 @@
                 <span>Copiar Base64</span>
               </button>
               <button class="btn-broadcast-tx" onclick="confirmBroadcast()">
-                <span>🚀 Transmitida con Éxito (Limpiar Formulario)</span>
+                <span>Transmitida con Éxito (Limpiar Formulario)</span>
               </button>
             </div>
           </div>
@@ -2364,7 +2565,7 @@
             style="border-color: rgba(16, 185, 129, 0.45); background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 22, 32, 0.95) 100%);">
             <div class="receipt-header">
               <div class="receipt-badge">
-                <span>🎉</span>
+                <span></span>
                 <span>¡Transacción Transmitida a la Mempool!</span>
               </div>
               <span style="font-size: 11px; color: var(--success); font-weight: 700;">En espera de confirmación
@@ -2645,7 +2846,7 @@
              copia tu dirección y canjea en sivarexchange.com desde tu navegador normal. -->
         <div id="offlineSwapCard"
           style="width: 100%; max-width: 480px; background: #0c0f17; border: 1px solid var(--border-strong); border-radius: 24px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);">
-          <div style="font-size: 34px; line-height: 1;">🔌</div>
+          <div style="font-size: 34px; line-height: 1;"></div>
           <div style="font-size: 15px; font-weight: 800; color: #fff; margin-top: 10px;">Suite en modo offline</div>
           <p style="font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-top: 8px;">
             Por seguridad, esta suite de firma <b>no carga contenido de internet</b> — tu ceremonia de firma es 100%
@@ -2659,17 +2860,17 @@
             style="font-family: monospace; font-size: 11px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,.35); border: 1px dashed rgba(56,189,248,.35); border-radius: 12px; padding: 10px 12px; margin-top: 12px;">
             (conecta tu wallet para ver la dirección)</div>
           <button type="button" onclick="copyOfflineSwapAddress()"
-            style="margin-top: 12px; background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 10px 22px; font-weight: 700; font-size: 12px; cursor: pointer;">📋
+            style="margin-top: 12px; background: var(--blue); color: #fff; border: none; border-radius: 12px; padding: 10px 22px; font-weight: 700; font-size: 12px; cursor: pointer;">
             Copiar dirección</button>
           <p style="font-size: 10.5px; color: var(--text-dim); margin-top: 14px; line-height: 1.5;">
-            🔒 Intercambio no custodial en <b>SivarExchange.com</b> · 80+ criptomonedas · Sin KYC · Los fondos se
+            Intercambio no custodial en <b>SivarExchange.com</b> · 80+ criptomonedas · Sin KYC · Los fondos se
             liquidan on-chain directo a la dirección que ingreses.
           </p>
         </div>
 
         <p
           style="font-size: 11px; color: var(--text-dim); text-align: center; line-height: 1.5; margin-top: 14px; max-width: 480px;">
-          🔒 Intercambio no custodial provisto por <b>SivarExchange.com</b>. Los fondos se liquidan on-chain
+          Intercambio no custodial provisto por <b>SivarExchange.com</b>. Los fondos se liquidan on-chain
           directamente hacia la dirección que ingreses en el pedido.
         </p>
       </div>
@@ -2691,12 +2892,12 @@
     <div class="pf-modal-card">
       <div class="pf-modal-header">
         <div class="pf-modal-title-wrap">
-          <div style="font-size: 15px; font-weight: 800; color: #fff;" data-i18n="recTitle">Recibir en Sivar Cold Wallet
+          <div id="pfRecTitle" style="font-size: 15px; font-weight: 800; color: #fff;" data-i18n="recTitle">Recibir en Sivar Cold Wallet
           </div>
         </div>
         <button type="button" class="pf-modal-close" onclick="pfCloseReceiveModal()">×</button>
       </div>
-      <div class="pf-seg-tabs">
+      <div id="pfRecSegTabs" class="pf-seg-tabs">
         <button type="button" class="pf-seg-tab active" data-rec="btc"
           onclick="pfSelectReceiveTab('btc')">Bitcoin</button>
         <button type="button" class="pf-seg-tab" data-rec="sol" onclick="pfSelectReceiveTab('sol')">Solana</button>
@@ -2710,6 +2911,16 @@
       </div>
       <div id="pfRecAddrText"
         style="font-family: var(--mono); font-size: 12px; color: #38bdf8; word-break: break-all; background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; text-align: center;">
+      </div>
+      <div id="pfRecBtcTools" style="display: none; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span id="pfRecBtcIdxLabel" style="font-size: 11.5px; color: #8b95a7; font-family: var(--mono);">Dirección #0</span>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="pfNextBtcReceiveAddr()" id="pfRecBtcNextBtn">Nueva dirección</button>
+            <button type="button" class="aux-btn" style="font-size: 11px; padding: 5px 10px;" onclick="pfToggleBtcAddrList()" id="pfRecBtcListBtn">Listado</button>
+          </div>
+        </div>
+        <div id="pfRecBtcAddrList" style="display: none; flex-direction: column; gap: 6px; max-height: 168px; overflow-y: auto; padding: 2px 0;"></div>
       </div>
       <div style="display: flex; gap: 8px;">
         <button type="button" class="aux-btn"
@@ -2764,21 +2975,40 @@
           <span data-i18n="destAddr">Dirección Destino</span>
           <span id="pfSendNetTag" style="color: #60a5fa;"></span>
         </div>
-        <input id="pfSendDest" class="pf-input" type="text" placeholder="Dirección destino..."
-          oninput="pfOnSendInputChange()">
+        <div class="pf-input-action-wrap">
+          <input id="pfSendDest" class="pf-input" type="text" placeholder="Dirección destino..."
+            oninput="pfOnSendInputChange()">
+          <button type="button" class="pf-qr-inline-btn" title="Escanear QR" onclick="pfOpenQrScanner('pfSendDest', true)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h3"/></svg>
+          </button>
+        </div>
       </div>
 
       <div>
         <div class="pf-field-label">
           <span data-i18n="amount">Monto</span>
-          <button type="button"
-            style="background: none; border: none; color: #38bdf8; font-size: 11px; font-weight: 700; cursor: pointer;"
-            onclick="pfFillSendMax()" data-i18n="useMax">Usar Máximo</button>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button id="pfSendUnitBtn" type="button"
+              style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px; cursor: pointer;"
+              onclick="pfToggleSendUnit()">USD ⇄ BTC</button>
+            <button type="button"
+              style="background: none; border: none; color: #38bdf8; font-size: 11px; font-weight: 700; cursor: pointer;"
+              onclick="pfFillSendMax()" data-i18n="useMax">Usar Máximo</button>
+          </div>
         </div>
-        <input id="pfSendAmt" class="pf-input" type="text" placeholder="0.00" oninput="pfOnSendInputChange()">
+        <div class="pf-input-action-wrap">
+          <input id="pfSendAmt" class="pf-input" type="text" inputmode="decimal" placeholder="0.00" oninput="pfOnSendInputChange()">
+          <span id="pfSendAmtUnitTag" style="position: absolute; right: 12px; font-size: 11.5px; font-weight: 700; color: #8b95a7; font-family: var(--mono); pointer-events: none;">BTC</span>
+        </div>
         <div id="pfSendUsdHint"
-          style="font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-top: 4px;">≈ $0.00 USD
+          style="font-size: 11.5px; color: var(--text-muted); font-family: var(--mono); margin-top: 5px;">≈ $0.00 USD
         </div>
+      </div>
+
+      <!-- FEE ESTIMADO PARA SOLANA / EVM -->
+      <div id="pfSendOtherFeeRow" style="display: none; align-items: center; justify-content: space-between; background: #06080d; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 9px 12px; font-size: 11.5px;">
+        <span style="color: #8b95a7;" id="pfSendOtherFeeLbl">Comisión estimada de red</span>
+        <span id="pfSendOtherFeeVal" style="color: #cbd5e1; font-family: var(--mono); font-weight: 600;">--</span>
       </div>
 
       <!-- SELECTOR DE COMISIÓN SOLO PARA BITCOIN -->
@@ -2800,12 +3030,25 @@
             <div style="font-weight:700;" data-i18n="feeFast">Rápido</div>
             <div id="pfFeeFast">-- sat/vB</div>
           </button>
+          <button type="button" class="pf-fee-btn" data-fee="custom" onclick="pfSelectBtcFee('custom')">
+            <div style="font-weight:700;" id="pfFeeCustomLbl">Manual</div>
+            <div id="pfFeeCustomBtnVal">sat/vB</div>
+          </button>
+        </div>
+        <div id="pfFeeCustomWrap" style="display: none; margin-top: 8px; align-items: center; gap: 8px;">
+          <input id="pfFeeCustomInput" class="pf-input" style="margin-top: 0; flex: 1;" type="number" min="1" max="500" step="1" value="5" placeholder="sat/vB" oninput="pfOnCustomBtcFeeChange()">
+          <span style="font-size: 11.5px; color: #94a3b8; font-family: var(--mono); white-space: nowrap;">sat/vB</span>
         </div>
       </div>
 
       <!-- AVISO ATA SOLANA -->
       <div id="pfSendAtaBox"
         style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 11px; font-size: 11px; color: #e2e8f0; line-height: 1.5;">
+      </div>
+
+      <!-- AVISO ENLACE EXTERNO (ANTI-PHISHING) -->
+      <div id="pfSendExtBanner"
+        style="display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; padding: 9px 11px; font-size: 11.5px; color: #fde68a; line-height: 1.45;">
       </div>
 
       <!-- ESTADO EN VIVO -->
@@ -2863,6 +3106,23 @@
         <button type="button" class="aux-btn"
           style="background: #0052FF; color: #fff; border: none; padding: 11px; font-weight: 700;"
           onclick="pfSyncFromEsp32()" data-i18n="syncAuth">Sincronizar direcciones (AUTH 30s)</button>
+        <div class="pf-toggle-row" id="pfBioSettingRow">
+          <div style="min-width: 0;">
+            <div style="font-size: 12.5px; font-weight: 700; color: #fff;" id="pfBioSettingTitle">Bloqueo biométrico (Huella / PIN)</div>
+            <div style="font-size: 11px; color: #8b95a7; margin-top: 2px;" id="pfBioSettingSub">Protege la apertura y las direcciones Watch-Only</div>
+          </div>
+          <label class="pf-switch">
+            <input id="pfBioToggle" type="checkbox" onchange="pfOnBioToggleChange(this.checked)">
+            <span class="pf-switch-slider"></span>
+          </label>
+        </div>
+        <a href="https://signer.sivarexchange.com/store.html" target="_blank" rel="noopener" class="pf-toggle-row" style="text-decoration: none; cursor: pointer; border-color: rgba(56, 189, 248, 0.28); background: rgba(0, 82, 255, 0.08);">
+          <div style="min-width: 0;">
+            <div style="font-size: 12.5px; font-weight: 700; color: #fff;" id="pfStoreCtaTitle">Obtener Sivar Cold Hardware</div>
+            <div style="font-size: 11px; color: #93c5fd; margin-top: 2px;" id="pfStoreCtaSub">¿Aún no tienes tu dispositivo? Ver modelos</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>
+        </a>
         <div
           style="border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
           <div style="font-size: 11.5px; color: #64748b;" data-i18n="advTools">Herramientas avanzadas (uso 100% offline)
@@ -2883,21 +3143,36 @@
             <span>Bitcoin ZPUB (BIP-84)</span>
             <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputZpub', this)" data-i18n="reveal">Mostrar</button>
           </div>
-          <input id="pfInputZpub" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="zpub6...">
+          <div class="pf-input-action-wrap">
+            <input id="pfInputZpub" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="zpub6..." oninput="pfSyncWatchOnlyQrButtons()">
+            <button id="pfQrBtnZpub" type="button" class="pf-qr-inline-btn" title="Escanear QR" onclick="pfOpenQrScanner('pfInputZpub', false)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h3"/></svg>
+            </button>
+          </div>
         </div>
         <div>
           <div class="pf-field-label">
             <span data-i18n="evmAddrLabel">Dirección EVM (0x...)</span>
             <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputEvm', this)" data-i18n="reveal">Mostrar</button>
           </div>
-          <input id="pfInputEvm" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="0x...">
+          <div class="pf-input-action-wrap">
+            <input id="pfInputEvm" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="0x..." oninput="pfSyncWatchOnlyQrButtons()">
+            <button id="pfQrBtnEvm" type="button" class="pf-qr-inline-btn" title="Escanear QR" onclick="pfOpenQrScanner('pfInputEvm', false)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h3"/></svg>
+            </button>
+          </div>
         </div>
         <div>
           <div class="pf-field-label">
             <span data-i18n="solAddrLabel">Dirección Solana (Base58)</span>
             <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputSol', this)" data-i18n="reveal">Mostrar</button>
           </div>
-          <input id="pfInputSol" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="Solana...">
+          <div class="pf-input-action-wrap">
+            <input id="pfInputSol" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="Solana..." oninput="pfSyncWatchOnlyQrButtons()">
+            <button id="pfQrBtnSol" type="button" class="pf-qr-inline-btn" title="Escanear QR" onclick="pfOpenQrScanner('pfInputSol', false)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h3"/></svg>
+            </button>
+          </div>
         </div>
         <div>
           <div class="pf-field-label">
@@ -2919,6 +3194,132 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL NATIVO BLE: ESCÁNER SIVAR COLD (ANDROID/IOS) -->
+  <div id="pfBleScanModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseBleScanModal()">
+    <div class="pf-modal-card">
+      <div class="pf-modal-header">
+        <div class="pf-modal-title-wrap">
+          <div style="width:34px; height:34px; border-radius:10px; background:rgba(0,82,255,0.18); border:1px solid rgba(56,189,248,0.35); display:flex; align-items:center; justify-content:center; color:#60a5fa;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
+          </div>
+          <div>
+            <div id="pfBleScanTitle" style="font-size: 15px; font-weight: 700; color: #fff;">Conectar Sivar Cold</div>
+            <div id="pfBleScanSub" style="font-size: 11.5px; color: #8b95a7;">Activa Bluetooth en tu ESP32...</div>
+          </div>
+        </div>
+        <button type="button" class="pf-modal-close" onclick="pfCloseBleScanModal()">×</button>
+      </div>
+
+      <div id="pfBleDeviceList" style="display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto;">
+        <div style="padding: 24px 12px; text-align: center; color: #64748b; font-size: 12.5px;">Buscando Sivar Cold Wallet...</div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 10px;">
+        <button type="button" class="aux-btn" style="font-size: 11.5px; padding: 6px 12px;" onclick="pfStartNativeBleScan()" id="pfBleRescanBtn">Reescanear</button>
+        <button type="button" class="aux-btn" style="font-size: 11.5px; padding: 6px 12px;" onclick="pfCloseBleScanModal()" id="pfBleCancelBtn">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ESCÁNER QR CON CÁMARA -->
+  <div id="pfQrScanModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseQrScanner()">
+    <div class="pf-modal-card">
+      <div class="pf-modal-header">
+        <div style="font-size: 15px; font-weight: 700; color: #fff;" id="pfQrScanTitle">Escanear código QR</div>
+        <button type="button" class="pf-modal-close" onclick="pfCloseQrScanner()">×</button>
+      </div>
+      <div style="position: relative; width: 100%; aspect-ratio: 1 / 1; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+        <video id="pfQrVideo" playsinline autoplay muted style="width: 100%; height: 100%; object-fit: cover;"></video>
+        <canvas id="pfQrCanvas" style="display: none;"></canvas>
+        <div style="position: absolute; inset: 18%; border: 2px solid rgba(56,189,248,0.85); border-radius: 16px; box-shadow: 0 0 0 999px rgba(6,8,13,0.45); pointer-events: none;"></div>
+      </div>
+      <div id="pfQrScanStatus" style="font-size: 12px; color: #8b95a7; text-align: center;">Apunta la cámara al código QR de la dirección...</div>
+      <button type="button" class="aux-btn" style="width: 100%; padding: 10px;" onclick="pfCloseQrScanner()" id="pfQrCancelBtn">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE E HISTORIAL DE TRANSACCIONES POR ACTIVO -->
+  <div id="pfTxHistoryModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseHistoryModal()">
+    <div class="pf-modal-card" style="max-height: 86vh; display: flex; flex-direction: column;">
+      <div class="pf-modal-header">
+        <div class="pf-modal-title-wrap">
+          <div id="pfHistIcon" class="pf-icon-wrap"></div>
+          <div style="min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span id="pfHistTitle" style="font-size: 15.5px; font-weight: 800; color: #fff;">Bitcoin</span>
+              <span id="pfHistNetPill" class="pf-net-pill">Bitcoin</span>
+            </div>
+            <div id="pfHistPriceLine" style="font-size: 11.5px; color: #8b95a7; font-family: var(--mono); margin-top: 2px;">$0.00</div>
+          </div>
+        </div>
+        <button type="button" class="pf-modal-close" onclick="pfCloseHistoryModal()">×</button>
+      </div>
+
+      <div onclick="pfToggleHideBalance()" title="Toca para ocultar o mostrar saldo" style="text-align: center; padding: 10px 6px 6px; cursor: pointer; user-select: none;">
+        <div id="pfHistBalUsd" style="font-size: 30px; font-weight: 800; color: #fff; letter-spacing: -0.03em; line-height: 1.1;">$0.00</div>
+        <div id="pfHistSub" style="font-size: 13px; color: #8b95a7; font-family: var(--mono); margin-top: 5px;">0.00 BTC</div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" class="aux-btn" style="background: #0052FF; color: #fff; border: none; padding: 10px; font-weight: 700;" onclick="pfHistActionSend()" id="pfHistSendBtn">Enviar</button>
+        <button type="button" class="aux-btn" style="padding: 10px; font-weight: 700; color: #fff;" onclick="pfHistActionReceive()" id="pfHistRecvBtn">Recibir</button>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 2px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 12px; font-weight: 700; color: #cbd5e1;" id="pfHistSectionLbl">Actividad reciente</span>
+          <button type="button" id="pfHistRefreshBtn" onclick="pfRefreshActiveHistory()" style="background: none; border: none; color: #60a5fa; font-size: 11px; font-weight: 600; cursor: pointer; padding: 2px 4px;">Actualizar</button>
+        </div>
+        <a id="pfHistExpLink" href="#" target="_blank" style="font-size: 11.5px; color: #60a5fa; text-decoration: none; font-weight: 600;">Explorador</a>
+      </div>
+
+      <div id="pfHistList" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 360px; padding-right: 2px;">
+        <div style="padding: 24px 12px; text-align: center; color: #64748b; font-size: 12px;">Cargando historial...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN COMPARTIR DIRECCIONES PÚBLICAS (SIVARCOLD://CONNECT) -->
+  <div id="pfConnectShareModal" class="pf-modal-backdrop" onclick="if(event.target===this) pfCloseConnectShareModal()">
+    <div class="pf-modal-card">
+      <div class="pf-modal-header">
+        <div class="pf-modal-title-wrap">
+          <div style="width:34px; height:34px; border-radius:10px; background:rgba(0,82,255,0.18); border:1px solid rgba(56,189,248,0.35); display:flex; align-items:center; justify-content:center; color:#60a5fa;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <div id="pfConnShareTitle" style="font-size: 15px; font-weight: 700; color: #fff;">Conectar con sivarexchange.com</div>
+            <div id="pfConnShareSub" style="font-size: 11.5px; color: #8b95a7;">Solo direcciones públicas de recepción</div>
+          </div>
+        </div>
+        <button type="button" class="pf-modal-close" onclick="pfCloseConnectShareModal()">×</button>
+      </div>
+
+      <div id="pfConnSharePreview" style="display: flex; flex-direction: column; gap: 6px; background: #06080d; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 12px; font-family: var(--mono); font-size: 11.5px; color: #cbd5e1;"></div>
+
+      <div id="pfConnShareNote" style="font-size: 11.5px; color: #8b95a7; line-height: 1.45;">
+        Nunca se comparte tu ZPUB, tu semilla ni tus llaves privadas. El enlace vuelve únicamente a <b>https://sivarexchange.com</b>.
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button type="button" id="pfConnShareConfirmBtn" class="aux-btn" style="flex: 1; background: #0052FF; color: #fff; border: none; padding: 11px; font-weight: 700;" onclick="pfConfirmConnectShare()">Compartir y volver</button>
+        <button type="button" id="pfConnShareCancelBtn" class="aux-btn" style="padding: 11px;" onclick="pfCloseConnectShareModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE BLOQUEO BIOMÉTRICO (HUELLA / PIN) -->
+  <div id="pfBioLockScreen" class="pf-bio-overlay">
+    <div style="width: 68px; height: 68px; border-radius: 20px; background: linear-gradient(145deg, #0052FF, #0039b3); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(0,82,255,0.35);">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <div>
+      <div style="font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.02em;">Sivar Cold</div>
+      <div id="pfBioLockSub" style="font-size: 13px; color: #8b95a7; margin-top: 6px;">Verifica tu identidad para continuar</div>
+    </div>
+    <button type="button" class="aux-btn" style="background: #0052FF; color: #fff; border: none; padding: 13px 28px; font-size: 14px; font-weight: 700; border-radius: 14px;" onclick="pfPromptBiometricUnlock()" id="pfBioUnlockBtn">Desbloquear</button>
   </div>
 
   <script>
@@ -3070,7 +3471,7 @@
       }, duration);
     }
 
-    function showModal({ title, message, icon = "ℹ️", type = "info" }) {
+    function showModal({ title, message, icon = "INFO", type = "info" }) {
       const existing = document.getElementById("sivarModalOverlay");
       if (existing) existing.remove();
 
@@ -3116,18 +3517,39 @@
 
       if (mode === 'ble') {
         document.getElementById("btnBle").classList.add("active");
-        document.getElementById("btnBle").querySelector(".comm-btn-head span").textContent = "🔵 BLE Conectado: SIVAR-COLD-WALLET";
+        document.getElementById("btnBle").querySelector(".comm-btn-head span").textContent = "BLE Conectado: SIVAR-COLD-WALLET";
         document.getElementById("btnUsb").disabled = true;
       } else {
         document.getElementById("btnUsb").classList.add("active");
-        document.getElementById("btnUsb").querySelector(".comm-btn-head span").textContent = "🔌 USB Conectado: SIVAR-COLD-WALLET";
+        document.getElementById("btnUsb").querySelector(".comm-btn-head span").textContent = "USB Conectado: SIVAR-COLD-WALLET";
         document.getElementById("btnBle").disabled = true;
       }
+      window._hwFingerprint = null;
+      window._hwMismatch = false;
+      if (typeof pfClearConnErrors === "function") pfClearConnErrors();
       if (typeof pfSyncSendConnBar === "function") pfSyncSendConnBar();
+      setTimeout(() => {
+        if (connMode) sendData("GET_FINGERPRINT\n").catch(() => {});
+      }, 350);
+    }
+
+    function pfClearConnErrors() {
+      ["pfSendStatus", "pfSettingsStatus", "mcEvmStatusText", "mcSolStatusText"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = "";
+        if (id === "pfSendStatus" || id === "pfSettingsStatus") el.style.display = "none";
+      });
     }
 
     function setDisconnectedUI() {
       connMode = null;
+      window._hwFingerprint = null;
+      window._hwMismatch = false;
+      window._pfModalTxActive = null;
+      const sendBtn = document.getElementById("pfSendSubmitBtn");
+      if (sendBtn) sendBtn.disabled = false;
+      pfClearConnErrors();
       if (typeof pfSyncSendConnBar === "function") pfSyncSendConnBar();
       const badge = document.getElementById("connBadge");
       badge.className = "hw-status-pill";
@@ -3150,12 +3572,12 @@
       const bBle = document.getElementById("btnBle");
       bBle.classList.remove("active");
       bBle.disabled = false;
-      bBle.querySelector(".comm-btn-head span").textContent = "🔵 Bluetooth Low Energy (BLE)";
+      bBle.querySelector(".comm-btn-head span").textContent = "Bluetooth Low Energy (BLE)";
 
       const bUsb = document.getElementById("btnUsb");
       bUsb.classList.remove("active");
       bUsb.disabled = false;
-      bUsb.querySelector(".comm-btn-head span").textContent = "🔌 Cable USB Serial";
+      bUsb.querySelector(".comm-btn-head span").textContent = "Cable USB Serial";
 
       hideStepper();
       log("Enlace de hardware desconectado.");
@@ -3198,16 +3620,183 @@
     }
 
     // ================= BLUETOOTH BLE =================
+    // ================= BLUETOOTH (CAPACITOR NATIVO CON UI PROPIA + WEB BLUETOOTH) =================
+    let capBleDeviceId = null;
+    let capBleNotifListener = null;
+    let capBleDiscListener = null;
+    let capBleScanListener = null;
+    let capBleScanning = false;
+    let capBleFoundMap = new Map();
+
+    function getCapBle() {
+      return (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.BluetoothLe)
+        ? window.Capacitor.Plugins.BluetoothLe : null;
+    }
+
+    async function pfStopNativeBleScan() {
+      const CapBle = getCapBle();
+      capBleScanning = false;
+      if (capBleScanListener) { try { await capBleScanListener.remove(); } catch (_) {} capBleScanListener = null; }
+      if (CapBle) { try { await CapBle.stopLEScan(); } catch (_) {} }
+    }
+
+    function pfCloseBleScanModal() {
+      pfStopNativeBleScan();
+      const m = document.getElementById("pfBleScanModal");
+      if (m) m.classList.remove("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+    }
+
+    function pfRenderBleDevices() {
+      const box = document.getElementById("pfBleDeviceList");
+      if (!box) return;
+      const list = Array.from(capBleFoundMap.values())
+        .filter(d => d.isSivar)
+        .sort((a, b) => (b.rssi || -100) - (a.rssi || -100));
+
+      if (list.length === 0) {
+        const msg = _pfLang === "en"
+          ? (capBleScanning ? "Looking for your Sivar Cold Wallet... Make sure Bluetooth is ON on your ESP32." : "No Sivar Cold Wallet found. Enable Bluetooth on your ESP32 and tap Rescan.")
+          : (capBleScanning ? "Buscando tu Sivar Cold Wallet... Asegúrate de activar Bluetooth en tu ESP32." : "No se encontró Sivar Cold Wallet. Activa Bluetooth en tu ESP32 y pulsa Reescanear.");
+        box.innerHTML = `<div style="padding: 22px 12px; text-align: center; color: #8b95a7; font-size: 12px; line-height: 1.5;">${msg}</div>`;
+        return;
+      }
+
+      const sub = document.getElementById("pfBleScanSub");
+      if (sub && capBleScanning) {
+        sub.textContent = _pfLang === "en" ? "Device ready. Tap to connect." : "Dispositivo listo. Toca para conectar.";
+      }
+
+      box.innerHTML = list.map(d => {
+        const sigLabel = (d.rssi && d.rssi > -65)
+          ? (_pfLang === 'en' ? 'Strong signal' : 'Señal excelente')
+          : (_pfLang === 'en' ? 'Ready to pair' : 'Listo para conectar');
+        return `
+        <button type="button" onclick="pfConnectNativeBle('${d.deviceId.replace(/'/g, "")}')" style="width:100%; background:rgba(0,82,255,0.14); border:1px solid rgba(56,189,248,0.45); border-radius:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; text-align:left;">
+          <div style="min-width:0;">
+            <div style="font-size:13.5px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${d.name || 'SIVAR-COLD-WALLET'}</div>
+            <div style="font-size:11.5px; color:#8b95a7; margin-top:2px;">Hardware Wallet · ${sigLabel}</div>
+          </div>
+          <span style="background:#0052FF; color:#fff; font-size:11.5px; font-weight:700; padding:6px 12px; border-radius:9px; flex-shrink:0;">${_pfLang === 'en' ? 'Connect' : 'Conectar'}</span>
+        </button>`;
+      }).join("");
+    }
+
+    async function pfStartNativeBleScan() {
+      const CapBle = getCapBle();
+      if (!CapBle) return;
+      await pfStopNativeBleScan();
+      capBleFoundMap.clear();
+      const sub = document.getElementById("pfBleScanSub");
+      const title = document.getElementById("pfBleScanTitle");
+      if (title) title.textContent = _pfLang === "en" ? "Connect Sivar Cold" : "Conectar Sivar Cold";
+      if (sub) sub.textContent = _pfLang === "en" ? "Turn on Bluetooth on your ESP32..." : "Activa Bluetooth en tu ESP32...";
+      const rescanBtn = document.getElementById("pfBleRescanBtn");
+      const cancelBtn = document.getElementById("pfBleCancelBtn");
+      if (rescanBtn) rescanBtn.textContent = _pfLang === "en" ? "Rescan" : "Reescanear";
+      if (cancelBtn) cancelBtn.textContent = _pfLang === "en" ? "Cancel" : "Cancelar";
+
+      const m = document.getElementById("pfBleScanModal");
+      if (m) m.classList.add("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+
+      capBleScanning = true;
+      pfRenderBleDevices();
+      try {
+        await CapBle.initialize({ androidNeverForLocation: true });
+        try {
+          const en = await CapBle.isEnabled();
+          if (en && en.value === false && typeof CapBle.requestEnable === "function") {
+            await CapBle.requestEnable();
+          }
+        } catch (_) {}
+        capBleScanListener = await CapBle.addListener("onScanResult", (res) => {
+          const id = res?.device?.deviceId;
+          if (!id) return;
+          const name = res?.localName || res?.device?.name || "";
+          const uuids = (res?.uuids || []).map(u => String(u).toLowerCase());
+          const isSivar = /sivar/i.test(name) || uuids.includes(BLE_SERVICE_UUID.toLowerCase());
+          if (!isSivar && !capBleFoundMap.has(id)) return;
+          const prev = capBleFoundMap.get(id);
+          capBleFoundMap.set(id, {
+            deviceId: id,
+            name: name || prev?.name || "SIVAR-COLD-WALLET",
+            rssi: res?.rssi ?? prev?.rssi,
+            isSivar: true
+          });
+          pfRenderBleDevices();
+        });
+        await CapBle.requestLEScan({ allowDuplicates: true, scanMode: 2 });
+        setTimeout(() => {
+          if (capBleScanning) {
+            pfStopNativeBleScan();
+            if (sub) sub.textContent = _pfLang === "en" ? "Scan finished. Tap a device or Rescan." : "Escaneo finalizado. Toca tu ESP32 o pulsa Reescanear.";
+            pfRenderBleDevices();
+          }
+        }, 12000);
+      } catch (err) {
+        capBleScanning = false;
+        if (sub) sub.textContent = "Error BLE: " + (err?.message || err);
+        log("Error escaneo BLE nativo: " + (err?.message || err));
+      }
+    }
+
+    async function pfConnectNativeBle(deviceId) {
+      const CapBle = getCapBle();
+      if (!CapBle) return;
+      await pfStopNativeBleScan();
+      const sub = document.getElementById("pfBleScanSub");
+      if (sub) sub.textContent = _pfLang === "en" ? "Connecting to ESP32..." : "Conectando con el ESP32...";
+      try {
+        capBleDeviceId = deviceId;
+        await CapBle.connect({ deviceId: capBleDeviceId });
+        if (capBleDiscListener) { try { await capBleDiscListener.remove(); } catch (_) {} }
+        capBleDiscListener = await CapBle.addListener("disconnected|" + capBleDeviceId, () => {
+          log("El ESP32 desconectó el enlace Bluetooth.");
+          capBleDeviceId = null;
+          setDisconnectedUI();
+        });
+        const notifKey = `notification|${capBleDeviceId}|${BLE_SERVICE_UUID}|${BLE_TX_UUID}`;
+        if (capBleNotifListener) { try { await capBleNotifListener.remove(); } catch (_) {} }
+        const decoder = new TextDecoder();
+        capBleNotifListener = await CapBle.addListener(notifKey, (ev) => {
+          if (!ev || !ev.value) return;
+          const cleanHex = String(ev.value).replace(/[^0-9a-fA-F]/g, "");
+          if (!cleanHex) return;
+          const bytes = mcHexToBytes(cleanHex);
+          const chunk = decoder.decode(bytes);
+          incomingBuffer += chunk;
+          let lines = incomingBuffer.split("\n");
+          incomingBuffer = lines.pop();
+          for (let l of lines) handleLine(l.trim());
+        });
+        await CapBle.startNotifications({ deviceId: capBleDeviceId, service: BLE_SERVICE_UUID, characteristic: BLE_TX_UUID });
+        setConnectedUI('ble');
+        pfCloseBleScanModal();
+        log("Enlace Bluetooth nativo establecido.");
+        await sendData("PING\n");
+      } catch (err) {
+        if (sub) sub.textContent = "Error: " + (err?.message || err);
+        log("Fallo conectando BLE nativo: " + (err?.message || err));
+        disconnectBle();
+      }
+    }
+
     async function toggleBle() {
       if (connMode === 'ble') {
         disconnectBle();
+        return;
+      }
+      if (getCapBle()) {
+        if (typeof pfCloseSettingsModal === "function") pfCloseSettingsModal();
+        pfStartNativeBleScan();
         return;
       }
       if (!navigator.bluetooth) {
         showModal({
           title: "Navegador sin Web Bluetooth",
           message: "Tu navegador actual no soporta Web Bluetooth.\n\n• En Android: Abre esta suite en Google Chrome o Brave.\n• En iPhone/iPad: Abre esta suite en la app gratuita Bluefy (disponible en App Store).",
-          icon: "🔵",
+          icon: "BLE",
           type: "warning"
         });
         return;
@@ -3263,6 +3852,12 @@
     }
 
     function disconnectBle() {
+      const CapBle = getCapBle();
+      if (CapBle && capBleDeviceId) {
+        const id = capBleDeviceId;
+        capBleDeviceId = null;
+        try { CapBle.disconnect({ deviceId: id }); } catch (_) {}
+      }
       if (bleDevice && bleDevice.gatt.connected) {
         bleDevice.gatt.disconnect();
       }
@@ -3280,7 +3875,7 @@
         showModal({
           title: "WebSerial No Compatible",
           message: "La conexión USB por WebSerial solo está disponible en computadoras de escritorio (Mac, Linux, Windows) usando Google Chrome, Brave o Microsoft Edge.\n\nEn dispositivos móviles, conecta vía Bluetooth.",
-          icon: "🔌",
+          icon: "USB",
           type: "warning"
         });
         return;
@@ -3333,7 +3928,23 @@
 
     // ================= ENVÍO Y MANEJO DE DATOS =================
     async function sendData(str) {
-      if (connMode === 'ble' && bleRxChar) {
+      const CapBle = getCapBle();
+      if (connMode === 'ble' && CapBle && capBleDeviceId) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(str);
+        let offset = 0;
+        while (offset < data.length) {
+          const chunk = data.slice(offset, offset + 100);
+          await CapBle.write({
+            deviceId: capBleDeviceId,
+            service: BLE_SERVICE_UUID,
+            characteristic: BLE_RX_UUID,
+            value: mcBytesToHex(chunk)
+          });
+          offset += 100;
+          await new Promise(r => setTimeout(r, 25));
+        }
+      } else if (connMode === 'ble' && bleRxChar) {
         const encoder = new TextEncoder();
         const data = encoder.encode(str);
         let offset = 0;
@@ -3356,7 +3967,7 @@
       if (line.includes("PSBT_LOADED")) {
         updateStepper(2);
         log("Transacción cargada en el ESP32. Revisa pantalla e ingresa tu PIN.");
-        if (window._pfModalTxActive === "btc") pfSetSendStatus("PSBT cargado en el ESP32. Revisa el monto, comisión y destino en la pantalla OLED e ingresa tu PIN.");
+        if (window._pfModalTxActive === "btc") pfSetSendStatus(_pfLang === "en" ? "Review and confirm on your Sivar Cold..." : "Revisa y confirma en tu Sivar Cold...");
       } else if (line.startsWith("SIGNED_PSBT:")) {
         const signed = line.substring(12).trim();
         signedPsbt = signed;
@@ -3393,7 +4004,7 @@
           }
         } catch (err) { }
 
-        log("✅ Transacción firmada recibida correctamente.");
+        log("Transacción firmada recibida correctamente.");
       } else if (line.startsWith("ADDR:")) {
         // Formato devuelto por ESP32: ADDR:<change>:<idx>:<address>
         const parts = line.split(":");
@@ -3408,7 +4019,7 @@
             txt.textContent = `#${idx}${change === '1' ? ' (cambio)' : ''}: ${addr}`;
             box.style.display = "flex";
           }
-          log(`✅ Dirección #${idx} confirmada y proyectada en pantalla OLED: ${addr}`);
+          log(`Dirección #${idx} confirmada y proyectada en pantalla OLED: ${addr}`);
         }
       } else if (line === "ERROR:BUSY_SIGNING") {
         showModal({
@@ -3417,7 +4028,7 @@
           icon: "⏳",
           type: "warning"
         });
-        log("⚠️ No se puede auditar dirección mientras el dispositivo está firmando.");
+        log("No se puede auditar dirección mientras el dispositivo está firmando.");
       } else if (line.startsWith("ZPUB:")) {
         const zpub = line.substring(5).trim();
         localStorage.setItem("sivar_watch_zpub", zpub);
@@ -3447,37 +4058,77 @@
           mcFetchSolBalances();
         }
         if (typeof pfLoadSavedInputs === "function") {
-          pfLoadSavedInputs();
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      document.body.classList.add("pf-native-app");
+    }
+    pfLoadSavedInputs();
           const pfPanel = document.getElementById("panelPortfolio");
           if (pfPanel && pfPanel.classList.contains("active")) pfRefreshAll();
         }
         log(`Cuentas Multi-Chain sincronizadas: EVM=${parts[1] || '-'} | SOL=${parts[2] || '-'}`);
         if (parts[1] && parts[2]) {
           showToast({ title: "Direcciones Multi-Chain listas", message: "EVM (0x...) y Solana sincronizadas desde tu ESP32." });
+          if (typeof pfCloseSettingsModal === "function") pfCloseSettingsModal();
         }
+      } else if (line.startsWith("FINGERPRINT:")) {
+        const fp = line.substring(12).trim().toUpperCase();
+        window._hwFingerprint = fp;
+        const watchZpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
+        const expectedFp = (typeof pfComputeFingerprint === "function") ? pfComputeFingerprint(watchZpub) : "";
+        if (expectedFp && fp && fp !== "NONE" && fp !== expectedFp) {
+          const inSettings = !!document.getElementById("pfSettingsModal")?.classList.contains("open");
+          const sendOpen = !!document.getElementById("pfSendModal")?.classList.contains("open");
+          if (!inSettings) {
+            // Desconectar automáticamente el dispositivo equivocado (tanto en la app como en el ESP32)
+            if (connMode === "ble") disconnectBle();
+            else if (connMode === "usb") disconnectUsb();
+            const msg = _pfLang === "en"
+              ? "Different Sivar Cold detected and disconnected. Connect the device that owns this wallet (or switch wallets in Settings)."
+              : "Dispositivo diferente detectado y desconectado. Conecta el Sivar Cold de esta billetera (o sincroniza el nuevo en Ajustes).";
+            showToast({
+              title: _pfLang === "en" ? "Wrong Sivar Cold Disconnected" : "Dispositivo diferente desconectado",
+              message: msg
+            });
+            if (sendOpen && typeof pfSetSendStatus === "function") pfSetSendStatus(msg, true);
+          } else {
+            window._hwMismatch = true;
+            showToast({
+              title: _pfLang === "en" ? "Different Sivar Cold Detected" : "Dispositivo diferente detectado",
+              message: _pfLang === "en"
+                ? "This device holds a different wallet. Press Sync in Settings to switch wallets."
+                : "Este Sivar Cold tiene otra billetera. Pulsa Sincronizar en Ajustes si deseas cambiar."
+            });
+          }
+        } else {
+          window._hwMismatch = false;
+          if (typeof pfClearConnErrors === "function") pfClearConnErrors();
+        }
+        if (typeof pfSyncSendConnBar === "function") pfSyncSendConnBar();
+      } else if (line === "OK:TX_CANCELLED") {
+        log("Transacción cancelada en el ESP32.");
       } else if (line === "ERROR:MULTICHAIN_NEEDS_UNLOCK") {
         showModal({
           title: "Activar EVM y Solana (1 sola vez)",
           message: "Tu wallet se creó antes de esta actualización Multi-Chain.\n\nIngresa tu PIN y Passphrase ahora mismo en la pantalla OLED del ESP32 para derivar y guardar tus direcciones EVM (0x...) y Solana de forma permanente.",
-          icon: "🔐",
+          icon: "PIN",
           type: "info"
         });
-        log("🔐 Ingresa tu PIN y Passphrase en el ESP32 para activar EVM y Solana...");
+        log("Ingresa tu PIN y Passphrase en el ESP32 para activar EVM y Solana...");
       } else if (line === "ERROR:PASSPHRASE_MISMATCH") {
         showModal({
           title: "Passphrase no coincide",
           message: "La Passphrase ingresada no coincide con la billetera guardada en el ESP32. Intenta de nuevo.",
-          icon: "⚠️",
+          icon: "!",
           type: "error"
         });
-        log("❌ Passphrase no coincide con ZPUB.");
+        log("Passphrase no coincide con ZPUB.");
       } else if (line.startsWith("SIGNED_EVM:")) {
         const [rHex, sHex, vStr] = line.substring(11).trim().split(":");
         mcAssembleSignedEvm(rHex, sHex, parseInt(vStr, 10));
       } else if (line === "SOL_UNLOCK_PIN") {
         const st = document.getElementById("mcSolStatusText");
         if (st) st.textContent = "Ingresa tu PIN y Passphrase en el ESP32 (sin limite de tiempo)...";
-        if (window._pfModalTxActive === "sol") pfSetSendStatus("Ingresa tu PIN y Passphrase en el ESP32 (sin límite de tiempo)...");
+        if (window._pfModalTxActive === "sol") pfSetSendStatus(_pfLang === "en" ? "Unlock your Sivar Cold to continue..." : "Desbloquea tu Sivar Cold para continuar...");
         log("Esperando PIN y Passphrase en el ESP32 antes de solicitar blockhash fresco...");
       } else if (line === "SOL_READY") {
         mcDispatchPendingSolTx();
@@ -3488,18 +4139,18 @@
         showModal({
           title: "Exportación ZPUB Bloqueada",
           message: "El ESP32 protege tu privacidad evitando la lectura remota del ZPUB.\n\nPara autorizar la exportación:\n1. Con el Bluetooth del ESP32 activo, MANTÉN PRESIONADO el botón físico (~1 segundo) hasta ver 'AUTH EXPORT 30s' en su pantalla.\n2. Vuelve a presionar 'Exportar ZPUB' aquí en la web (dentro de los 30 segundos).\n\nLa ventana se puede reabrir manteniendo el botón otra vez.",
-          icon: "🔒",
+          icon: "AUTH",
           type: "warning"
         });
-        log("⚠️ Exportación ZPUB bloqueada: mantiene presionado el botón del ESP32 ~1s (AUTH EXPORT 30s) y reintenta.");
+        log("Exportación ZPUB bloqueada: mantiene presionado el botón del ESP32 ~1s (AUTH EXPORT 30s) y reintenta.");
       } else if (line === "ERROR:CANCELLED_BY_USER") {
-        handleSigningError("ERROR:CANCELLED_BY_USER", "⚠️ Firma cancelada en el botón físico del ESP32.\n\nLos datos se mantienen intactos si deseas reintentar.");
+        handleSigningError("ERROR:CANCELLED_BY_USER", "Firma cancelada en el botón físico del ESP32.\n\nLos datos se mantienen intactos si deseas reintentar.");
       } else if (line === "ERROR:WRONG_PIN") {
-        handleSigningError("ERROR:WRONG_PIN", "❌ Firma fallida: PIN incorrecto introducido en el ESP32.\n\nLos datos se mantienen intactos. Vuelve a activar el Bluetooth en la placa y pulsa 'Reintentar'.");
+        handleSigningError("ERROR:WRONG_PIN", "Firma fallida: PIN incorrecto introducido en el ESP32.\n\nLos datos se mantienen intactos. Vuelve a activar el Bluetooth en la placa y pulsa 'Reintentar'.");
       } else if (line === "ERROR:ZERO_INPUTS_SIGNED") {
-        handleSigningError("ERROR:ZERO_INPUTS_SIGNED", "❌ Firma fallida: La billetera no firmó ningún input.\n\nVerifica si la Passphrase (palabra 25) o la semilla en el ESP32 coinciden con la billetera emisora. Los datos se mantienen intactos.");
+        handleSigningError("ERROR:ZERO_INPUTS_SIGNED", "Firma fallida: La billetera no firmó ningún input.\n\nVerifica si la Passphrase (palabra 25) o la semilla en el ESP32 coinciden con la billetera emisora. Los datos se mantienen intactos.");
       } else if (line === "ERROR:INVALID_PSBT") {
-        handleSigningError("ERROR:INVALID_PSBT", "❌ El ESP32 rechazó el PSBT por ser inválido o corrupto.\n\nLos datos se mantienen intactos.");
+        handleSigningError("ERROR:INVALID_PSBT", "El ESP32 rechazó el PSBT por ser inválido o corrupto.\n\nLos datos se mantienen intactos.");
       }
     }
 
@@ -3510,7 +4161,7 @@
       const btnSign = document.getElementById("btnSign");
       btnSign.disabled = (connMode === null);
       const span = document.getElementById("btnSignText");
-      if (span) span.textContent = "⚡ Reintentar Firma en ESP32";
+      if (span) span.textContent = "Reintentar Firma en ESP32";
       btnSign.style.opacity = '1';
 
       document.getElementById("resultBox").style.display = "none";
@@ -3518,7 +4169,7 @@
       showModal({
         title: "Atención en la Firma",
         message: msg,
-        icon: "⚠️",
+        icon: "!",
         type: "error"
       });
     }
@@ -3652,7 +4303,7 @@
         }
       }
 
-      log("🎉 Transacción transmitida a la red con éxito. Formulario limpiado para el próximo retiro.");
+      log("Transacción transmitida a la red con éxito. Formulario limpiado para el próximo retiro.");
     }
 
     function closeBroadcastSuccess() {
@@ -3749,7 +4400,7 @@
 
     async function mcRequestAccounts() {
       if (!connMode) {
-        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB en la pestaña Bitcoin (PSBT).", icon: "🔌", type: "warning" });
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB en la pestaña Bitcoin (PSBT).", icon: "USB", type: "warning" });
         return;
       }
       await sendData("GET_ACCOUNTS\n");
@@ -3760,7 +4411,7 @@
       const v = kind === "evm" ? window._mcEvmAddr : window._mcSolAddr;
       if (!v) return;
       navigator.clipboard.writeText(v);
-      log(`📋 Dirección ${kind.toUpperCase()} copiada: ${v}`);
+      log(`Dirección ${kind.toUpperCase()} copiada: ${v}`);
     }
 
     function mcFormatUnits(rawHex, decimals, maxFrac = 4) {
@@ -3923,7 +4574,7 @@
       if (st) st.textContent = "Firmado. Pulsa 'Transmitir a la Red' para enviar.";
       log("Transacción EVM EIP-1559 firmada y ensamblada lista para transmitir.");
       if (window._pfModalTxActive === "evm") {
-        pfSetSendStatus("Firmado en ESP32. Transmitiendo a la red...");
+        pfSetSendStatus(_pfLang === "en" ? "Broadcasting transaction..." : "Enviando transacción a la red...");
         mcBroadcastEvmTx();
       }
     }
@@ -4085,7 +4736,14 @@
       return true;
     }
 
-    function mcSolFindAta(ownerB58, mintB58) {
+    function pfComputeFingerprint(zpub) {
+      const z = (zpub || "").trim();
+      if (!z) return "";
+      const h = mcSha256(new TextEncoder().encode("SIVAR_FP:" + z));
+      return Array.from(h.slice(0, 4)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function mcSolFindAtaWithBump(ownerB58, mintB58) {
       const owner = mcB58Decode(ownerB58);
       const tokenProg = mcB58Decode(MC_SOL_TOKEN_PROG);
       const mint = mcB58Decode(mintB58);
@@ -4103,9 +4761,13 @@
       for (let bump = 255; bump >= 0; bump--) {
         buf[bumpOff] = bump;
         const h = mcSha256(buf);
-        if (!mcEd25519IsOnCurve(h)) return mcB58Encode(h);
+        if (!mcEd25519IsOnCurve(h)) return { ata: mcB58Encode(h), bump, ownerHex: mcBytesToHex(owner) };
       }
       throw new Error("No se pudo derivar ATA");
+    }
+
+    function mcSolFindAta(ownerB58, mintB58) {
+      return mcSolFindAtaWithBump(ownerB58, mintB58).ata;
     }
 
     function mcSolShortVec(n) {
@@ -4182,7 +4844,7 @@
     async function mcFetchSolBalances() {
       const bar = document.getElementById("mcSolBalancesBar");
       if (!window._mcSolAddr) {
-        showModal({ title: "Falta Dirección Solana", message: "Primero pulsa 'Sincronizar Direcciones (AUTH 30s)' arriba para leer tu dirección Solana desde el ESP32.", icon: "ℹ️", type: "warning" });
+        showModal({ title: "Falta Dirección Solana", message: "Primero pulsa 'Sincronizar Direcciones (AUTH 30s)' arriba para leer tu dirección Solana desde el ESP32.", icon: "", type: "warning" });
         return;
       }
       if (bar) { bar.style.display = "block"; bar.textContent = "Consultando saldos en Solana Mainnet..."; }
@@ -4255,9 +4917,11 @@
           const units = mcDecimalToUnits(amtStr, cfg.decimals);
           if (units <= 0n) throw new Error("El monto debe ser mayor a 0.");
           const srcAta = mcSolFindAta(owner, cfg.mint);
-          const dstAta = mcSolFindAta(dest, cfg.mint);
+          const dstAtaObj = mcSolFindAtaWithBump(dest, cfg.mint);
+          const dstAta = dstAtaObj.ata;
+          window._mcPendingSolOwnerHint = `${dstAtaObj.ownerHex}:${dstAtaObj.bump}`;
           if (ataNotice) {
-            ataNotice.innerHTML = `<b>Cuenta Token ${asset} (ATA) destino:</b><br><span style="font-family: var(--mono); color: #38bdf8; word-break: break-all;">${dstAta}</span><br><a href="https://solscan.io/account/${dstAta}" target="_blank" style="color: #93c5fd; text-decoration: underline; font-weight: 700;">Verificar propietario (Owner) en Solscan</a><br><span style="color: var(--text-muted); font-size: 11px;">Esa dirección ATA es la que verás en la pantalla del ESP32 para confirmar el envío.</span>`;
+            ataNotice.innerHTML = `<b>Destino ${asset} verificado:</b><br><span style="font-family: var(--mono); color: #38bdf8; word-break: break-all;">${dest}</span><br><span style="color: var(--text-muted); font-size: 11px;">El ESP32 verificará criptográficamente (SHA-256 PDA) que esta billetera es dueña del ATA destino antes de mostrarla.</span>`;
             ataNotice.style.display = "block";
           }
 
@@ -4301,7 +4965,7 @@
           });
         }
 
-        _mcPendingSolPlan = { owner, asset, amtStr, instructions };
+        _mcPendingSolPlan = { owner, asset, amtStr, instructions, solOwnerHint: (asset === "SOL") ? null : (window._mcPendingSolOwnerHint || null) };
         _mcPendingSolMsg = null;
         _mcSignedSolTxB64 = null;
         document.getElementById("mcSolResultBox").style.display = "none";
@@ -4327,6 +4991,9 @@
         const msgBytes = mcSolBuildLegacyMessage(plan.owner, blockhash, plan.instructions);
         _mcPendingSolMsg = msgBytes;
         const msgHex = mcBytesToHex(msgBytes);
+        if (plan.solOwnerHint) {
+          try { await sendData(`SET_SOL_OWNER:${plan.solOwnerHint}\n`); } catch (_) {}
+        }
         await sendData(`SIGN_SOL:${msgHex}\n`);
         if (st) st.textContent = "Confirma el monto y destino en el boton del ESP32...";
         if (window._pfModalTxActive === "sol") pfSetSendStatus("Blockhash fresco generado. Confirma el monto y destino en el botón físico del ESP32...");
@@ -4407,19 +5074,19 @@
 
     async function mcSignSolMsg() {
       if (!connMode) {
-        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB.", icon: "🔌", type: "warning" });
+        showModal({ title: "ESP32 No Conectado", message: "Conecta primero tu ESP32 por Bluetooth o USB.", icon: "USB", type: "warning" });
         return;
       }
       const hex = document.getElementById("mcSolMsgHex").value.trim().replace(/^0x/i, "");
       if (!hex || hex.length < 80 || hex.length % 2 !== 0) {
-        showModal({ title: "Mensaje Solana Inválido", message: "Ingresa el hex válido del mensaje Solana Legacy.", icon: "⚠️", type: "warning" });
+        showModal({ title: "Mensaje Solana Inválido", message: "Ingresa el hex válido del mensaje Solana Legacy.", icon: "!", type: "warning" });
         return;
       }
       _mcPendingSolMsg = null;
       _mcSignedSolTxB64 = null;
       document.getElementById("mcSolResultBox").style.display = "none";
       await sendData(`SIGN_SOL:${hex}\n`);
-      log("📤 Mensaje Solana enviado al ESP32. Revisa y confirma en la pantalla OLED!");
+      log("Mensaje Solana enviado al ESP32. Revisa y confirma en la pantalla OLED!");
     }
 
     // =========================================================================
@@ -4581,6 +5248,7 @@
       if (ie) ie.value = e;
       if (is) is.value = s;
       if (ir) ir.value = r;
+      if (typeof pfSyncWatchOnlyQrButtons === "function") pfSyncWatchOnlyQrButtons();
       if (e && !window._mcEvmAddr) {
         window._mcEvmAddr = e;
         const el = document.getElementById("mcEvmAddr");
@@ -4641,6 +5309,12 @@
       localStorage.setItem("sivar_hide_bal", _pfHideBalances ? "1" : "0");
       pfRenderTotalUsd();
       pfRenderAssets();
+      if (typeof _pfHistAsset !== "undefined" && _pfHistAsset) {
+        const balUsdEl = document.getElementById("pfHistBalUsd");
+        const subEl = document.getElementById("pfHistSub");
+        if (balUsdEl) balUsdEl.textContent = _pfHideBalances ? "••••••" : pfFmtUsd(_pfHistAsset.usd);
+        if (subEl) subEl.textContent = _pfHideBalances ? `•••• ${_pfHistAsset.symbol}` : `${_pfHistAsset.amount.toFixed(_pfHistAsset.decimalsShow)} ${_pfHistAsset.symbol}`;
+      }
     }
     function pfRenderTotalUsd() {
       const el = document.getElementById("pfTotalUsd");
@@ -4843,47 +5517,150 @@
     }
     let _pfRecActiveTab = "btc";
     let _pfRecCurrentAddr = "";
-    function pfOpenReceiveModal() {
-      document.getElementById("pfReceiveModal").classList.add("open");
-      pfUpdateBodyScrollLock();
-      pfSelectReceiveTab("btc");
+    function pfSyncWatchOnlyQrButtons() {
+      const pairs = [
+        ["pfInputZpub", "pfQrBtnZpub"],
+        ["pfInputEvm", "pfQrBtnEvm"],
+        ["pfInputSol", "pfQrBtnSol"]
+      ];
+      pairs.forEach(([inpId, btnId]) => {
+        const inp = document.getElementById(inpId);
+        const btn = document.getElementById(btnId);
+        if (!inp || !btn) return;
+        const hasVal = !!inp.value.trim();
+        btn.style.display = hasVal ? "none" : "flex";
+        inp.style.paddingRight = hasVal ? "12px" : "44px";
+      });
     }
+    function pfOpenReceiveModal(lockedAsset) {
+      const tabsEl = document.getElementById("pfRecSegTabs");
+      const titleEl = document.getElementById("pfRecTitle");
+      if (lockedAsset && lockedAsset.type) {
+        const tab = lockedAsset.type === "btc" ? "btc" : (lockedAsset.type === "sol" ? "sol" : "evm");
+        if (tabsEl) tabsEl.style.display = "none";
+        if (titleEl) titleEl.textContent = (_pfLang === "en" ? "Receive " : "Recibir ") + `${lockedAsset.name} (${lockedAsset.symbol})`;
+        document.getElementById("pfReceiveModal").classList.add("open");
+        pfUpdateBodyScrollLock();
+        pfSelectReceiveTab(tab);
+      } else {
+        if (tabsEl) tabsEl.style.display = "grid";
+        if (titleEl) titleEl.textContent = _pfLang === "en" ? "Receive to Sivar Cold Wallet" : "Recibir en Sivar Cold Wallet";
+        document.getElementById("pfReceiveModal").classList.add("open");
+        pfUpdateBodyScrollLock();
+        pfSelectReceiveTab("btc");
+      }
+    }
+    let _pfReturnToAsset = null;
     function pfCloseReceiveModal() {
       document.getElementById("pfReceiveModal").classList.remove("open");
+      if (_pfReturnToAsset) {
+        const backAsset = _pfReturnToAsset;
+        _pfReturnToAsset = null;
+        pfOpenHistoryModal(backAsset.type, backAsset.chainId || "", backAsset.symbol);
+        return;
+      }
       pfUpdateBodyScrollLock();
     }
+    let _pfRecBtcAddrs = [];
+    let _pfRecBtcIdx = 0;
+
+    function pfRenderRecQr(addr) {
+      const qrBox = document.getElementById("pfRecQrBox");
+      const addrEl = document.getElementById("pfRecAddrText");
+      _pfRecCurrentAddr = addr;
+      if (qrBox) qrBox.innerHTML = "";
+      if (!addr) {
+        if (addrEl) addrEl.textContent = _pfLang === "en" ? "Sync your ESP32 or save your public addresses first." : "Sincroniza tu ESP32 o guarda tus direcciones públicas primero.";
+        if (qrBox) qrBox.innerHTML = `<span style="color:#64748b; font-size:11px; padding:12px;">${_pfLang === "en" ? "No address" : "Sin dirección"}</span>`;
+        return;
+      }
+      if (addrEl) addrEl.textContent = addr;
+      if (typeof QRCode !== "undefined" && qrBox) {
+        new QRCode(qrBox, { text: addr, width: 172, height: 172, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+
+    function pfSelectBtcReceiveIdx(idx) {
+      if (!_pfRecBtcAddrs.length) return;
+      _pfRecBtcIdx = Math.max(0, Math.min(idx, _pfRecBtcAddrs.length - 1));
+      const lbl = document.getElementById("pfRecBtcIdxLabel");
+      if (lbl) lbl.textContent = (_pfLang === "en" ? "Address #" : "Dirección #") + _pfRecBtcIdx;
+      pfRenderRecQr(_pfRecBtcAddrs[_pfRecBtcIdx]);
+      pfRenderBtcAddrList();
+    }
+
+    function pfNextBtcReceiveAddr() {
+      if (!_pfRecBtcAddrs.length) return;
+      pfSelectBtcReceiveIdx((_pfRecBtcIdx + 1) % _pfRecBtcAddrs.length);
+    }
+
+    function pfRenderBtcAddrList() {
+      const box = document.getElementById("pfRecBtcAddrList");
+      if (!box) return;
+      const funded = new Set((_pfBtcUtxos || []).map(u => u.addr));
+      box.innerHTML = _pfRecBtcAddrs.map((a, i) => {
+        const active = i === _pfRecBtcIdx;
+        const hasBal = funded.has(a);
+        return `
+          <button type="button" onclick="pfSelectBtcReceiveIdx(${i})" style="width:100%; background:${active ? 'rgba(0,82,255,0.16)' : '#06080d'}; border:1px solid ${active ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.07)'}; border-radius:10px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; text-align:left;">
+            <span style="font-size:11px; font-weight:700; color:${active ? '#60a5fa' : '#94a3b8'}; font-family:var(--mono); flex-shrink:0;">#${i}</span>
+            <span style="font-size:11px; color:#e2e8f0; font-family:var(--mono); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${a}</span>
+            ${hasBal ? `<span style="width:6px; height:6px; border-radius:50%; background:#34d399; flex-shrink:0;"></span>` : ''}
+          </button>`;
+      }).join("");
+    }
+
+    function pfToggleBtcAddrList() {
+      const box = document.getElementById("pfRecBtcAddrList");
+      if (!box) return;
+      const open = box.style.display === "flex";
+      box.style.display = open ? "none" : "flex";
+      if (!open) pfRenderBtcAddrList();
+    }
+
     async function pfSelectReceiveTab(tab) {
       _pfRecActiveTab = tab;
       document.querySelectorAll(".pf-seg-tab[data-rec]").forEach(b => b.classList.toggle("active", b.dataset.rec === tab));
       const sub = document.getElementById("pfRecSubtitle");
-      const qrBox = document.getElementById("pfRecQrBox");
-      const addrEl = document.getElementById("pfRecAddrText");
-      qrBox.innerHTML = "";
+      const btcTools = document.getElementById("pfRecBtcTools");
+      const btcList = document.getElementById("pfRecBtcAddrList");
+      if (btcList) btcList.style.display = "none";
       let addr = "";
       if (tab === "btc") {
-        sub.textContent = "Red Bitcoin Mainnet (Native SegWit bc1q...)";
+        sub.textContent = _pfLang === "en" ? "Bitcoin Mainnet (Native SegWit bc1q...)" : "Red Bitcoin Mainnet (Native SegWit bc1q...)";
         const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
         if (zpub) {
-          const meta = window._pfBtcMetaCache || await pfDeriveBtcAddresses(zpub, 12, 6);
-          addr = meta.external[0] || "";
+          const meta = (window._pfBtcMetaCache && window._pfBtcMetaCache.external && window._pfBtcMetaCache.external.length >= 20)
+            ? window._pfBtcMetaCache
+            : await pfDeriveBtcAddresses(zpub, 20, 6);
+          _pfRecBtcAddrs = meta.external || [];
+          const funded = new Set((_pfBtcUtxos || []).map(u => u.addr));
+          const firstUnused = _pfRecBtcAddrs.findIndex(a => !funded.has(a));
+          _pfRecBtcIdx = firstUnused >= 0 ? firstUnused : 0;
+          addr = _pfRecBtcAddrs[_pfRecBtcIdx] || "";
+        } else {
+          _pfRecBtcAddrs = [];
+          _pfRecBtcIdx = 0;
+        }
+        if (btcTools) {
+          btcTools.style.display = _pfRecBtcAddrs.length > 0 ? "flex" : "none";
+          const nextBtn = document.getElementById("pfRecBtcNextBtn");
+          const listBtn = document.getElementById("pfRecBtcListBtn");
+          const idxLbl = document.getElementById("pfRecBtcIdxLabel");
+          if (nextBtn) nextBtn.textContent = _pfLang === "en" ? "Next address" : "Nueva dirección";
+          if (listBtn) listBtn.textContent = _pfLang === "en" ? "List" : "Listado";
+          if (idxLbl) idxLbl.textContent = (_pfLang === "en" ? "Address #" : "Dirección #") + _pfRecBtcIdx;
         }
       } else if (tab === "sol") {
-        sub.textContent = "Red Solana Mainnet (SOL, USDC y USDT SPL)";
+        if (btcTools) btcTools.style.display = "none";
+        sub.textContent = _pfLang === "en" ? "Solana Mainnet (SOL, USDC & USDT SPL)" : "Red Solana Mainnet (SOL, USDC y USDT SPL)";
         addr = (localStorage.getItem("sivar_watch_sol") || window._mcSolAddr || "").trim();
       } else {
-        sub.textContent = "Misma dirección 0x para Ethereum, Base, Arbitrum, Polygon, Optimism y BSC";
+        if (btcTools) btcTools.style.display = "none";
+        sub.textContent = _pfLang === "en" ? "Same 0x address for Ethereum, Base, Arbitrum, Polygon, Optimism & BSC" : "Misma dirección 0x para Ethereum, Base, Arbitrum, Polygon, Optimism y BSC";
         addr = (localStorage.getItem("sivar_watch_evm") || window._mcEvmAddr || "").trim();
       }
-      _pfRecCurrentAddr = addr;
-      if (!addr) {
-        addrEl.textContent = "Sincroniza tu ESP32 o guarda tus direcciones públicas primero.";
-        qrBox.innerHTML = `<span style="color:#64748b; font-size:11px; padding:12px;">Sin dirección</span>`;
-        return;
-      }
-      addrEl.textContent = addr;
-      if (typeof QRCode !== "undefined") {
-        new QRCode(qrBox, { text: addr, width: 172, height: 172, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
-      }
+      pfRenderRecQr(addr);
     }
     function pfCopyReceiveAddr() {
       if (!_pfRecCurrentAddr) return;
@@ -4911,15 +5688,45 @@
       document.getElementById("pfSendTxidLink").href = explorerUrl;
       box.style.display = "block";
       document.getElementById("pfSendSubmitBtn").disabled = false;
+      try {
+        if (_pfSendAsset && txid && typeof pfHistCacheKey === "function") {
+          const key = pfHistCacheKey(_pfSendAsset);
+          const amt = parseFloat((document.getElementById("pfSendAmt")?.value || "0").replace(",", ".")) || 0;
+          const prev = pfReadHistCache(key);
+          const list = Array.isArray(prev?.items) ? prev.items.filter(x => x.hash !== txid) : [];
+          list.unshift({
+            hash: txid,
+            dir: "out",
+            amount: amt,
+            time: Math.floor(Date.now() / 1000),
+            confirmed: false,
+            url: explorerUrl || "#"
+          });
+          pfWriteHistCache(key, list);
+        }
+      } catch (_) {}
     }
     function pfSyncSendConnBar() {
       const bar = document.getElementById("pfSendConnBar");
       if (bar) bar.style.display = connMode ? "none" : "flex";
+      if (connMode) {
+        if (window._hwMismatch) {
+          pfSetSendStatus(_pfLang === "en"
+            ? "Different Sivar Cold connected. Connect the device that owns this wallet (or sync in Settings)."
+            : "Conectaste otro Sivar Cold distinto al de esta billetera. Conecta el dispositivo correcto o sincronízalo en Ajustes.", true);
+        } else if (typeof pfClearConnErrors === "function") {
+          pfClearConnErrors();
+        }
+      }
     }
-    function pfToggleSecretField(inputId, btn) {
+    async function pfToggleSecretField(inputId, btn) {
       const el = document.getElementById(inputId);
       if (!el) return;
       const showing = el.type === "text";
+      if (!showing && localStorage.getItem("sivar_bio_lock") === "1") {
+        const ok = await pfEnsureBiometricFresh(_pfLang === "en" ? "Verify to view Watch-Only address" : "Verifica tu identidad para mostrar la dirección");
+        if (!ok) return;
+      }
       el.type = showing ? "password" : "text";
       if (btn) btn.textContent = showing ? (_pfLang === "en" ? "Show" : "Mostrar") : (_pfLang === "en" ? "Hide" : "Ocultar");
     }
@@ -4933,7 +5740,10 @@
       });
     }
     function pfOpenSettingsModal(tab = "hw") {
-      pfLoadSavedInputs();
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      document.body.classList.add("pf-native-app");
+    }
+    pfLoadSavedInputs();
       pfMaskAllKeyFields();
       document.getElementById("pfSettingsModal").classList.add("open");
       pfUpdateBodyScrollLock();
@@ -5041,6 +5851,8 @@
       document.getElementById("pfSendAmt").value = "";
       document.getElementById("pfSendUsdHint").textContent = "≈ $0.00 USD";
       document.getElementById("pfSendAtaBox").style.display = "none";
+      const extBan = document.getElementById("pfSendExtBanner");
+      if (extBan) extBan.style.display = "none";
       document.getElementById("pfSendResult").style.display = "none";
       document.getElementById("pfSendSubmitBtn").disabled = false;
       pfSetSendStatus("");
@@ -5048,23 +5860,53 @@
 
       const destInput = document.getElementById("pfSendDest");
       const feeWrap = document.getElementById("pfSendBtcFeeWrap");
+      const otherFeeRow = document.getElementById("pfSendOtherFeeRow");
+      const unitBtn = document.getElementById("pfSendUnitBtn");
+      const unitTag = document.getElementById("pfSendAmtUnitTag");
+      _pfSendInputMode = "crypto";
+      if (unitBtn) {
+        const showToggle = !!(asset.price && asset.price > 0 && asset.symbol !== "USDC" && asset.symbol !== "USDT");
+        unitBtn.style.display = showToggle ? "inline-flex" : "none";
+        unitBtn.textContent = `USD ⇄ ${asset.symbol}`;
+      }
+      if (unitTag) unitTag.textContent = asset.symbol;
       if (asset.type === "btc") {
         destInput.placeholder = "bc1q... / bc1p... / 1... / 3...";
         feeWrap.style.display = "block";
+        if (otherFeeRow) otherFeeRow.style.display = "none";
         pfLoadBtcFeeRates();
       } else if (asset.type === "sol") {
-        destInput.placeholder = "Dirección Solana (Base58)...";
+        destInput.placeholder = _pfLang === "en" ? "Solana address (Base58)..." : "Dirección Solana (Base58)...";
         feeWrap.style.display = "none";
+        if (otherFeeRow) {
+          otherFeeRow.style.display = "flex";
+          const lbl = document.getElementById("pfSendOtherFeeLbl");
+          const val = document.getElementById("pfSendOtherFeeVal");
+          if (lbl) lbl.textContent = _pfLang === "en" ? "Estimated network fee" : "Comisión estimada de red";
+          if (val) val.textContent = "~0.000005 SOL (<$0.01)";
+        }
       } else {
         destInput.placeholder = "0x...";
         feeWrap.style.display = "none";
+        pfLoadEvmFeeEstimate(asset);
       }
       document.getElementById("pfSendModal").classList.add("open");
       pfUpdateBodyScrollLock();
     }
     function pfCloseSendModal() {
+      if (window._pfModalTxActive && connMode) {
+        sendData("CANCEL_TX\n").catch(() => {});
+      }
       window._pfModalTxActive = null;
+      const sendBtn = document.getElementById("pfSendSubmitBtn");
+      if (sendBtn) sendBtn.disabled = false;
       document.getElementById("pfSendModal").classList.remove("open");
+      if (_pfReturnToAsset) {
+        const backAsset = _pfReturnToAsset;
+        _pfReturnToAsset = null;
+        pfOpenHistoryModal(backAsset.type, backAsset.chainId || "", backAsset.symbol);
+        return;
+      }
       pfUpdateBodyScrollLock();
     }
     document.addEventListener("click", (e) => {
@@ -5076,15 +5918,70 @@
         if (trig) trig.classList.remove("open");
       }
     });
+    let _pfSendInputMode = "crypto";
+    function pfToggleSendUnit() {
+      if (!_pfSendAsset || !_pfSendAsset.price) return;
+      const inp = document.getElementById("pfSendAmt");
+      const raw = parseFloat((inp?.value || "0").replace(",", ".")) || 0;
+      const unitTag = document.getElementById("pfSendAmtUnitTag");
+      if (_pfSendInputMode === "crypto") {
+        _pfSendInputMode = "usd";
+        if (unitTag) unitTag.textContent = "USD";
+        if (inp && raw > 0) inp.value = (raw * _pfSendAsset.price).toFixed(2);
+      } else {
+        _pfSendInputMode = "crypto";
+        if (unitTag) unitTag.textContent = _pfSendAsset.symbol;
+        if (inp && raw > 0) inp.value = (raw / _pfSendAsset.price).toFixed(_pfSendAsset.decimalsShow);
+      }
+      pfOnSendInputChange();
+    }
+    function pfGetSendCryptoAmount() {
+      if (!_pfSendAsset) return 0;
+      const raw = parseFloat((document.getElementById("pfSendAmt")?.value || "0").replace(",", ".")) || 0;
+      if (!(raw > 0)) return 0;
+      if (_pfSendInputMode === "usd" && _pfSendAsset.price > 0) {
+        return raw / _pfSendAsset.price;
+      }
+      return raw;
+    }
+    async function pfLoadEvmFeeEstimate(asset) {
+      const row = document.getElementById("pfSendOtherFeeRow");
+      const lbl = document.getElementById("pfSendOtherFeeLbl");
+      const val = document.getElementById("pfSendOtherFeeVal");
+      if (!row || !val) return;
+      row.style.display = "flex";
+      if (lbl) lbl.textContent = _pfLang === "en" ? "Estimated network fee" : "Comisión estimada de red";
+      val.textContent = "...";
+      try {
+        const cfg = (typeof MC_EVM_CHAINS !== "undefined") ? MC_EVM_CHAINS[String(asset.chainId)] : null;
+        if (!cfg || !cfg.rpc) { val.textContent = "~$0.05"; return; }
+        const r = await fetch(cfg.rpc, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_gasPrice", params: [] })
+        });
+        const j = await r.json();
+        const gasPriceWei = j?.result ? parseInt(j.result, 16) : 0;
+        const gasLimit = (asset.symbol === "USDC" || asset.symbol === "USDT") ? 65000 : 21000;
+        const feeNative = (gasPriceWei * gasLimit) / 1e18;
+        const natAsset = _pfLastAssets.find(a => a.type === "evm" && String(a.chainId) === String(asset.chainId) && a.symbol === cfg.native);
+        const natPrice = natAsset?.price || (cfg.native === "ETH" ? 3000 : 0);
+        const feeUsd = natPrice ? feeNative * natPrice : 0;
+        const usdPart = feeUsd > 0 ? (feeUsd < 0.01 ? " (<$0.01)" : ` (${pfFmtUsd(feeUsd)})`) : "";
+        val.textContent = `~${feeNative.toFixed(6)} ${cfg.native}${usdPart}`;
+      } catch (_) {
+        val.textContent = "~0.0001";
+      }
+    }
     async function pfLoadBtcFeeRates() {
       try {
-        const r = await fetch("https://mempool.space/api/v1/fees/recommended");
+        const r = await fetch("https://mempool.space/api/v1/fees/recommended?t=" + Date.now(), { cache: "no-store" });
         if (r.ok) {
           const j = await r.json();
           _pfBtcFeeRates = {
-            hour: Math.max(1, j.hourFee || 2),
-            half: Math.max(1, j.halfHourFee || 4),
-            fast: Math.max(1, j.fastestFee || 8)
+            hour: Math.max(1, Number(j.hourFee || j.economyFee || 1)),
+            half: Math.max(1, Number(j.halfHourFee || 2)),
+            fast: Math.max(1, Number(j.fastestFee || 4))
           };
         }
       } catch (_) { }
@@ -5093,10 +5990,25 @@
       document.getElementById("pfFeeFast").textContent = `${_pfBtcFeeRates.fast} sat/vB`;
       pfSelectBtcFee(_pfBtcSelectedFee);
     }
+    function pfGetActiveBtcFeeRate() {
+      if (_pfBtcSelectedFee === "custom") {
+        const v = parseFloat(document.getElementById("pfFeeCustomInput")?.value || "5");
+        return Math.max(1, Math.min(500, Math.round(isFinite(v) ? v : 5)));
+      }
+      return _pfBtcFeeRates[_pfBtcSelectedFee] || 4;
+    }
+    function pfOnCustomBtcFeeChange() {
+      if (_pfBtcSelectedFee !== "custom") _pfBtcSelectedFee = "custom";
+      pfSelectBtcFee("custom");
+    }
     function pfSelectBtcFee(level) {
       _pfBtcSelectedFee = level;
       document.querySelectorAll(".pf-fee-btn").forEach(b => b.classList.toggle("active", b.dataset.fee === level));
-      const rate = _pfBtcFeeRates[level] || 4;
+      const customWrap = document.getElementById("pfFeeCustomWrap");
+      if (customWrap) customWrap.style.display = level === "custom" ? "flex" : "none";
+      const rate = pfGetActiveBtcFeeRate();
+      const customBtnVal = document.getElementById("pfFeeCustomBtnVal");
+      if (customBtnVal) customBtnVal.textContent = level === "custom" ? `${rate} sat/vB` : "sat/vB";
       const estSats = rate * 141; // 1-in 2-out P2WPKH aprox 141 vB
       const estUsd = (estSats / 1e8) * (_pfSendAsset?.price || 0);
       document.getElementById("pfSendBtcFeeEst").textContent = `~${estSats} sats (${pfFmtUsd(estUsd)})`;
@@ -5105,32 +6017,30 @@
       if (!_pfSendAsset) return;
       let maxVal = _pfSendAsset.amount;
       if (_pfSendAsset.type === "btc") {
-        const feeBtc = ((_pfBtcFeeRates[_pfBtcSelectedFee] || 4) * 141) / 1e8;
+        const feeBtc = (pfGetActiveBtcFeeRate() * 141) / 1e8;
         maxVal = Math.max(0, maxVal - feeBtc);
       } else if (_pfSendAsset.type === "sol" && _pfSendAsset.symbol === "SOL") {
         maxVal = Math.max(0, maxVal - 0.001);
       }
-      document.getElementById("pfSendAmt").value = maxVal > 0 ? maxVal.toFixed(_pfSendAsset.decimalsShow) : "0";
+      if (_pfSendInputMode === "usd" && _pfSendAsset.price > 0) {
+        document.getElementById("pfSendAmt").value = maxVal > 0 ? (maxVal * _pfSendAsset.price).toFixed(2) : "0";
+      } else {
+        document.getElementById("pfSendAmt").value = maxVal > 0 ? maxVal.toFixed(_pfSendAsset.decimalsShow) : "0";
+      }
       pfOnSendInputChange();
     }
     function pfOnSendInputChange() {
       if (!_pfSendAsset) return;
-      const amt = parseFloat((document.getElementById("pfSendAmt").value || "0").replace(",", ".")) || 0;
-      document.getElementById("pfSendUsdHint").textContent = `≈ ${pfFmtUsd(amt * (_pfSendAsset.price || 0))} USD`;
-      const ataBox = document.getElementById("pfSendAtaBox");
-      if (_pfSendAsset.type === "sol" && (_pfSendAsset.symbol === "USDC" || _pfSendAsset.symbol === "USDT")) {
-        const dest = document.getElementById("pfSendDest").value.trim();
-        try {
-          if (dest.length >= 32 && mcB58Decode(dest).length === 32) {
-            const cfg = MC_SOL_MINTS[_pfSendAsset.symbol];
-            const dstAta = mcSolFindAta(dest, cfg.mint);
-            ataBox.innerHTML = `<b>Cuenta Token ${_pfSendAsset.symbol} (ATA) que verás en el ESP32:</b><br><span style="font-family:var(--mono); color:#38bdf8; word-break:break-all;">${dstAta}</span><br><a href="https://solscan.io/account/${dstAta}" target="_blank" style="color:#93c5fd; text-decoration:underline; font-weight:700;">Verificar propietario (Owner) en Solscan</a>`;
-            ataBox.style.display = "block";
-            return;
-          }
-        } catch (_) { }
+      const raw = parseFloat((document.getElementById("pfSendAmt").value || "0").replace(",", ".")) || 0;
+      const hintEl = document.getElementById("pfSendUsdHint");
+      if (_pfSendInputMode === "usd" && _pfSendAsset.price > 0) {
+        const cryptoAmt = raw / _pfSendAsset.price;
+        if (hintEl) hintEl.textContent = `≈ ${cryptoAmt.toFixed(_pfSendAsset.decimalsShow)} ${_pfSendAsset.symbol}`;
+      } else {
+        if (hintEl) hintEl.textContent = `≈ ${pfFmtUsd(raw * (_pfSendAsset.price || 0))} USD`;
       }
-      ataBox.style.display = "none";
+      const ataBox = document.getElementById("pfSendAtaBox");
+      if (ataBox) ataBox.style.display = "none";
     }
 
     async function pfSubmitSendModal() {
@@ -5140,9 +6050,15 @@
         pfSetSendStatus("Conecta primero tu ESP32 por USB o Bluetooth arriba.", true);
         return;
       }
+      if (window._hwMismatch) {
+        pfSetSendStatus(_pfLang === "en"
+          ? "Signing blocked: connected Sivar Cold does not match this wallet."
+          : "Firma bloqueada: el Sivar Cold conectado no coincide con esta billetera.", true);
+        return;
+      }
       const dest = document.getElementById("pfSendDest").value.trim();
-      const amtStr = document.getElementById("pfSendAmt").value.trim().replace(",", ".");
-      const amtNum = parseFloat(amtStr);
+      const amtNum = pfGetSendCryptoAmount();
+      const amtStr = amtNum > 0 ? amtNum.toFixed(_pfSendAsset.decimalsShow).replace(/\.?0+$/, "") : "";
       if (!dest || !(amtNum > 0)) {
         pfSetSendStatus("Ingresa una dirección destino y un monto válido mayor a 0.", true);
         return;
@@ -5150,13 +6066,17 @@
       document.getElementById("pfSendResult").style.display = "none";
       document.getElementById("pfSendSubmitBtn").disabled = true;
 
+      if (_pfSendAsset.price && _pfSendAsset.price > 0) {
+        try { await sendData(`SET_USD:${Number(_pfSendAsset.price).toFixed(4)}\n`); } catch (_) {}
+      }
+
       if (_pfSendAsset.type === "sol") {
         window._pfModalTxActive = "sol";
         document.getElementById("mcSolAsset").value = _pfSendAsset.symbol;
         document.getElementById("mcSolAmount").value = amtStr;
         document.getElementById("mcSolTo").value = dest;
         if (!window._mcSolAddr) window._mcSolAddr = (localStorage.getItem("sivar_watch_sol") || "").trim();
-        pfSetSendStatus("Preparando envío en Solana y solicitando desbloqueo en tu ESP32...");
+        pfSetSendStatus(_pfLang === "en" ? "Preparing transaction..." : "Preparando transacción...");
         await mcBuildAndSignSolTx();
         if (!window._pfModalTxActive) document.getElementById("pfSendSubmitBtn").disabled = false;
       } else if (_pfSendAsset.type === "evm") {
@@ -5168,7 +6088,7 @@
         if (!window._mcEvmAddr) window._mcEvmAddr = (localStorage.getItem("sivar_watch_evm") || "").trim();
         const autoEl = document.getElementById("mcEvmAutoParams");
         if (autoEl) autoEl.checked = true;
-        pfSetSendStatus(`Calculando Nonce/Gas en ${_pfSendAsset.network} y enviando al ESP32...`);
+        pfSetSendStatus(_pfLang === "en" ? "Confirm on your Sivar Cold..." : "Confirma en tu Sivar Cold...");
         await mcSignEvmTx();
       } else if (_pfSendAsset.type === "btc") {
         try {
@@ -5177,7 +6097,7 @@
           const sendSats = Math.round(amtNum * 1e8);
           if (sendSats < 546) throw new Error("El monto mínimo de Bitcoin es 546 sats (0.00000546 BTC).");
 
-          pfSetSendStatus("Consultando UTXOs disponibles en Bitcoin Mainnet...");
+          pfSetSendStatus(_pfLang === "en" ? "Preparing transaction..." : "Preparando transacción...");
           const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
           if (!zpub) throw new Error("Falta ZPUB configurado.");
           const meta = window._pfBtcMetaCache || await pfDeriveBtcAddresses(zpub, 12, 6);
@@ -5199,7 +6119,7 @@
 
           // Seleccionar UTXOs mayores primero
           utxoCandidates.sort((a, b) => b.value - a.value);
-          const feeRate = _pfBtcFeeRates[_pfBtcSelectedFee] || 4;
+          const feeRate = pfGetActiveBtcFeeRate();
           const selected = [];
           let totalIn = 0;
           let feeSats = 0;
@@ -5261,13 +6181,72 @@
       }
     }
 
+    function pfBuildWelcomeCardHtml() {
+      const en = _pfLang === "en";
+      const tHead = en ? "Get started with Sivar Cold" : "Comienza con Sivar Cold";
+      const tSub = en ? "Hardware vault companion & non-custodial Watch-Only viewer." : "Companion de bóveda fría y visor Watch-Only sin custodia.";
+      const o1t = en ? "Connect Sivar Cold (BLE)" : "Conectar mi Sivar Cold (BLE)";
+      const o1s = en ? "Pair your ESP32 device to sync & sign" : "Vincula tu ESP32 para sincronizar y firmar";
+      const o2t = en ? "Watch-Only Mode" : "Usar en modo Watch-Only";
+      const o2s = en ? "Paste public BTC, EVM or Solana addresses" : "Pega direcciones públicas BTC, EVM o Solana";
+      const o3t = en ? "Get Sivar Cold Hardware" : "Obtener mi Sivar Cold";
+      const o3s = en ? "Don't have a device yet? Explore editions" : "¿Aún no tienes el dispositivo? Ver modelos";
+
+      return `
+        <div style="background:#0c1018; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+          <div style="padding:2px 2px 4px;">
+            <div style="font-size:14.5px; font-weight:800; color:#fff;">${tHead}</div>
+            <div style="font-size:12px; color:#8b95a7; margin-top:2px;">${tSub}</div>
+          </div>
+
+          <button type="button" onclick="toggleBle()" style="width:100%; background:rgba(0,82,255,0.14); border:1px solid rgba(56,189,248,0.4); border-radius:13px; padding:12px 13px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; text-align:left;">
+            <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+              <div style="width:34px; height:34px; border-radius:10px; background:#0052FF; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:#fff;">${o1t}</div>
+                <div style="font-size:11px; color:#93c5fd; margin-top:1px;">${o1s}</div>
+              </div>
+            </div>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+
+          <button type="button" onclick="pfOpenSettingsModal('keys')" style="width:100%; background:#06080d; border:1px solid rgba(255,255,255,0.08); border-radius:13px; padding:12px 13px; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; text-align:left;">
+            <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+              <div style="width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,0.06); color:#cbd5e1; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:#fff;">${o2t}</div>
+                <div style="font-size:11px; color:#8b95a7; margin-top:1px;">${o2s}</div>
+              </div>
+            </div>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+
+          <a href="https://signer.sivarexchange.com/store.html" target="_blank" rel="noopener" style="width:100%; background:#06080d; border:1px solid rgba(255,255,255,0.08); border-radius:13px; padding:12px 13px; display:flex; align-items:center; justify-content:space-between; gap:10px; text-decoration:none; text-align:left;">
+            <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+              <div style="width:34px; height:34px; border-radius:10px; background:rgba(16,185,129,0.14); color:#34d399; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+              </div>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:#fff;">${o3t}</div>
+                <div style="font-size:11px; color:#8b95a7; margin-top:1px;">${o3s}</div>
+              </div>
+            </div>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>
+          </a>
+        </div>`;
+    }
+
     function pfRenderAssets() {
       const box = document.getElementById("pfAssetList");
       const showZero = document.getElementById("pfShowZero")?.checked || false;
       const list = showZero ? _pfLastAssets : _pfLastAssets.filter(a => a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0));
 
       if (_pfLastAssets.length === 0) {
-        box.innerHTML = `<div class="pf-empty-state">Guarda tu ZPUB, dirección EVM (0x...) y dirección Solana abajo, o pulsa "Sincronizar ESP32" para ver tu portafolio completo.</div>`;
+        box.innerHTML = pfBuildWelcomeCardHtml();
         return;
       }
       if (list.length === 0) {
@@ -5284,19 +6263,9 @@
         const priceStr = a.price ? `${pfFmtUsd(a.price)}` : "—";
         const amtStr = _pfHideBalances ? `•••• ${a.symbol}` : `${a.amount.toFixed(a.decimalsShow)} ${a.symbol}`;
         const usdStr = _pfHideBalances ? "••••" : pfFmtUsd(a.usd);
-        let extraUtxo = "";
-        if (a.type === "btc" && _pfBtcUtxos.length > 0 && !_pfHideBalances) {
-          const uRows = _pfBtcUtxos.map(x =>
-            `<div style="display:flex; justify-content:space-between; gap:8px;">
-              <a href="https://mempool.space/address/${x.addr}" target="_blank" onclick="event.stopPropagation()" style="color:#60a5fa; text-decoration:none;">${x.label} · ${x.addr.slice(0, 10)}...${x.addr.slice(-6)}</a>
-              <span style="color:#94a3b8;">${(x.sats / 1e8).toFixed(8)} BTC</span>
-            </div>`
-          ).join("");
-          extraUtxo = `<div class="pf-utxo-box">${uRows}</div>`;
-        }
         return `
           <div>
-            <div class="pf-asset-row" onclick="pfQuickSend('${a.type}','${a.chainId || ''}','${a.symbol}')">
+            <div class="pf-asset-row" onclick="pfOpenHistoryModal('${a.type}','${a.chainId || ''}','${a.symbol}')">
               <div class="pf-asset-left">
                 <div class="pf-icon-wrap">
                   <div class="pf-icon-main">${icSvg}</div>
@@ -5318,7 +6287,6 @@
                 <svg class="pf-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
               </div>
             </div>
-            ${extraUtxo}
           </div>`;
       }).join("");
     }
@@ -5327,9 +6295,13 @@
       localStorage.removeItem("sivar_watch_zpub");
       localStorage.removeItem("sivar_watch_evm");
       localStorage.removeItem("sivar_watch_sol");
+      localStorage.removeItem("sivar_tx_hist_cache");
       _pfLastAssets = [];
       _pfBtcUtxos = [];
-      pfLoadSavedInputs();
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      document.body.classList.add("pf-native-app");
+    }
+    pfLoadSavedInputs();
       document.getElementById("pfTotalUsd").textContent = "$0.00";
       ["pfSegBtc", "pfSegStable", "pfSegSol", "pfSegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = "0%"; });
       ["pfLegBtc", "pfLegStable", "pfLegSol", "pfLegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = "0%"; });
@@ -5376,7 +6348,10 @@
 
     let _pfAutoLoadedOnce = false;
     function pfOnTabOpen() {
-      pfLoadSavedInputs();
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      document.body.classList.add("pf-native-app");
+    }
+    pfLoadSavedInputs();
       if (!_pfAutoLoadedOnce) {
         const hasAny = localStorage.getItem("sivar_watch_zpub") || localStorage.getItem("sivar_watch_evm") || localStorage.getItem("sivar_watch_sol");
         if (hasAny) {
@@ -5387,13 +6362,17 @@
     }
 
     async function pfRefreshAll() {
-      pfLoadSavedInputs();
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      document.body.classList.add("pf-native-app");
+    }
+    pfLoadSavedInputs();
       const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
       const evm = (localStorage.getItem("sivar_watch_evm") || "").trim();
       const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
       const statusEl = document.getElementById("pfStatusLine");
       if (!zpub && !evm && !sol) {
         statusEl.textContent = _pfLang === "en" ? "Watch-only" : "Solo lectura";
+        pfRenderAssets();
         return;
       }
       statusEl.textContent = _pfLang === "en" ? "Refreshing balances..." : "Actualizando balances...";
@@ -5660,6 +6639,11 @@
       });
       const btn = document.getElementById("pfLangBtn");
       if (btn) btn.textContent = (_pfLang === "es") ? "EN" : "ES";
+      const sct = document.getElementById("pfStoreCtaTitle");
+      const scs = document.getElementById("pfStoreCtaSub");
+      if (sct) sct.textContent = _pfLang === "en" ? "Get Sivar Cold Hardware" : "Obtener Sivar Cold Hardware";
+      if (scs) scs.textContent = _pfLang === "en" ? "Don't have a device yet? Explore models" : "¿Aún no tienes tu dispositivo? Ver modelos";
+      if (_pfLastAssets.length === 0 && typeof pfRenderAssets === "function") pfRenderAssets();
       if (window._pfLastUpdatedTime) {
         const st = document.getElementById("pfStatusLine");
         if (st) st.textContent = _pfLang === "en"
@@ -5721,9 +6705,917 @@
       });
     })();
 
+    // ================= ESCÁNER QR CON CÁMARA =================
+    let _pfQrStream = null;
+    let _pfQrRaf = null;
+    let _pfQrTargetInputId = null;
+    let _pfQrParseAmount = false;
+    let _pfQrDetector = null;
+
+    function pfParseQrWalletPayload(raw) {
+      let s = String(raw || "").trim();
+      let amount = null;
+      const qIdx = s.indexOf("?");
+      if (qIdx !== -1) {
+        const query = s.slice(qIdx + 1);
+        s = s.slice(0, qIdx);
+        try {
+          const params = new URLSearchParams(query);
+          const amt = params.get("amount") || params.get("value");
+          if (amt && !isNaN(parseFloat(amt))) amount = amt;
+        } catch (_) {}
+      }
+      s = s.replace(/^(bitcoin|ethereum|solana|polygon|bnb|bsc):/i, "");
+      if (s.includes("@")) s = s.split("@")[0];
+      if (s.includes("/")) s = s.split("/")[0];
+      return { address: s.trim(), amount };
+    }
+
+    function pfCloseQrScanner() {
+      if (_pfQrRaf) { cancelAnimationFrame(_pfQrRaf); _pfQrRaf = null; }
+      if (_pfQrStream) {
+        try { _pfQrStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        _pfQrStream = null;
+      }
+      const video = document.getElementById("pfQrVideo");
+      if (video) video.srcObject = null;
+      const m = document.getElementById("pfQrScanModal");
+      if (m) m.classList.remove("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+    }
+
+    async function pfOpenQrScanner(targetInputId, parseAmount) {
+      _pfQrTargetInputId = targetInputId;
+      _pfQrParseAmount = !!parseAmount;
+      const m = document.getElementById("pfQrScanModal");
+      const statusEl = document.getElementById("pfQrScanStatus");
+      const titleEl = document.getElementById("pfQrScanTitle");
+      const cancelBtn = document.getElementById("pfQrCancelBtn");
+      if (titleEl) titleEl.textContent = _pfLang === "en" ? "Scan QR Code" : "Escanear código QR";
+      if (cancelBtn) cancelBtn.textContent = _pfLang === "en" ? "Cancel" : "Cancelar";
+      if (statusEl) statusEl.textContent = _pfLang === "en" ? "Requesting camera access..." : "Solicitando acceso a la cámara...";
+      if (m) m.classList.add("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusEl) statusEl.textContent = _pfLang === "en" ? "Camera is not supported on this device." : "La cámara no está disponible en este dispositivo.";
+        return;
+      }
+
+      try {
+        _pfQrStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById("pfQrVideo");
+        const canvas = document.getElementById("pfQrCanvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        video.srcObject = _pfQrStream;
+        await video.play();
+        if (statusEl) statusEl.textContent = _pfLang === "en" ? "Point camera at the wallet QR code" : "Apunta la cámara al código QR de la dirección";
+
+        if ("BarcodeDetector" in window && !_pfQrDetector) {
+          try { _pfQrDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (_) { _pfQrDetector = null; }
+        }
+
+        let scanning = false;
+        const tick = async () => {
+          if (!_pfQrStream) return;
+          if (!scanning && video.readyState >= 2 && video.videoWidth > 0) {
+            scanning = true;
+            try {
+              let found = null;
+              if (_pfQrDetector) {
+                const codes = await _pfQrDetector.detect(video);
+                if (codes && codes.length > 0 && codes[0].rawValue) found = codes[0].rawValue;
+              }
+              if (!found && typeof window.jsQR === "function") {
+                const w = Math.min(640, video.videoWidth);
+                const h = Math.round(video.videoHeight * (w / video.videoWidth));
+                canvas.width = w;
+                canvas.height = h;
+                ctx.drawImage(video, 0, 0, w, h);
+                const img = ctx.getImageData(0, 0, w, h);
+                const qr = window.jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
+                if (qr && qr.data) found = qr.data;
+              }
+              if (found) {
+                const parsed = pfParseQrWalletPayload(found);
+                const inp = document.getElementById(_pfQrTargetInputId);
+                if (inp && parsed.address) {
+                  inp.value = parsed.address;
+                  if (_pfQrParseAmount && parsed.amount) {
+                    const amtEl = document.getElementById("pfSendAmt");
+                    if (amtEl && !amtEl.value) amtEl.value = parsed.amount;
+                  }
+                  if (_pfQrTargetInputId === "pfSendDest" && typeof pfOnSendInputChange === "function") {
+                    pfOnSendInputChange();
+                  } else if (typeof pfSyncWatchOnlyQrButtons === "function") {
+                    pfSyncWatchOnlyQrButtons();
+                  }
+                }
+                pfCloseQrScanner();
+                showToast({
+                  title: _pfLang === "en" ? "QR Scanned" : "QR escaneado",
+                  message: parsed.address.length > 24 ? `${parsed.address.slice(0, 12)}...${parsed.address.slice(-8)}` : parsed.address
+                });
+                return;
+              }
+            } catch (_) {}
+            scanning = false;
+          }
+          _pfQrRaf = requestAnimationFrame(tick);
+        };
+        _pfQrRaf = requestAnimationFrame(tick);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = _pfLang === "en"
+            ? "Camera permission denied or unavailable."
+            : "Permiso de cámara denegado o no disponible.";
+        }
+      }
+    }
+
+    // ================= HISTORIAL DE TRANSACCIONES POR ACTIVO =================
+    let _pfHistAsset = null;
+    const PF_BLOCKSCOUT_API = {
+      1: { api: "https://eth.blockscout.com/api/v2", exp: "https://etherscan.io/tx/" },
+      8453: { api: "https://base.blockscout.com/api/v2", exp: "https://basescan.org/tx/" },
+      42161: { api: "https://arbitrum.blockscout.com/api/v2", exp: "https://arbiscan.io/tx/" },
+      137: { api: "https://polygon.blockscout.com/api/v2", exp: "https://polygonscan.com/tx/" },
+      10: { api: "https://optimism.blockscout.com/api/v2", exp: "https://optimistic.etherscan.io/tx/" },
+      56: { api: null, exp: "https://bscscan.com/tx/" }
+    };
+
+    function pfFmtTxTime(tsSec) {
+      if (!tsSec) return _pfLang === "en" ? "Pending" : "Pendiente";
+      try {
+        const d = new Date(tsSec * 1000);
+        return d.toLocaleDateString(_pfLang === "en" ? "en-US" : "es-ES", { month: "short", day: "numeric" })
+          + " · " + d.toLocaleTimeString(_pfLang === "en" ? "en-US" : "es-ES", { hour: "2-digit", minute: "2-digit" });
+      } catch (_) { return ""; }
+    }
+
+    function pfCloseHistoryModal() {
+      const m = document.getElementById("pfTxHistoryModal");
+      if (m) m.classList.remove("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+    }
+
+    function pfHistActionSend() {
+      const a = _pfHistAsset;
+      _pfReturnToAsset = a;
+      pfCloseHistoryModal();
+      if (a) pfOpenSendModal(a);
+    }
+
+    function pfHistActionReceive() {
+      const a = _pfHistAsset;
+      _pfReturnToAsset = a;
+      pfCloseHistoryModal();
+      if (typeof pfOpenReceiveModal === "function") {
+        pfOpenReceiveModal(a);
+      }
+    }
+
+    function pfHistCacheKey(asset) {
+      return `${asset.type}_${asset.chainId || 0}_${asset.symbol}`;
+    }
+    function pfReadHistCache(key) {
+      try {
+        const all = JSON.parse(localStorage.getItem("sivar_tx_hist_cache") || "{}");
+        return all[key] || null;
+      } catch (_) { return null; }
+    }
+    function pfWriteHistCache(key, items) {
+      try {
+        const all = JSON.parse(localStorage.getItem("sivar_tx_hist_cache") || "{}");
+        all[key] = { ts: Date.now(), items: (items || []).slice(0, 20) };
+        localStorage.setItem("sivar_tx_hist_cache", JSON.stringify(all));
+      } catch (_) {}
+    }
+
+    async function pfRefreshActiveHistory(silent) {
+      const asset = _pfHistAsset;
+      if (!asset) return;
+      const btn = document.getElementById("pfHistRefreshBtn");
+      const listEl = document.getElementById("pfHistList");
+      if (btn) { btn.disabled = true; btn.textContent = _pfLang === "en" ? "Syncing..." : "Actualizando..."; }
+      if (!silent && listEl) {
+        listEl.innerHTML = `<div style="padding: 26px 12px; text-align: center; color: #8b95a7; font-size: 12px;">${_pfLang === "en" ? "Loading transaction history..." : "Consultando historial..."}</div>`;
+      }
+      try {
+        let items = [];
+        if (asset.type === "btc") items = await pfFetchBtcHistory();
+        else if (asset.type === "sol") items = await pfFetchSolHistory(asset);
+        else items = await pfFetchEvmHistory(asset);
+        pfWriteHistCache(pfHistCacheKey(asset), items);
+        if (_pfHistAsset === asset) pfRenderHistoryRows(items, asset.symbol, asset.decimalsShow);
+      } catch (_) {
+        if (!silent && _pfHistAsset === asset && listEl) {
+          listEl.innerHTML = `<div style="padding: 24px 12px; text-align: center; color: #f87171; font-size: 12px;">${_pfLang === "en" ? "Could not load history right now." : "No se pudo cargar el historial en este momento."}</div>`;
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = _pfLang === "en" ? "Refresh" : "Actualizar"; }
+      }
+    }
+
+    function pfRenderHistoryRows(items, symbol, decimalsShow) {
+      const box = document.getElementById("pfHistList");
+      if (!box) return;
+      if (!items || items.length === 0) {
+        box.innerHTML = `<div style="padding: 26px 12px; text-align: center; color: #64748b; font-size: 12px;">${_pfLang === "en" ? "No recent transactions found." : "No se encontraron transacciones recientes."}</div>`;
+        return;
+      }
+      box.innerHTML = items.slice(0, 20).map(tx => {
+        const isIn = tx.dir === "in";
+        const dirBg = isIn ? "rgba(16,185,129,0.14)" : "rgba(56,189,248,0.14)";
+        const dirCol = isIn ? "#34d399" : "#60a5fa";
+        const dirArrow = isIn
+          ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${dirCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>`
+          : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${dirCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`;
+        const label = isIn ? (_pfLang === "en" ? "Received" : "Recibido") : (_pfLang === "en" ? "Sent" : "Enviado");
+        const sign = isIn ? "+" : "-";
+        const amtNum = Math.abs(tx.amount || 0);
+        const amtText = _pfHideBalances ? `•••• ${symbol}` : `${sign}${amtNum.toFixed(Math.min(decimalsShow || 6, 6))} ${symbol}`;
+        const statusDot = tx.confirmed === false
+          ? `<span style="color:#fbbf24;">${_pfLang === "en" ? "Pending" : "Pendiente"}</span>`
+          : pfFmtTxTime(tx.time);
+        const shortHash = tx.hash ? `${tx.hash.slice(0, 8)}...${tx.hash.slice(-6)}` : "";
+        return `
+          <a class="pf-tx-row" href="${tx.url}" target="_blank">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="pf-tx-dir-icon" style="background:${dirBg};">${dirArrow}</div>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:700; color:#fff;">${label}</div>
+                <div style="font-size:11px; color:#8b95a7; margin-top:2px;">${statusDot} · <span style="font-family:var(--mono);">${shortHash}</span></div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:12.5px; font-weight:700; color:${isIn ? '#34d399' : '#f8fafc'}; font-family:var(--mono);">${amtText}</div>
+            </div>
+          </a>`;
+      }).join("");
+    }
+
+    async function pfFetchBtcHistory() {
+      const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
+      if (!zpub) return [];
+      const meta = window._pfBtcMetaCache || await pfDeriveBtcAddresses(zpub, 12, 6);
+      const allMeta = [...meta.externalMeta, ...meta.changeMeta];
+      const ownSet = new Set(allMeta.map(m => m.addr));
+      const checkAddrs = new Set(_pfBtcUtxos.map(u => u.addr));
+      meta.externalMeta.slice(0, 6).forEach(m => checkAddrs.add(m.addr));
+      meta.changeMeta.slice(0, 3).forEach(m => checkAddrs.add(m.addr));
+
+      const txMap = new Map();
+      for (const addr of checkAddrs) {
+        let arr = null;
+        for (const url of [`https://mempool.space/api/address/${addr}/txs`, `https://blockstream.info/api/address/${addr}/txs`]) {
+          try { const r = await fetch(url); if (r.ok) { arr = await r.json(); break; } } catch (_) {}
+        }
+        if (Array.isArray(arr)) {
+          for (const t of arr) {
+            if (!txMap.has(t.txid)) txMap.set(t.txid, t);
+          }
+        }
+        await new Promise(res => setTimeout(res, 70));
+      }
+
+      const out = [];
+      for (const t of txMap.values()) {
+        let inSats = 0, outSats = 0;
+        (t.vin || []).forEach(v => {
+          const a = v?.prevout?.scriptpubkey_address;
+          if (a && ownSet.has(a)) inSats += (v.prevout.value || 0);
+        });
+        (t.vout || []).forEach(v => {
+          const a = v?.scriptpubkey_address;
+          if (a && ownSet.has(a)) outSats += (v.value || 0);
+        });
+        const net = outSats - inSats;
+        out.push({
+          hash: t.txid,
+          dir: net >= 0 ? "in" : "out",
+          amount: Math.abs(net) / 1e8,
+          time: t?.status?.block_time || 0,
+          confirmed: !!t?.status?.confirmed,
+          url: `https://mempool.space/tx/${t.txid}`
+        });
+      }
+      out.sort((a, b) => (b.time || 9e12) - (a.time || 9e12));
+      return out;
+    }
+
+    async function pfSolRpcPost(url, payload) {
+      const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
+      if (capHttp && url.includes("api.mainnet-beta.solana.com")) {
+        const res = await capHttp.post({
+          url,
+          headers: { "Content-Type": "application/json" },
+          data: payload
+        });
+        return typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+      }
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    }
+
+    async function pfFetchSolHistory(asset) {
+      const solAddr = (localStorage.getItem("sivar_watch_sol") || "").trim();
+      if (!solAddr) return [];
+      const customRpc = (localStorage.getItem("sivar_custom_sol_rpc") || localStorage.getItem("sivar_sol_rpc") || "").trim();
+      const targetAddr = (asset.symbol === "USDC" || asset.symbol === "USDT") && MC_SOL_MINTS[asset.symbol]
+        ? mcSolFindAta(solAddr, MC_SOL_MINTS[asset.symbol].mint)
+        : solAddr;
+
+      const endpoints = customRpc
+        ? [customRpc]
+        : (window.Capacitor?.Plugins?.CapacitorHttp
+            ? ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com"]
+            : ["https://solana-rpc.publicnode.com"]);
+
+      let sigs = [];
+      let activeRpc = endpoints[0];
+      for (const rpcUrl of endpoints) {
+        try {
+          const sigJson = await pfSolRpcPost(rpcUrl, {
+            jsonrpc: "2.0", id: 1, method: "getSignaturesForAddress", params: [targetAddr, { limit: 12 }]
+          });
+          if (Array.isArray(sigJson?.result) && sigJson.result.length > 0) {
+            sigs = sigJson.result;
+            activeRpc = rpcUrl;
+            break;
+          }
+        } catch (_) {}
+      }
+      if (sigs.length === 0) return [];
+
+      const out = [];
+      const maxDetails = Math.min(sigs.length, 8);
+      for (let i = 0; i < maxDetails; i++) {
+        const s = sigs[i];
+        let detail = null;
+        try {
+          const txJson = await pfSolRpcPost(activeRpc, {
+            jsonrpc: "2.0", id: i + 1, method: "getTransaction",
+            params: [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]
+          });
+          detail = txJson?.result || null;
+        } catch (_) {}
+        let delta = 0;
+        let hasDelta = false;
+        if (detail && detail.meta) {
+          if (asset.symbol === "SOL") {
+            const keys = (detail.transaction?.message?.accountKeys || []).map(k => typeof k === "string" ? k : k.pubkey);
+            const idx = keys.indexOf(solAddr);
+            if (idx !== -1) {
+              delta = ((detail.meta.postBalances?.[idx] || 0) - (detail.meta.preBalances?.[idx] || 0)) / 1e9;
+              hasDelta = true;
+            }
+          } else {
+            const mint = MC_SOL_MINTS[asset.symbol]?.mint;
+            const pre = (detail.meta.preTokenBalances || []).find(b => b.mint === mint && b.owner === solAddr);
+            const post = (detail.meta.postTokenBalances || []).find(b => b.mint === mint && b.owner === solAddr);
+            const preAmt = parseFloat(pre?.uiTokenAmount?.uiAmountString || "0");
+            const postAmt = parseFloat(post?.uiTokenAmount?.uiAmountString || "0");
+            delta = postAmt - preAmt;
+            hasDelta = (pre || post) ? true : false;
+          }
+        }
+        out.push({
+          hash: s.signature,
+          dir: (!hasDelta || delta >= 0) ? "in" : "out",
+          amount: hasDelta ? Math.abs(delta) : 0,
+          time: s.blockTime || 0,
+          confirmed: s.confirmationStatus === "finalized" || s.confirmationStatus === "confirmed",
+          url: `https://solscan.io/tx/${s.signature}`
+        });
+      }
+      return out;
+    }
+
+    async function pfFetchEvmHistory(asset) {
+      const evmAddr = (localStorage.getItem("sivar_watch_evm") || "").trim();
+      if (!evmAddr) return [];
+      const cfg = PF_BLOCKSCOUT_API[asset.chainId];
+      if (!cfg || !cfg.api) return [];
+      const addrLow = evmAddr.toLowerCase();
+      const isToken = asset.symbol === "USDC" || asset.symbol === "USDT";
+      const url = isToken
+        ? `${cfg.api}/addresses/${evmAddr}/token-transfers?type=ERC-20`
+        : `${cfg.api}/addresses/${evmAddr}/transactions`;
+      const r = await fetch(url);
+      if (!r.ok) return [];
+      const j = await r.json();
+      const items = j?.items || [];
+      const out = [];
+      for (const it of items) {
+        if (isToken) {
+          const sym = String(it?.token?.symbol || "").toUpperCase();
+          if (!sym.includes(asset.symbol)) continue;
+          const dec = parseInt(it?.total?.decimals || it?.token?.decimals || "6", 10);
+          const rawVal = parseFloat(it?.total?.value || "0");
+          const amt = rawVal / Math.pow(10, dec);
+          const toAddr = String(it?.to?.hash || "").toLowerCase();
+          const hash = it.tx_hash || it.transaction_hash || "";
+          const ts = it.timestamp ? Math.floor(new Date(it.timestamp).getTime() / 1000) : 0;
+          out.push({ hash, dir: toAddr === addrLow ? "in" : "out", amount: amt, time: ts, confirmed: true, url: cfg.exp + hash });
+        } else {
+          const rawVal = parseFloat(it?.value || "0");
+          const amt = rawVal / 1e18;
+          const toAddr = String(it?.to?.hash || "").toLowerCase();
+          const hash = it.hash || "";
+          const ts = it.timestamp ? Math.floor(new Date(it.timestamp).getTime() / 1000) : 0;
+          out.push({ hash, dir: toAddr === addrLow ? "in" : "out", amount: amt, time: ts, confirmed: it.status !== "pending", url: cfg.exp + hash });
+        }
+      }
+      return out;
+    }
+
+    async function pfOpenHistoryModal(type, chainId, symbol) {
+      const asset = _pfLastAssets.find(a => a.type === type && String(a.chainId || "") === String(chainId || "") && a.symbol === symbol);
+      if (!asset) return;
+      _pfHistAsset = asset;
+
+      const icSvg = PF_COIN_ICONS[asset.symbol] || PF_COIN_ICONS.ETH;
+      const badge = asset.showNetBadge && PF_NET_BADGES[asset.network]
+        ? `<span class="pf-net-badge" style="background:transparent; overflow:hidden;">${PF_NET_BADGES[asset.network]}</span>` : "";
+      document.getElementById("pfHistIcon").innerHTML = `<div class="pf-icon-main">${icSvg}</div>${badge}`;
+      document.getElementById("pfHistTitle").textContent = asset.name;
+      const netPill = document.getElementById("pfHistNetPill");
+      if (netPill) netPill.textContent = asset.network;
+      const priceLine = document.getElementById("pfHistPriceLine");
+      if (priceLine) priceLine.textContent = asset.price ? pfFmtUsd(asset.price) : "—";
+      const balUsdEl = document.getElementById("pfHistBalUsd");
+      if (balUsdEl) balUsdEl.textContent = _pfHideBalances ? "••••••" : pfFmtUsd(asset.usd);
+      document.getElementById("pfHistSub").textContent = _pfHideBalances ? `•••• ${asset.symbol}` : `${asset.amount.toFixed(asset.decimalsShow)} ${asset.symbol}`;
+      document.getElementById("pfHistSendBtn").textContent = _pfLang === "en" ? "Send" : "Enviar";
+      document.getElementById("pfHistRecvBtn").textContent = _pfLang === "en" ? "Receive" : "Recibir";
+      document.getElementById("pfHistSectionLbl").textContent = _pfLang === "en" ? "Recent Activity" : "Actividad reciente";
+
+      const expLink = document.getElementById("pfHistExpLink");
+      if (expLink) {
+        expLink.textContent = _pfLang === "en" ? "Explorer" : "Explorador";
+        if (asset.explorerUrl) { expLink.href = asset.explorerUrl; expLink.style.display = "inline"; }
+        else expLink.style.display = "none";
+      }
+
+      const listEl = document.getElementById("pfHistList");
+      const refBtn = document.getElementById("pfHistRefreshBtn");
+      if (refBtn) refBtn.textContent = _pfLang === "en" ? "Refresh" : "Actualizar";
+
+      document.getElementById("pfTxHistoryModal").classList.add("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+
+      const cached = pfReadHistCache(pfHistCacheKey(asset));
+      if (cached && Array.isArray(cached.items)) {
+        pfRenderHistoryRows(cached.items, asset.symbol, asset.decimalsShow);
+        if (Date.now() - (cached.ts || 0) > 60000) {
+          pfRefreshActiveHistory(true);
+        }
+      } else {
+        pfRefreshActiveHistory(false);
+      }
+    }
+
+    // ================= BLOQUEO BIOMÉTRICO NATIVO (HUELLA / PIN) =================
+    let _pfBioLastVerifiedAt = 0;
+    let _pfBioHiddenAt = 0;
+
+    function getSivarBio() {
+      return (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.SivarBiometric)
+        ? window.Capacitor.Plugins.SivarBiometric : null;
+    }
+
+    async function pfEnsureBiometricFresh(subtitle) {
+      const bio = getSivarBio();
+      if (!bio) return true;
+      if (Date.now() - _pfBioLastVerifiedAt < 60000) return true;
+      try {
+        await bio.authenticate({
+          title: _pfLang === "en" ? "Sivar Cold Security" : "Seguridad Sivar Cold",
+          subtitle: subtitle || (_pfLang === "en" ? "Verify your identity" : "Verifica tu identidad")
+        });
+        _pfBioLastVerifiedAt = Date.now();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function pfPromptBiometricUnlock() {
+      const ok = await pfEnsureBiometricFresh(_pfLang === "en" ? "Unlock Sivar Cold" : "Desbloquear Sivar Cold");
+      if (ok) {
+        const scr = document.getElementById("pfBioLockScreen");
+        if (scr) scr.classList.remove("open");
+        if (_pfPendingDeepLink) {
+          const pending = _pfPendingDeepLink;
+          _pfPendingDeepLink = null;
+          pfHandleDeepLink(pending);
+        }
+      }
+    }
+
+    function pfShowBiometricLock() {
+      if (!getSivarBio() || localStorage.getItem("sivar_bio_lock") !== "1") return;
+      const scr = document.getElementById("pfBioLockScreen");
+      const sub = document.getElementById("pfBioLockSub");
+      const btn = document.getElementById("pfBioUnlockBtn");
+      if (sub) sub.textContent = _pfLang === "en" ? "Verify your identity to continue" : "Verifica tu identidad para continuar";
+      if (btn) btn.textContent = _pfLang === "en" ? "Unlock" : "Desbloquear";
+      if (scr) scr.classList.add("open");
+      pfPromptBiometricUnlock();
+    }
+
+    async function pfOnBioToggleChange(enabled) {
+      const toggle = document.getElementById("pfBioToggle");
+      const bio = getSivarBio();
+      if (!bio) {
+        if (toggle) toggle.checked = false;
+        showToast({ title: "Biometría", message: _pfLang === "en" ? "Available in the Android app." : "Disponible en la app nativa de Android." });
+        return;
+      }
+      if (enabled) {
+        try {
+          const av = await bio.isAvailable();
+          if (!av || !av.available) {
+            if (toggle) toggle.checked = false;
+            showToast({ title: "Biometría no configurada", message: _pfLang === "en" ? "Set up Fingerprint or PIN in Android Settings first." : "Configura Huella o PIN en los ajustes de tu teléfono primero." });
+            return;
+          }
+          await bio.authenticate({
+            title: _pfLang === "en" ? "Enable Biometric Lock" : "Activar bloqueo biométrico",
+            subtitle: _pfLang === "en" ? "Confirm your fingerprint or device PIN" : "Confirma tu huella o PIN del teléfono"
+          });
+          _pfBioLastVerifiedAt = Date.now();
+          localStorage.setItem("sivar_bio_lock", "1");
+          showToast({ title: _pfLang === "en" ? "Biometric Lock Active" : "Bloqueo biométrico activo", message: _pfLang === "en" ? "Sivar Cold is now protected." : "Tu app y direcciones Watch-Only ahora están protegidas." });
+        } catch (_) {
+          if (toggle) toggle.checked = false;
+        }
+      } else {
+        const ok = await pfEnsureBiometricFresh(_pfLang === "en" ? "Verify to disable lock" : "Verifica para desactivar el bloqueo");
+        if (!ok) {
+          if (toggle) toggle.checked = true;
+          return;
+        }
+        localStorage.removeItem("sivar_bio_lock");
+        showToast({ title: _pfLang === "en" ? "Biometric Lock Off" : "Bloqueo desactivado", message: "" });
+      }
+    }
+
+    function pfInitBiometricUI() {
+      const row = document.getElementById("pfBioSettingRow");
+      const toggle = document.getElementById("pfBioToggle");
+      const bio = getSivarBio();
+      if (!bio) {
+        if (row) row.style.display = "none";
+        return;
+      }
+      if (toggle) toggle.checked = localStorage.getItem("sivar_bio_lock") === "1";
+      if (localStorage.getItem("sivar_bio_lock") === "1") {
+        pfShowBiometricLock();
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          _pfBioHiddenAt = Date.now();
+        } else if (localStorage.getItem("sivar_bio_lock") === "1" && _pfBioHiddenAt && (Date.now() - _pfBioHiddenAt > 45000)) {
+          _pfBioLastVerifiedAt = 0;
+          pfShowBiometricLock();
+        }
+      });
+    }
+
+    // ================= DEEP LINKS BIDIRECCIONALES (SIVARCOLD://, BIP-21, SOLANA, EIP-681) =================
+    let _pfPendingDeepLink = null;
+    let _pfConnShareAddrs = null;
+
+    async function pfCollectPublicShareAddrs() {
+      let btc = "";
+      try {
+        const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
+        if (zpub) {
+          if (_pfRecBtcAddrs && _pfRecBtcAddrs.length > 0) {
+            const funded = new Set((_pfBtcUtxos || []).map(u => u.addr));
+            const idx = _pfRecBtcAddrs.findIndex(a => !funded.has(a));
+            btc = _pfRecBtcAddrs[idx >= 0 ? idx : 0] || "";
+          } else if (window._pfBtcMetaCache && window._pfBtcMetaCache.external && window._pfBtcMetaCache.external.length > 0) {
+            const funded = new Set((_pfBtcUtxos || []).map(u => u.addr));
+            const idx = window._pfBtcMetaCache.external.findIndex(a => !funded.has(a));
+            btc = window._pfBtcMetaCache.external[idx >= 0 ? idx : 0] || "";
+          } else {
+            const meta = await pfDeriveBtcAddresses(zpub, 6, 2);
+            btc = meta.external[0] || "";
+          }
+        }
+      } catch (_) {}
+      const evm = (localStorage.getItem("sivar_watch_evm") || "").trim();
+      const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
+      return { btc, evm, sol };
+    }
+
+    function pfBuildSivarExchangeHashUrl(addrs) {
+      const params = [];
+      if (addrs.btc) params.push("dest_btc=" + encodeURIComponent(addrs.btc));
+      if (addrs.evm) params.push("dest_evm=" + encodeURIComponent(addrs.evm));
+      if (addrs.sol) params.push("dest_sol=" + encodeURIComponent(addrs.sol));
+      const hash = params.length ? ("#" + params.join("&")) : "";
+      return "https://sivarexchange.com/" + hash;
+    }
+
+    async function pfOpenSivarExchange() {
+      const addrs = await pfCollectPublicShareAddrs();
+      window.open(pfBuildSivarExchangeHashUrl(addrs), "_blank", "noopener");
+    }
+
+    function pfCloseConnectShareModal() {
+      _pfConnShareAddrs = null;
+      const m = document.getElementById("pfConnectShareModal");
+      if (m) m.classList.remove("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+    }
+
+    function pfConfirmConnectShare() {
+      const addrs = _pfConnShareAddrs;
+      pfCloseConnectShareModal();
+      if (!addrs) return;
+      window.open(pfBuildSivarExchangeHashUrl(addrs), "_blank", "noopener");
+    }
+
+    async function pfOpenConnectShareModal() {
+      const addrs = await pfCollectPublicShareAddrs();
+      if (!addrs.btc && !addrs.evm && !addrs.sol) {
+        showToast({
+          title: _pfLang === "en" ? "No addresses configured" : "Sin direcciones configuradas",
+          message: _pfLang === "en" ? "Sync your ESP32 or save Watch-Only addresses first." : "Sincroniza primero tu ESP32 o guarda tus direcciones Watch-Only."
+        });
+        return;
+      }
+      _pfConnShareAddrs = addrs;
+      const title = document.getElementById("pfConnShareTitle");
+      const sub = document.getElementById("pfConnShareSub");
+      const note = document.getElementById("pfConnShareNote");
+      const btnOk = document.getElementById("pfConnShareConfirmBtn");
+      const btnNo = document.getElementById("pfConnShareCancelBtn");
+      const prev = document.getElementById("pfConnSharePreview");
+
+      if (title) title.textContent = _pfLang === "en" ? "Connect to sivarexchange.com" : "Conectar con sivarexchange.com";
+      if (sub) sub.textContent = _pfLang === "en" ? "Public receive addresses only" : "Solo direcciones públicas de recepción";
+      if (note) note.innerHTML = _pfLang === "en"
+        ? "Your ZPUB, seed phrase, and private keys are never shared. Always returns strictly to <b>https://sivarexchange.com</b>."
+        : "Nunca se comparte tu ZPUB, tu semilla ni tus llaves privadas. El enlace vuelve únicamente a <b>https://sivarexchange.com</b>.";
+      if (btnOk) btnOk.textContent = _pfLang === "en" ? "Share & Return" : "Compartir y volver";
+      if (btnNo) btnNo.textContent = _pfLang === "en" ? "Cancel" : "Cancelar";
+
+      const shortA = (a) => a.length > 16 ? `${a.slice(0, 8)}...${a.slice(-6)}` : a;
+      const rows = [];
+      if (addrs.btc) rows.push(`<div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#f59e0b; font-weight:700;">BTC</span><span>${shortA(addrs.btc)}</span></div>`);
+      if (addrs.evm) rows.push(`<div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#60a5fa; font-weight:700;">EVM</span><span>${shortA(addrs.evm)}</span></div>`);
+      if (addrs.sol) rows.push(`<div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#a855f7; font-weight:700;">SOL</span><span>${shortA(addrs.sol)}</span></div>`);
+      if (prev) prev.innerHTML = rows.join("");
+
+      if (typeof pfCloseHistoryModal === "function") pfCloseHistoryModal();
+      if (typeof pfCloseReceiveModal === "function") pfCloseReceiveModal();
+      if (typeof pfCloseSettingsModal === "function") pfCloseSettingsModal();
+      if (typeof pfCloseSendModal === "function") pfCloseSendModal();
+
+      const m = document.getElementById("pfConnectShareModal");
+      if (m) m.classList.add("open");
+      if (typeof pfUpdateBodyScrollLock === "function") pfUpdateBodyScrollLock();
+    }
+
+    function pfValidateAddrForType(type, addr) {
+      if (!addr || typeof addr !== "string") return false;
+      const a = addr.trim();
+      if (type === "btc") return /^(bc1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{25,87}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(a);
+      if (type === "evm") return /^0x[0-9a-fA-F]{40}$/.test(a);
+      if (type === "sol") {
+        try { return a.length >= 32 && a.length <= 44 && mcB58Decode(a).length === 32; } catch (_) { return false; }
+      }
+      return false;
+    }
+
+    function pfBuildFallbackAsset(type, chainId, symbol) {
+      const evmMeta = {
+        1: { net: "Ethereum", native: "ETH", nativeName: "Ethereum" },
+        8453: { net: "Base", native: "ETH", nativeName: "Ethereum" },
+        42161: { net: "Arbitrum", native: "ETH", nativeName: "Ethereum" },
+        137: { net: "Polygon", native: "POL", nativeName: "Polygon" },
+        10: { net: "Optimism", native: "ETH", nativeName: "Ethereum" },
+        56: { net: "BNB Chain", native: "BNB", nativeName: "BNB" }
+      };
+      if (type === "btc") {
+        return { type: "btc", name: "Bitcoin", symbol: "BTC", network: "Bitcoin", amount: 0, price: 0, usd: 0, decimalsShow: 8, showNetBadge: false };
+      }
+      if (type === "sol") {
+        const isStable = symbol === "USDC" || symbol === "USDT";
+        return {
+          type: "sol",
+          name: symbol === "USDC" ? "USD Coin" : (symbol === "USDT" ? "Tether USD" : "Solana"),
+          symbol,
+          network: "Solana",
+          amount: 0,
+          price: isStable ? 1 : 0,
+          usd: 0,
+          decimalsShow: isStable ? 2 : 4,
+          showNetBadge: isStable
+        };
+      }
+      const cid = Number(chainId) || 1;
+      const cfg = evmMeta[cid] || evmMeta[1];
+      const isStable = symbol === "USDC" || symbol === "USDT";
+      return {
+        type: "evm",
+        chainId: cid,
+        name: symbol === "USDC" ? "USD Coin" : (symbol === "USDT" ? "Tether USD" : cfg.nativeName),
+        symbol: isStable ? symbol : cfg.native,
+        network: cfg.net,
+        amount: 0,
+        price: isStable ? 1 : 0,
+        usd: 0,
+        decimalsShow: isStable ? 2 : 5,
+        showNetBadge: isStable || cid !== 1
+      };
+    }
+
+    function pfParseDeepLink(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== "string") return null;
+      const trimmed = rawUrl.trim();
+      const lower = trimmed.toLowerCase();
+
+      const chainMap = {
+        btc: { type: "btc", chainId: "", defSym: "BTC" },
+        bitcoin: { type: "btc", chainId: "", defSym: "BTC" },
+        sol: { type: "sol", chainId: "", defSym: "SOL" },
+        solana: { type: "sol", chainId: "", defSym: "SOL" },
+        eth: { type: "evm", chainId: 1, defSym: "ETH" },
+        ethereum: { type: "evm", chainId: 1, defSym: "ETH" },
+        base: { type: "evm", chainId: 8453, defSym: "ETH" },
+        arbitrum: { type: "evm", chainId: 42161, defSym: "ETH" },
+        arb: { type: "evm", chainId: 42161, defSym: "ETH" },
+        polygon: { type: "evm", chainId: 137, defSym: "POL" },
+        matic: { type: "evm", chainId: 137, defSym: "POL" },
+        optimism: { type: "evm", chainId: 10, defSym: "ETH" },
+        op: { type: "evm", chainId: 10, defSym: "ETH" },
+        bsc: { type: "evm", chainId: 56, defSym: "BNB" },
+        bnb: { type: "evm", chainId: 56, defSym: "BNB" }
+      };
+
+      if (lower.startsWith("sivarcold://")) {
+        try {
+          const u = new URL(trimmed);
+          const action = (u.hostname || u.pathname.replace(/^\/+/, "")).toLowerCase();
+          if (action === "connect") return { action: "connect" };
+          if (action !== "send") return null;
+          const chainKey = (u.searchParams.get("chain") || u.searchParams.get("network") || "").toLowerCase().trim();
+          const cm = chainMap[chainKey];
+          if (!cm) return null;
+          const tokenRaw = (u.searchParams.get("token") || u.searchParams.get("asset") || cm.defSym).toUpperCase().trim();
+          const symbol = (tokenRaw === "USDC" || tokenRaw === "USDT") ? tokenRaw : cm.defSym;
+          const to = (u.searchParams.get("to") || u.searchParams.get("address") || "").trim();
+          const amtRaw = (u.searchParams.get("amount") || "").trim().replace(",", ".");
+          const amount = amtRaw && isFinite(parseFloat(amtRaw)) && parseFloat(amtRaw) > 0 ? amtRaw : "";
+          return { type: cm.type, chainId: cm.chainId, symbol, to, amount };
+        } catch (_) { return null; }
+      }
+
+      if (lower.startsWith("bitcoin:")) {
+        const rest = trimmed.slice(8);
+        const [addrPart, qPart] = rest.split("?");
+        const params = new URLSearchParams(qPart || "");
+        const amtRaw = (params.get("amount") || "").trim().replace(",", ".");
+        const amount = amtRaw && isFinite(parseFloat(amtRaw)) && parseFloat(amtRaw) > 0 ? amtRaw : "";
+        return { type: "btc", chainId: "", symbol: "BTC", to: (addrPart || "").trim(), amount };
+      }
+
+      if (lower.startsWith("solana:")) {
+        const rest = trimmed.slice(7);
+        const [addrPart, qPart] = rest.split("?");
+        const params = new URLSearchParams(qPart || "");
+        const mint = (params.get("spl-token") || "").trim();
+        let symbol = "SOL";
+        if (mint && typeof MC_SOL_MINTS !== "undefined") {
+          if (mint === MC_SOL_MINTS.USDC?.mint) symbol = "USDC";
+          else if (mint === MC_SOL_MINTS.USDT?.mint) symbol = "USDT";
+        }
+        const amtRaw = (params.get("amount") || "").trim().replace(",", ".");
+        const amount = amtRaw && isFinite(parseFloat(amtRaw)) && parseFloat(amtRaw) > 0 ? amtRaw : "";
+        return { type: "sol", chainId: "", symbol, to: (addrPart || "").trim(), amount };
+      }
+
+      if (lower.startsWith("ethereum:")) {
+        const rest = trimmed.slice(9).replace(/^pay-/i, "");
+        const [addrChain, qPart] = rest.split("?");
+        const [addrPart, cidPart] = (addrChain || "").split("@");
+        const chainId = parseInt(cidPart || "1", 10) || 1;
+        const params = new URLSearchParams(qPart || "");
+        const valRaw = (params.get("value") || "").trim();
+        let amount = "";
+        if (valRaw && /^[0-9]+(\.[0-9]+)?(e[+-]?[0-9]+)?$/i.test(valRaw)) {
+          const weiNum = Number(valRaw);
+          if (isFinite(weiNum) && weiNum > 0) amount = String(weiNum > 1e12 ? (weiNum / 1e18) : weiNum);
+        }
+        const defSym = chainId === 137 ? "POL" : (chainId === 56 ? "BNB" : "ETH");
+        return { type: "evm", chainId, symbol: defSym, to: (addrPart || "").trim(), amount };
+      }
+
+      return null;
+    }
+
+    function pfHandleDeepLink(rawUrl) {
+      if (!rawUrl) return;
+      const lockScr = document.getElementById("pfBioLockScreen");
+      if (lockScr && lockScr.classList.contains("open")) {
+        _pfPendingDeepLink = rawUrl;
+        return;
+      }
+
+      const parsed = pfParseDeepLink(rawUrl);
+      if (parsed && parsed.action === "connect") {
+        pfOpenConnectShareModal();
+        return;
+      }
+      if (!parsed || !pfValidateAddrForType(parsed.type, parsed.to)) {
+        showToast({
+          title: _pfLang === "en" ? "Invalid payment link" : "Enlace de pago no válido",
+          message: _pfLang === "en" ? "Address or network format is invalid." : "La dirección o red del enlace no es válida."
+        });
+        return;
+      }
+
+      let asset = _pfLastAssets.find(a =>
+        a.type === parsed.type &&
+        String(a.chainId || "") === String(parsed.chainId || "") &&
+        a.symbol === parsed.symbol
+      );
+      if (!asset) asset = pfBuildFallbackAsset(parsed.type, parsed.chainId, parsed.symbol);
+
+      if (typeof pfCloseHistoryModal === "function") pfCloseHistoryModal();
+      if (typeof pfCloseReceiveModal === "function") pfCloseReceiveModal();
+      if (typeof pfCloseSettingsModal === "function") pfCloseSettingsModal();
+
+      pfOpenSendModal(asset);
+      const destEl = document.getElementById("pfSendDest");
+      const amtEl = document.getElementById("pfSendAmt");
+      if (destEl) destEl.value = parsed.to;
+      if (amtEl && parsed.amount) amtEl.value = parsed.amount;
+      if (typeof pfOnSendInputChange === "function") pfOnSendInputChange();
+
+      const extBan = document.getElementById("pfSendExtBanner");
+      if (extBan) {
+        extBan.textContent = _pfLang === "en"
+          ? "Loaded from an external link. Always verify the exact address and amount on your ESP32 screen before signing."
+          : "Datos cargados desde enlace externo. Verifica siempre la dirección y el monto exacto en la pantalla de tu ESP32 antes de firmar.";
+        extBan.style.display = "block";
+      }
+    }
+
+    async function pfInitDeepLinks() {
+      const dl = (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.SivarDeepLink)
+        ? window.Capacitor.Plugins.SivarDeepLink : null;
+      if (!dl) return;
+      try {
+        await dl.addListener("deepLink", (ev) => {
+          if (ev && ev.url) pfHandleDeepLink(ev.url);
+        });
+        const res = await dl.getPending();
+        if (res && res.url) {
+          setTimeout(() => pfHandleDeepLink(res.url), 250);
+        }
+      } catch (_) {}
+    }
+
+    window.pfHandleAndroidBack = function() {
+      const isOpen = (id) => {
+        const el = document.getElementById(id);
+        return !!(el && el.classList.contains("open"));
+      };
+      if (isOpen("pfQrScanModal")) { pfCloseQrScanner(); return true; }
+      if (isOpen("pfBleScanModal")) { pfCloseBleScanModal(); return true; }
+      if (isOpen("pfConnectShareModal")) { pfCloseConnectShareModal(); return true; }
+      if (isOpen("pfSendModal")) { pfCloseSendModal(); return true; }
+      if (isOpen("pfReceiveModal")) { pfCloseReceiveModal(); return true; }
+      if (isOpen("pfTxHistoryModal")) { pfCloseHistoryModal(); return true; }
+      if (isOpen("pfSettingsModal")) { pfCloseSettingsModal(); return true; }
+      return false;
+    };
+
+    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      document.body.classList.add("pf-native-app");
+    }
     pfLoadSavedInputs();
+    pfSyncWatchOnlyQrButtons();
     pfApplyLang(_pfLang);
     pfRenderTotalUsd();
+    pfRenderAssets();
+    pfInitBiometricUI();
+    pfInitDeepLinks();
     // Iniciar siempre en la vista limpia de Portfolio (sin tabs superiores)
     switchSuiteTab('portfolio', false);
   </script>
