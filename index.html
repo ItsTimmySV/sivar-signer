@@ -3953,6 +3953,12 @@
       try {
         usbPort = await navigator.serial.requestPort();
         await usbPort.open({ baudRate: 115200 });
+        usbPort.addEventListener("disconnect", () => {
+          if (connMode === 'usb') {
+            log("Cable USB desconectado.");
+            disconnectUsb();
+          }
+        });
         usbWriter = usbPort.writable.getWriter();
         readUsbLoop();
         setConnectedUI('usb');
@@ -3963,24 +3969,38 @@
         disconnectUsb();
       }
     }
+    if (navigator.serial) {
+      navigator.serial.addEventListener("disconnect", (e) => {
+        if (usbPort && (!e.target || e.target === usbPort)) {
+          log("Dispositivo USB desconectado físicamente.");
+          disconnectUsb();
+        }
+      });
+    }
 
     async function disconnectUsb() {
       keepUsbReading = false;
-      if (usbReader) { try { await usbReader.cancel(); } catch (e) { } }
-      if (usbWriter) { try { usbWriter.releaseLock(); } catch (e) { } }
-      if (usbPort) { try { await usbPort.close(); } catch (e) { } }
-      usbPort = null; usbReader = null; usbWriter = null;
-      setDisconnectedUI();
+      const r = usbReader; usbReader = null;
+      const w = usbWriter; usbWriter = null;
+      const p = usbPort; usbPort = null;
+      if (r) { try { await r.cancel(); } catch (e) { } try { r.releaseLock(); } catch (e) { } }
+      if (w) { try { w.releaseLock(); } catch (e) { } }
+      if (p) { try { await p.close(); } catch (e) { } }
+      if (connMode === 'usb' || connMode !== null) setDisconnectedUI();
     }
 
     async function readUsbLoop() {
       keepUsbReading = true;
       const decoder = new TextDecoder();
-      usbReader = usbPort.readable.getReader();
+      let unexpectedLoss = false;
       try {
+        usbReader = usbPort.readable.getReader();
         while (keepUsbReading) {
           const { value, done } = await usbReader.read();
-          if (done) break;
+          if (done) {
+            if (keepUsbReading) unexpectedLoss = true;
+            break;
+          }
           if (value) {
             const chunk = decoder.decode(value);
             incomingBuffer += chunk;
@@ -3991,8 +4011,12 @@
         }
       } catch (err) {
         log("Lectura USB interrumpida: " + err.message);
+        if (keepUsbReading) unexpectedLoss = true;
       } finally {
-        usbReader.releaseLock();
+        try { if (usbReader) usbReader.releaseLock(); } catch (_) {}
+        if (unexpectedLoss) {
+          disconnectUsb();
+        }
       }
     }
 
@@ -4025,8 +4049,14 @@
           await new Promise(r => setTimeout(r, 20));
         }
       } else if (connMode === 'usb' && usbWriter) {
-        const encoder = new TextEncoder();
-        await usbWriter.write(encoder.encode(str));
+        try {
+          const encoder = new TextEncoder();
+          await usbWriter.write(encoder.encode(str));
+        } catch (err) {
+          log("Error escribiendo en USB (cable desconectado): " + err.message);
+          await disconnectUsb();
+          throw new Error(_pfLang === "en" ? "USB cable disconnected. Reconnect your Sivar Cold." : "Cable USB desconectado. Vuelve a conectar tu Sivar Cold.");
+        }
       }
     }
 
@@ -4213,10 +4243,14 @@
           type: "warning"
         });
         log("Exportación ZPUB bloqueada: mantiene presionado el botón del ESP32 ~1s (AUTH EXPORT 30s) y reintenta.");
-      } else if (line === "ERROR:CANCELLED_BY_USER") {
-        handleSigningError("ERROR:CANCELLED_BY_USER", "Firma cancelada en el botón físico del ESP32.\n\nLos datos se mantienen intactos si deseas reintentar.");
+      } else if (line === "ERROR:CANCELLED_BY_USER" || line === "ERROR:USER_CANCELLED") {
+        handleSigningError(line, _pfLang === "en" ? "Transaction cancelled on your Sivar Cold. You can edit or retry." : "Transacción cancelada en el botón físico del ESP32. Puedes editar o reintentar.");
+      } else if (line === "ERROR:SIGN_FAILED") {
+        handleSigningError("ERROR:SIGN_FAILED", _pfLang === "en" ? "Signing failed on Sivar Cold. Please try again." : "Error al firmar en el ESP32. Intenta de nuevo.");
+      } else if (line === "ERROR:INVALID_EVM_TX" || line === "ERROR:INVALID_SOL_TX") {
+        handleSigningError(line, _pfLang === "en" ? "Sivar Cold rejected the transaction format." : "El ESP32 rechazó el formato de la transacción.");
       } else if (line === "ERROR:WRONG_PIN") {
-        handleSigningError("ERROR:WRONG_PIN", "Firma fallida: PIN incorrecto introducido en el ESP32.\n\nLos datos se mantienen intactos. Vuelve a activar el Bluetooth en la placa y pulsa 'Reintentar'.");
+        handleSigningError("ERROR:WRONG_PIN", _pfLang === "en" ? "Incorrect PIN entered on Sivar Cold. You can retry." : "PIN incorrecto introducido en el ESP32. Puedes reintentar.");
       } else if (line === "ERROR:ZERO_INPUTS_SIGNED") {
         handleSigningError("ERROR:ZERO_INPUTS_SIGNED", "Firma fallida: La billetera no firmó ningún input.\n\nVerifica si la Passphrase (palabra 25) o la semilla en el ESP32 coinciden con la billetera emisora. Los datos se mantienen intactos.");
       } else if (line === "ERROR:INVALID_PSBT") {
@@ -4228,20 +4262,39 @@
       unsignedPsbt = null;
       hideStepper();
 
-      const btnSign = document.getElementById("btnSign");
-      btnSign.disabled = (connMode === null);
-      const span = document.getElementById("btnSignText");
-      if (span) span.textContent = "Reintentar Firma en ESP32";
-      btnSign.style.opacity = '1';
+      // Desbloquear modal de envío del Portfolio (BTC / EVM / Solana) sin borrar los datos del formulario
+      const wasModalTx = !!window._pfModalTxActive || document.getElementById("pfSendModal")?.classList.contains("open");
+      window._pfModalTxActive = null;
+      if (typeof _mcPendingSolTx !== "undefined") _mcPendingSolTx = null;
+      if (typeof _mcPendingEvmTx !== "undefined") _mcPendingEvmTx = null;
+      const pfBtn = document.getElementById("pfSendSubmitBtn");
+      if (pfBtn) {
+        pfBtn.disabled = false;
+        pfBtn.style.opacity = "1";
+      }
+      if (wasModalTx && typeof pfSetSendStatus === "function") {
+        pfSetSendStatus(msg, true);
+      }
 
-      document.getElementById("resultBox").style.display = "none";
+      const btnSign = document.getElementById("btnSign");
+      if (btnSign) {
+        btnSign.disabled = (connMode === null);
+        const span = document.getElementById("btnSignText");
+        if (span) span.textContent = "Reintentar Firma en ESP32";
+        btnSign.style.opacity = '1';
+      }
+
+      const rb = document.getElementById("resultBox");
+      if (rb) rb.style.display = "none";
       log(`${errCode}: Inputs del formulario preservados para reintento.`);
-      showModal({
-        title: "Atención en la Firma",
-        message: msg,
-        icon: "!",
-        type: "error"
-      });
+      if (!wasModalTx) {
+        showModal({
+          title: "Atención en la Firma",
+          message: msg,
+          icon: "!",
+          type: "error"
+        });
+      }
     }
 
     let lastVerifiedAddr = "";
