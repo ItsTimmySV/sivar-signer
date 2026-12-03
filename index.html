@@ -7414,15 +7414,15 @@
     }
     function pfReadHistCache(key) {
       try {
-        const all = JSON.parse(localStorage.getItem("sivar_tx_hist_cache") || "{}");
+        const all = JSON.parse(localStorage.getItem("sivar_tx_hist_cache_v2") || "{}");
         return all[key] || null;
       } catch (_) { return null; }
     }
     function pfWriteHistCache(key, items) {
       try {
-        const all = JSON.parse(localStorage.getItem("sivar_tx_hist_cache") || "{}");
+        const all = JSON.parse(localStorage.getItem("sivar_tx_hist_cache_v2") || "{}");
         all[key] = { ts: Date.now(), items: (items || []).slice(0, 20) };
-        localStorage.setItem("sivar_tx_hist_cache", JSON.stringify(all));
+        localStorage.setItem("sivar_tx_hist_cache_v2", JSON.stringify(all));
       } catch (_) {}
     }
 
@@ -7441,15 +7441,13 @@
         else if (asset.type === "sol") items = await pfFetchSolHistory(asset);
         else items = await pfFetchEvmHistory(asset);
         const cacheKey = pfHistCacheKey(asset);
-        const prevCached = pfReadHistCache(cacheKey);
-        if (items.length > 0) {
-          pfWriteHistCache(cacheKey, items);
-        } else if (prevCached?.items?.length > 0) {
-          items = prevCached.items;
-        }
+        pfWriteHistCache(cacheKey, items);
         if (_pfHistAsset === asset) pfRenderHistoryRows(items, asset.symbol, asset.decimalsShow, asset.price);
       } catch (_) {
-        if (!silent && _pfHistAsset === asset && listEl) {
+        const prevCached = pfReadHistCache(pfHistCacheKey(asset));
+        if (prevCached?.items?.length > 0 && _pfHistAsset === asset) {
+          pfRenderHistoryRows(prevCached.items, asset.symbol, asset.decimalsShow, asset.price);
+        } else if (!silent && _pfHistAsset === asset && listEl) {
           listEl.innerHTML = `<div style="padding: 24px 12px; text-align: center; color: #f87171; font-size: 12px;">${_pfLang === "en" ? "Could not load history right now." : "No se pudo cargar el historial en este momento."}</div>`;
         }
       } finally {
