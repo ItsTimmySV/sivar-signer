@@ -1680,6 +1680,7 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3305,8 +3306,8 @@
       <!-- Acceso rápido: SIVAR oficial -->
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(0,82,255,0.1); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:10px 12px;">
         <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-          <div style="width:32px; height:32px; border-radius:50%; overflow:hidden; flex-shrink:0;">
-            <svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="16" fill="#0052FF"/><path fill="#fff" d="M21.2 11.4c0-1.9-1.7-3.2-4.8-3.2-2.9 0-5 1.3-5 3.6 0 2 1.4 3 4.1 3.6l1.7.4c1.5.3 2.1.8 2.1 1.6 0 1-1 1.6-2.7 1.6-1.8 0-2.9-.7-3.1-2h-2.8c.2 2.7 2.4 4.3 5.9 4.3 3.5 0 5.6-1.6 5.6-4.1 0-2.1-1.3-3.2-4.3-3.9l-1.7-.4c-1.4-.3-2-.7-2-1.4 0-.8.9-1.4 2.2-1.4 1.4 0 2.2.6 2.3 1.5h2.5z"/></svg>
+          <div style="width:32px; height:32px; border-radius:50%; overflow:hidden; flex-shrink:0; background:#0052FF;">
+            <img src="https://raw.githubusercontent.com/ItsTimmySV/sivar-token-assets/main/sivar-token-logo.png" alt="SIVAR" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.outerHTML=pfGetCoinIconSvg('SIVAR','')">
           </div>
           <div style="min-width:0;">
             <div style="font-size:13px; font-weight:700; color:#fff;">SIVAR <span style="font-size:10px; color:#60a5fa; font-weight:600; margin-left:4px;">Verificado</span></div>
@@ -4719,7 +4720,8 @@
       mint: "GQBAVqWNNWFx2QSKR33GC6DkjuphEApEGt7BHKugSNj5",
       symbol: "SIVAR",
       name: "Sivar",
-      decimals: 6
+      decimals: 6,
+      logoUrl: "https://raw.githubusercontent.com/ItsTimmySV/sivar-token-assets/main/sivar-token-logo.png"
     };
     const MC_SOL_MINTS = { ...MC_SOL_MINTS_BASE };
 
@@ -4890,6 +4892,64 @@
 
     function mcSolFindAta(ownerB58, mintB58) {
       return mcSolFindAtaWithBump(ownerB58, mintB58).ata;
+    }
+
+    const MC_SOL_METAPLEX_PROG = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
+    function mcSolFindMetaplexPda(mintB58) {
+      const seed = new TextEncoder().encode("metadata");
+      const prog = mcB58Decode(MC_SOL_METAPLEX_PROG);
+      const mint = mcB58Decode(mintB58);
+      const suffix = new TextEncoder().encode("ProgramDerivedAddress");
+      const buf = new Uint8Array(seed.length + prog.length + mint.length + 1 + prog.length + suffix.length);
+      let off = 0;
+      buf.set(seed, off); off += seed.length;
+      buf.set(prog, off); off += prog.length;
+      buf.set(mint, off); off += mint.length;
+      const bumpOff = off++;
+      buf.set(prog, off); off += prog.length;
+      buf.set(suffix, off);
+      for (let bump = 255; bump >= 0; bump--) {
+        buf[bumpOff] = bump;
+        const hash = mcSha256(buf);
+        if (!mcEd25519IsOnCurve(hash)) return mcB58Encode(hash);
+      }
+      return "";
+    }
+    function pfNormalizeTokenLogoUrl(u) {
+      if (!u || typeof u !== "string") return "";
+      const s = u.trim();
+      if (s.startsWith("ipfs://")) return "https://ipfs.io/ipfs/" + s.slice(7).replace(/^ipfs\//, "");
+      if (s.startsWith("ar://")) return "https://arweave.net/" + s.slice(5);
+      if (/^https:\/\//i.test(s)) return s;
+      return "";
+    }
+    async function pfFetchSolMetaplexMeta(mint) {
+      try {
+        if (mint === SIVAR_OFFICIAL_SOL_TOKEN.mint) {
+          return { symbol: "SIVAR", name: "Sivar", logoUrl: SIVAR_OFFICIAL_SOL_TOKEN.logoUrl };
+        }
+        const pda = mcSolFindMetaplexPda(mint);
+        if (!pda) return null;
+        const res = await pfSolRpcPost(pfGetSolRpc(), {
+          jsonrpc: "2.0", id: 1, method: "getAccountInfo",
+          params: [pda, { encoding: "base64" }]
+        });
+        const b64 = res?.result?.value?.data?.[0];
+        if (!b64) return null;
+        const raw = atob(b64);
+        const m = raw.match(/https?:\/\/[^\x00\s"<>]+|ipfs:\/\/[^\x00\s"<>]+|ar:\/\/[^\x00\s"<>]+/);
+        if (!m) return null;
+        const metaUrl = pfNormalizeTokenLogoUrl(m[0]);
+        if (!metaUrl) return null;
+        const jr = await fetch(metaUrl);
+        if (!jr.ok) return null;
+        const j = await jr.json();
+        return {
+          symbol: (j?.symbol || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10),
+          name: (j?.name || "").trim().slice(0, 28),
+          logoUrl: pfNormalizeTokenLogoUrl(j?.image || "")
+        };
+      } catch (_) { return null; }
     }
 
     function mcSolShortVec(n) {
@@ -5410,17 +5470,17 @@
       USDT: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#26A17B"/><path fill="#FFF" d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.925-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117"/></g></svg>`,
       POL: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle fill="#8247E5" cx="16" cy="16" r="16"/><path d="M21.092 12.693c-.369-.215-.848-.215-1.254 0l-2.879 1.654-1.955 1.078-2.879 1.653c-.369.216-.848.216-1.254 0l-2.288-1.294c-.369-.215-.627-.61-.627-1.042V12.19c0-.431.221-.826.627-1.042l2.25-1.258c.37-.216.85-.216 1.256 0l2.25 1.258c.37.216.628.611.628 1.042v1.654l1.955-1.115v-1.653a1.16 1.16 0 00-.627-1.042l-4.17-2.372c-.369-.216-.848-.216-1.254 0l-4.244 2.372A1.16 1.16 0 006 11.076v4.78c0 .432.221.827.627 1.043l4.244 2.372c.369.215.849.215 1.254 0l2.879-1.618 1.955-1.114 2.879-1.617c.369-.216.848-.216 1.254 0l2.251 1.258c.37.215.627.61.627 1.042v2.552c0 .431-.22.826-.627 1.042l-2.25 1.294c-.37.216-.85.216-1.255 0l-2.251-1.258c-.37-.216-.628-.611-.628-1.042v-1.654l-1.955 1.115v1.653c0 .431.221.827.627 1.042l4.244 2.372c.369.216.848.216 1.254 0l4.244-2.372c.369-.215.627-.61.627-1.042v-4.78a1.16 1.16 0 00-.627-1.042l-4.28-2.409z" fill="#FFF"/></g></svg>`,
       BNB: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle cx="16" cy="16" r="16" fill="#F3BA2F"/><path fill="#FFF" d="M12.116 14.404L16 10.52l3.886 3.886 2.26-2.26L16 6l-6.144 6.144 2.26 2.26zM6 16l2.26-2.26L10.52 16l-2.26 2.26L6 16zm6.116 1.596L16 21.48l3.886-3.886 2.26 2.259L16 26l-6.144-6.144-.003-.003 2.263-2.257zM21.48 16l2.26-2.26L26 16l-2.26 2.26L21.48 16zm-3.188-.002h.002V16L16 18.294l-2.291-2.29-.004-.004.004-.003.401-.402.195-.195L16 13.706l2.293 2.293z"/></g></svg>`,
-      SIVAR: `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#0052FF"/><path fill="#FFF" d="M21.2 11.4c0-1.9-1.7-3.2-4.8-3.2-2.9 0-5 1.3-5 3.6 0 2 1.4 3 4.1 3.6l1.7.4c1.5.3 2.1.8 2.1 1.6 0 1-1 1.6-2.7 1.6-1.8 0-2.9-.7-3.1-2h-2.8c.2 2.7 2.4 4.3 5.9 4.3 3.5 0 5.6-1.6 5.6-4.1 0-2.1-1.3-3.2-4.3-3.9l-1.7-.4c-1.4-.3-2-.7-2-1.4 0-.8.9-1.4 2.2-1.4 1.4 0 2.2.6 2.3 1.5h2.5z"/></svg>`
+      SIVAR: `<svg viewBox="0 0 64 64" width="38" height="38" fill="none"><circle cx="32" cy="32" r="32" fill="#0052FF"/><path d="M42 20C42 15.0294 37.9706 11 33 11H25C19.4772 11 15 15.4772 15 21C15 26.5228 19.4772 31 25 31H39C44.5228 31 49 35.4772 49 41C49 46.5228 44.5228 51 39 51H31C26.0294 51 22 46.9706 22 42" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="31" r="4" fill="#0052FF" stroke="#FFFFFF" stroke-width="1.5"/></svg>`
     };
     function pfGetCoinIconSvg(sym, logoUrl) {
-      if (PF_COIN_ICONS[sym]) return PF_COIN_ICONS[sym];
-      const lbl = (sym || "T").slice(0, 3).toUpperCase();
-      const fallback = `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#1e293b"/><text x="16" y="20" text-anchor="middle" fill="#e2e8f0" font-size="${lbl.length > 2 ? 9 : 11}" font-weight="800" font-family="sans-serif">${lbl}</text></svg>`;
+      const safeSym = (sym || "T").replace(/[^A-Za-z0-9]/g, "").slice(0, 10) || "T";
+      const lbl = safeSym.slice(0, 3).toUpperCase();
       if (logoUrl && /^https:\/\//i.test(logoUrl)) {
         const safeUrl = logoUrl.replace(/"/g, "&quot;");
-        return `<img src="${safeUrl}" alt="${lbl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#1e293b;" onerror="this.outerHTML=pfGetCoinIconSvg('${lbl}','')">`;
+        return `<img src="${safeUrl}" alt="${lbl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#0f172a;" onerror="this.outerHTML=pfGetCoinIconSvg('${safeSym}','')">`;
       }
-      return fallback;
+      if (PF_COIN_ICONS[sym]) return PF_COIN_ICONS[sym];
+      return `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#1e293b"/><text x="16" y="20" text-anchor="middle" fill="#e2e8f0" font-size="${lbl.length > 2 ? 9 : 11}" font-weight="800" font-family="sans-serif">${lbl}</text></svg>`;
     }
     const PF_NET_BADGES = {
       "Solana": `<svg viewBox="0 0 32 32" width="16" height="16"><defs><linearGradient id="solNetGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solNetGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
@@ -6384,6 +6444,9 @@
       "Bitcoin": 1, "Solana": 2, "Ethereum": 3, "Base": 4,
       "Arbitrum": 5, "Polygon": 6, "Optimism": 7, "BSC": 8
     };
+    function pfAssetFilterNet(a) {
+      return a.type === "btc" ? "Bitcoin" : a.network;
+    }
     function pfAssetRoleRank(a) {
       if (a.custom) return 3;
       if (a.symbol === "USDC") return 1;
@@ -6398,7 +6461,7 @@
       const row = document.getElementById("pfNetFilterRow");
       if (!row) return;
       if (_pfLastAssets.length === 0) { row.style.display = "none"; return; }
-      const nets = ["ALL", ...[...new Set(_pfLastAssets.map(a => a.network))].sort((a, b) => (PF_NET_ORDER[a] || 99) - (PF_NET_ORDER[b] || 99))];
+      const nets = ["ALL", ...[...new Set(_pfLastAssets.map(a => pfAssetFilterNet(a)))].sort((a, b) => (PF_NET_ORDER[a] || 99) - (PF_NET_ORDER[b] || 99))];
       if (!nets.includes(_pfNetFilter)) _pfNetFilter = "ALL";
       row.style.display = "flex";
       row.innerHTML = nets.map(n => {
@@ -6420,7 +6483,7 @@
         box.innerHTML = pfBuildWelcomeCardHtml();
         return;
       }
-      const byNet = _pfNetFilter === "ALL" ? _pfLastAssets : _pfLastAssets.filter(a => a.network === _pfNetFilter);
+      const byNet = _pfNetFilter === "ALL" ? _pfLastAssets : _pfLastAssets.filter(a => pfAssetFilterNet(a) === _pfNetFilter);
       const list = showZero ? byNet : byNet.filter(a => a.custom || a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0));
 
       if (list.length === 0) {
@@ -6437,7 +6500,7 @@
         if (bHas !== aHas) return bHas - aHas;
         if (aHas && bHas && b.amount !== a.amount) return b.amount - a.amount;
         // 3. Jerarquía de red (BTC -> SOL -> ETH -> Base -> Arb -> Pol -> OP -> BSC)
-        const netDiff = (PF_NET_ORDER[a.network] || 99) - (PF_NET_ORDER[b.network] || 99);
+        const netDiff = (PF_NET_ORDER[pfAssetFilterNet(a)] || 99) - (PF_NET_ORDER[pfAssetFilterNet(b)] || 99);
         if (netDiff !== 0) return netDiff;
         // 4. Dentro de la red: Nativo -> USDC -> USDT -> Custom
         return pfAssetRoleRank(a) - pfAssetRoleRank(b);
@@ -6658,7 +6721,7 @@
           assets.push({ type: "sol", symbol: "USDC", name: "USD Coin", network: "Solana", showNetBadge: true, price: 1, amount: usdcAmt, usd: usdcAmt, decimalsShow: 2, explorerUrl: solExp });
           assets.push({ type: "sol", symbol: "USDT", name: "Tether USD", network: "Solana", showNetBadge: true, price: 1, amount: usdtAmt, usd: usdtAmt, decimalsShow: 2, explorerUrl: solExp });
 
-          // Precios y logos reales opcionales de tokens SPL custom vía DexScreener
+          // Precios y logos reales opcionales de tokens SPL custom (DexScreener + Metaplex on-chain)
           const customPrices = {};
           const customLogos = {};
           if (customTokens.length > 0) {
@@ -6671,10 +6734,26 @@
                   const addr = p?.baseToken?.address;
                   const px = parseFloat(p?.priceUsd || "0");
                   if (addr && px > 0 && !customPrices[addr]) customPrices[addr] = px;
-                  if (addr && p?.info?.imageUrl && !customLogos[addr]) customLogos[addr] = p.info.imageUrl;
+                  if (addr && p?.info?.imageUrl && !customLogos[addr]) customLogos[addr] = pfNormalizeTokenLogoUrl(p.info.imageUrl);
                 }
               }
             } catch (_) {}
+            // Fallback on-chain Metaplex para tokens SPL sin logo en DexScreener (ej. SIVAR o tokens nuevos)
+            let logosUpdated = false;
+            await Promise.all(customTokens.map(async (ct) => {
+              if (ct.mint === SIVAR_OFFICIAL_SOL_TOKEN.mint) {
+                customLogos[ct.mint] = SIVAR_OFFICIAL_SOL_TOKEN.logoUrl;
+              } else if (!customLogos[ct.mint] && !ct.logoUrl) {
+                const meta = await pfFetchSolMetaplexMeta(ct.mint);
+                if (meta?.logoUrl) customLogos[ct.mint] = meta.logoUrl;
+              }
+              const resolved = customLogos[ct.mint] || ct.logoUrl || "";
+              if (resolved && ct.logoUrl !== resolved) {
+                ct.logoUrl = resolved;
+                logosUpdated = true;
+              }
+            }));
+            if (logosUpdated) pfSaveCustomSolTokens(customTokens);
           }
           customTokens.forEach((ct, idx) => {
             const amt = parseFloat(byId[100 + idx]?.result?.value?.data?.parsed?.info?.tokenAmount?.uiAmountString || "0") || 0;
@@ -6758,9 +6837,11 @@
             chainCustoms.forEach((ct, idx) => {
               const dec = Number(ct.decimals) || 18;
               const amt = parseFloat(mcFormatUnits(byId[100 + idx]?.result, dec, 6)) || 0;
-              const px = customEvmPrices[ct.contract.toLowerCase()] || 0;
+              const lowAddr = ct.contract.toLowerCase();
+              const px = customEvmPrices[lowAddr] || 0;
               const usdVal = amt * px;
               evmNatUsd += usdVal;
+              const resolvedLogo = customEvmLogos[lowAddr] || ct.logoUrl || `https://assets.smold.app/api/token/${cid}/${lowAddr}/logo-128.png`;
               assets.push({
                 type: "evm",
                 chainId: cid,
@@ -6776,7 +6857,7 @@
                 custom: true,
                 contract: ct.contract,
                 decimals: dec,
-                logoUrl: customEvmLogos[ct.contract.toLowerCase()] || ct.logoUrl || ""
+                logoUrl: resolvedLogo
               });
             });
           } catch (_) { }
@@ -7935,25 +8016,35 @@
       const box = document.getElementById("pfCustomTokList");
       if (!box) return;
       if (solList.length === 0 && evmList.length === 0) { box.innerHTML = ""; return; }
-      const solRows = solList.map(t => `
-        <div style="display:flex; align-items:center; justify-content:space-between; background:#06080d; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 10px;">
-          <div style="min-width:0;">
-            <div style="font-size:12.5px; font-weight:700; color:#fff;">${t.symbol} <span style="font-size:10px; color:#60a5fa; font-weight:600;">Solana</span> <span style="font-size:10px; color:#64748b;">(${t.decimals} dec)</span></div>
-            <div style="font-size:10px; color:#8b95a7; font-family:var(--mono);">${t.mint.slice(0,8)}...${t.mint.slice(-6)}</div>
+      const solRows = solList.map(t => {
+        const ic = pfGetCoinIconSvg(t.symbol, t.logoUrl || (t.mint === SIVAR_OFFICIAL_SOL_TOKEN.mint ? SIVAR_OFFICIAL_SOL_TOKEN.logoUrl : ""));
+        return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#06080d; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 10px;">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <div style="width:26px; height:26px; border-radius:50%; overflow:hidden; flex-shrink:0;">${ic}</div>
+            <div style="min-width:0;">
+              <div style="font-size:12.5px; font-weight:700; color:#fff;">${t.symbol} <span style="font-size:10px; color:#60a5fa; font-weight:600;">Solana</span> <span style="font-size:10px; color:#64748b;">(${t.decimals} dec)</span></div>
+              <div style="font-size:10px; color:#8b95a7; font-family:var(--mono);">${t.mint.slice(0,8)}...${t.mint.slice(-6)}</div>
+            </div>
           </div>
           <button type="button" onclick="pfRemoveCustomSolToken('${t.mint}')"
-            style="background:rgba(239,68,68,0.14); color:#f87171; border:none; border-radius:8px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer;">${_pfLang === "en" ? "Remove" : "Quitar"}</button>
-        </div>`);
+            style="background:rgba(239,68,68,0.14); color:#f87171; border:none; border-radius:8px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;">${_pfLang === "en" ? "Remove" : "Quitar"}</button>
+        </div>`;
+      });
       const evmRows = evmList.map(t => {
         const netName = MC_EVM_CHAINS[t.chainId]?.name || `EVM ${t.chainId}`;
+        const ic = pfGetCoinIconSvg(t.symbol, t.logoUrl || `https://assets.smold.app/api/token/${t.chainId}/${t.contract.toLowerCase()}/logo-128.png`);
         return `
-        <div style="display:flex; align-items:center; justify-content:space-between; background:#06080d; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 10px;">
-          <div style="min-width:0;">
-            <div style="font-size:12.5px; font-weight:700; color:#fff;">${t.symbol} <span style="font-size:10px; color:#a78bfa; font-weight:600;">${netName}</span> <span style="font-size:10px; color:#64748b;">(${t.decimals} dec)</span></div>
-            <div style="font-size:10px; color:#8b95a7; font-family:var(--mono);">${t.contract.slice(0,8)}...${t.contract.slice(-6)}</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:#06080d; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:8px 10px;">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <div style="width:26px; height:26px; border-radius:50%; overflow:hidden; flex-shrink:0;">${ic}</div>
+            <div style="min-width:0;">
+              <div style="font-size:12.5px; font-weight:700; color:#fff;">${t.symbol} <span style="font-size:10px; color:#a78bfa; font-weight:600;">${netName}</span> <span style="font-size:10px; color:#64748b;">(${t.decimals} dec)</span></div>
+              <div style="font-size:10px; color:#8b95a7; font-family:var(--mono);">${t.contract.slice(0,8)}...${t.contract.slice(-6)}</div>
+            </div>
           </div>
           <button type="button" onclick="pfRemoveCustomEvmToken('${t.chainId}','${t.contract}')"
-            style="background:rgba(239,68,68,0.14); color:#f87171; border:none; border-radius:8px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer;">${_pfLang === "en" ? "Remove" : "Quitar"}</button>
+            style="background:rgba(239,68,68,0.14); color:#f87171; border:none; border-radius:8px; padding:5px 9px; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;">${_pfLang === "en" ? "Remove" : "Quitar"}</button>
         </div>`;
       });
       box.innerHTML = [...solRows, ...evmRows].join("");
@@ -8027,7 +8118,8 @@
           if (chainSym) sym = chainSym.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
         }
         if (!sym) sym = contract.slice(2, 6).toUpperCase();
-        list.push({ chainId: String(net), contract, symbol: sym, name: sym, decimals });
+        const logoUrl = `https://assets.smold.app/api/token/${net}/${low}/logo-128.png`;
+        list.push({ chainId: String(net), contract, symbol: sym, name: sym, decimals, logoUrl });
         pfSaveCustomEvmTokens(list);
         document.getElementById("pfCustomSolMint").value = "";
         document.getElementById("pfCustomSolSym").value = "";
@@ -8068,22 +8160,36 @@
         }
         const decimals = Number(parsed?.info?.decimals ?? 6);
         let name = sym;
-        if (!sym) {
-          if (mint === SIVAR_OFFICIAL_SOL_TOKEN.mint) { sym = "SIVAR"; name = "Sivar"; }
-          else {
-            try {
-              const dr = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${mint}`);
-              if (dr.ok) {
-                const dd = await dr.json();
-                const bt = dd?.pairs?.[0]?.baseToken;
-                if (bt?.symbol) { sym = bt.symbol.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10); name = bt.name || sym; }
+        let logoUrl = "";
+        if (mint === SIVAR_OFFICIAL_SOL_TOKEN.mint) {
+          if (!sym) sym = "SIVAR";
+          name = "Sivar";
+          logoUrl = SIVAR_OFFICIAL_SOL_TOKEN.logoUrl;
+        } else {
+          try {
+            const dr = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${mint}`);
+            if (dr.ok) {
+              const dd = await dr.json();
+              const p0 = dd?.pairs?.[0];
+              if (!sym && p0?.baseToken?.symbol) {
+                sym = p0.baseToken.symbol.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+                name = p0.baseToken.name || sym;
               }
-            } catch (_) {}
+              if (p0?.info?.imageUrl) logoUrl = pfNormalizeTokenLogoUrl(p0.info.imageUrl);
+            }
+          } catch (_) {}
+          if (!logoUrl || !sym) {
+            const mp = await pfFetchSolMetaplexMeta(mint);
+            if (mp) {
+              if (!sym && mp.symbol) sym = mp.symbol;
+              if ((!name || name === sym) && mp.name) name = mp.name;
+              if (!logoUrl && mp.logoUrl) logoUrl = mp.logoUrl;
+            }
           }
         }
         if (!sym) sym = mint.slice(0, 4).toUpperCase();
         if (!name) name = sym;
-        list.push({ mint, symbol: sym, name, decimals });
+        list.push({ mint, symbol: sym, name, decimals, logoUrl });
         pfSaveCustomSolTokens(list);
         document.getElementById("pfCustomSolMint").value = "";
         document.getElementById("pfCustomSolSym").value = "";
