@@ -2384,6 +2384,7 @@
               <div id="pfSegStable" class="pf-alloc-seg" style="width: 0%; background: #26A17B;"></div>
               <div id="pfSegSol" class="pf-alloc-seg" style="width: 0%; background: #9945FF;"></div>
               <div id="pfSegEvm" class="pf-alloc-seg" style="width: 0%; background: #627EEA;"></div>
+              <div id="pfSegXrp" class="pf-alloc-seg" style="width: 0%; background: #00AAE4;"></div>
             </div>
             <div class="pf-alloc-legend">
               <span class="pf-legend-item"><span class="pf-legend-dot"
@@ -2397,6 +2398,9 @@
                   style="color:#e2e8f0;">0%</strong></span>
               <span class="pf-legend-item"><span class="pf-legend-dot"
                   style="background: #627EEA;"></span><span>EVM</span><strong id="pfLegEvm"
+                  style="color:#e2e8f0;">0%</strong></span>
+              <span class="pf-legend-item"><span class="pf-legend-dot"
+                  style="background: #00AAE4;"></span><span>XRP</span><strong id="pfLegXrp"
                   style="color:#e2e8f0;">0%</strong></span>
             </div>
           </div>
@@ -2906,13 +2910,15 @@
         </div>
         <button type="button" class="pf-modal-close" onclick="pfCloseReceiveModal()">×</button>
       </div>
-      <div id="pfRecSegTabs" class="pf-seg-tabs">
+      <div id="pfRecSegTabs" class="pf-seg-tabs" style="grid-template-columns: repeat(4, 1fr);">
         <button type="button" class="pf-seg-tab active" data-rec="btc"
           onclick="pfSelectReceiveTab('btc')">Bitcoin</button>
         <button type="button" class="pf-seg-tab" data-rec="sol" onclick="pfSelectReceiveTab('sol')">Solana</button>
         <button type="button" class="pf-seg-tab" data-rec="evm" onclick="pfSelectReceiveTab('evm')">EVM (6)</button>
+        <button type="button" class="pf-seg-tab" data-rec="xrp" onclick="pfSelectReceiveTab('xrp')">XRP</button>
       </div>
       <div id="pfRecSubtitle" style="font-size: 11.5px; color: var(--text-muted); text-align: center;"></div>
+      <div id="pfRecXrpHint" style="display:none; font-size: 11px; color: #38bdf8; background: rgba(0,170,228,0.08); border: 1px solid rgba(56,189,248,0.25); border-radius: 9px; padding: 8px 10px; line-height: 1.45; text-align: center;"></div>
       <div style="display: flex; justify-content: center; padding: 8px 0;">
         <div id="pfRecQrBox"
           style="background: #fff; padding: 12px; border-radius: 14px; min-width: 196px; min-height: 196px; display: flex; align-items: center; justify-content: center;">
@@ -2991,6 +2997,16 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h3"/></svg>
           </button>
         </div>
+      </div>
+
+      <!-- DESTINATION TAG OPCIONAL SOLO PARA XRP / RLUSD -->
+      <div id="pfSendXrpTagWrap" style="display: none;">
+        <div class="pf-field-label">
+          <span id="pfSendXrpTagLbl">Destination Tag (Opcional)</span>
+          <span style="color: #64748b; font-size: 10.5px;" id="pfSendXrpTagSub">Solo exchanges</span>
+        </div>
+        <input id="pfSendXrpTag" class="pf-input" type="text" inputmode="numeric" pattern="[0-9]*"
+          placeholder="Ej. 123456 (dejar vacío para billetera personal)" oninput="pfOnSendInputChange()">
       </div>
 
       <div>
@@ -3185,6 +3201,18 @@
         </div>
         <div>
           <div class="pf-field-label">
+            <span data-i18n="xrpAddrLabel">Dirección XRP Ledger (r...)</span>
+            <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputXrp', this)" data-i18n="reveal">Mostrar</button>
+          </div>
+          <div class="pf-input-action-wrap">
+            <input id="pfInputXrp" class="pf-input" type="password" autocomplete="off" spellcheck="false" placeholder="r..." oninput="pfSyncWatchOnlyQrButtons()">
+            <button id="pfQrBtnXrp" type="button" class="pf-qr-inline-btn" title="Escanear QR" onclick="pfOpenQrScanner('pfInputXrp', false)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <div class="pf-field-label">
             <span data-i18n="solRpcLabel">RPC Solana personalizado (Opcional)</span>
             <button type="button" class="pf-refresh-link" style="font-size: 11px;" onclick="pfToggleSecretField('pfInputSolRpc', this)" data-i18n="reveal">Mostrar</button>
           </div>
@@ -3275,6 +3303,8 @@
         <button type="button" class="aux-btn" style="background: #0052FF; color: #fff; border: none; padding: 10px; font-weight: 700;" onclick="pfHistActionSend()" id="pfHistSendBtn">Enviar</button>
         <button type="button" class="aux-btn" style="padding: 10px; font-weight: 700; color: #fff;" onclick="pfHistActionReceive()" id="pfHistRecvBtn">Recibir</button>
       </div>
+
+      <div id="pfHistXrpBanner" style="display: none; flex-direction: column; gap: 8px; background: rgba(0, 170, 228, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 11px; padding: 9px 11px; font-size: 11.5px; color: #cbd5e1; line-height: 1.45;"></div>
 
       <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 2px;">
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -4157,18 +4187,30 @@
           if (el) el.textContent = parts[2];
           mcFetchSolBalances();
         }
+        if (parts[3]) {
+          window._mcXrpAddr = parts[3];
+          localStorage.setItem("sivar_watch_xrp", parts[3]);
+        }
         if (typeof pfLoadSavedInputs === "function") {
-    if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
-      document.body.classList.add("pf-native-app");
-    }
-    pfLoadSavedInputs();
+          if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+            document.body.classList.add("pf-native-app");
+          }
+          pfLoadSavedInputs();
           const pfPanel = document.getElementById("panelPortfolio");
           if (pfPanel && pfPanel.classList.contains("active")) pfRefreshAll();
         }
-        log(`Cuentas Multi-Chain sincronizadas: EVM=${parts[1] || '-'} | SOL=${parts[2] || '-'}`);
+        log(`Cuentas Multi-Chain sincronizadas: EVM=${parts[1] || '-'} | SOL=${parts[2] || '-'} | XRP=${parts[3] || '-'}`);
         if (parts[1] && parts[2]) {
-          showToast({ title: "Direcciones Multi-Chain listas", message: "EVM (0x...) y Solana sincronizadas desde tu ESP32." });
+          showToast({ title: "Direcciones Multi-Chain listas", message: "EVM, Solana y XRP sincronizadas desde tu ESP32." });
           if (typeof pfCloseSettingsModal === "function") pfCloseSettingsModal();
+        }
+      } else if (line.startsWith("XRP_ADDR:")) {
+        const xa = line.substring(9).trim();
+        if (xa) {
+          window._mcXrpAddr = xa;
+          localStorage.setItem("sivar_watch_xrp", xa);
+          if (typeof pfLoadSavedInputs === "function") pfLoadSavedInputs();
+          if (document.getElementById("panelPortfolio")?.classList.contains("active")) pfRefreshAll();
         }
       } else if (line.startsWith("FINGERPRINT:")) {
         const fp = line.substring(12).trim().toUpperCase();
@@ -4235,6 +4277,9 @@
       } else if (line.startsWith("SIGNED_SOL:")) {
         const sigHex = line.substring(11).trim();
         mcAssembleSignedSol(sigHex);
+      } else if (line.startsWith("SIGNED_XRP:")) {
+        const [pubHex, derHex] = line.substring(11).trim().split(":");
+        mcAssembleSignedXrp(pubHex, derHex);
       } else if (line === "ERROR:NO_AUTH") {
         showModal({
           title: "Exportación ZPUB Bloqueada",
@@ -4247,7 +4292,7 @@
         handleSigningError(line, _pfLang === "en" ? "Transaction cancelled on your Sivar Cold. You can edit or retry." : "Transacción cancelada en el botón físico del ESP32. Puedes editar o reintentar.");
       } else if (line === "ERROR:SIGN_FAILED") {
         handleSigningError("ERROR:SIGN_FAILED", _pfLang === "en" ? "Signing failed on Sivar Cold. Please try again." : "Error al firmar en el ESP32. Intenta de nuevo.");
-      } else if (line === "ERROR:INVALID_EVM_TX" || line === "ERROR:INVALID_SOL_TX") {
+      } else if (line === "ERROR:INVALID_EVM_TX" || line === "ERROR:INVALID_SOL_TX" || line === "ERROR:INVALID_XRP_TX") {
         handleSigningError(line, _pfLang === "en" ? "Sivar Cold rejected the transaction format." : "El ESP32 rechazó el formato de la transacción.");
       } else if (line === "ERROR:WRONG_PIN") {
         handleSigningError("ERROR:WRONG_PIN", _pfLang === "en" ? "Incorrect PIN entered on Sivar Cold. You can retry." : "PIN incorrecto introducido en el ESP32. Puedes reintentar.");
@@ -4267,6 +4312,7 @@
       window._pfModalTxActive = null;
       if (typeof _mcPendingSolTx !== "undefined") _mcPendingSolTx = null;
       if (typeof _mcPendingEvmTx !== "undefined") _mcPendingEvmTx = null;
+      if (typeof _mcPendingXrpPlan !== "undefined") _mcPendingXrpPlan = null;
       const pfBtn = document.getElementById("pfSendSubmitBtn");
       if (pfBtn) {
         pfBtn.disabled = false;
@@ -5268,6 +5314,412 @@
       }
     }
 
+    // =========================================================================
+    // MOTOR XRP LEDGER (XRPL): BASE58CHECK, X-ADDRESS, CANONICAL CODEC, RLUSD Y FIRMA
+    // =========================================================================
+    const MC_XRP_ALPH = "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz";
+    const MC_XRP_RLUSD_ISSUER = "rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De";
+    const MC_XRP_RLUSD_CUR_HEX = "524C555344000000000000000000000000000000";
+    let _mcPendingXrpPlan = null;
+
+    function mcDoubleSha256(bytes) {
+      return mcSha256(mcSha256(bytes));
+    }
+    function mcXrpB58Decode(str) {
+      const bytes = [0];
+      for (let i = 0; i < str.length; i++) {
+        const val = MC_XRP_ALPH.indexOf(str[i]);
+        if (val < 0) throw new Error("Carácter XRPL inválido: " + str[i]);
+        let carry = val;
+        for (let j = 0; j < bytes.length; j++) {
+          carry += bytes[j] * 58;
+          bytes[j] = carry & 0xff;
+          carry >>= 8;
+        }
+        while (carry > 0) { bytes.push(carry & 0xff); carry >>= 8; }
+      }
+      for (let k = 0; k < str.length && str[k] === MC_XRP_ALPH[0]; k++) bytes.push(0);
+      return new Uint8Array(bytes.reverse());
+    }
+    function mcXrpB58Encode(bytes) {
+      const digits = [0];
+      for (let i = 0; i < bytes.length; i++) {
+        let carry = bytes[i];
+        for (let j = 0; j < digits.length; j++) {
+          carry += digits[j] << 8;
+          digits[j] = carry % 58;
+          carry = (carry / 58) | 0;
+        }
+        while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+      }
+      let out = "";
+      for (let k = 0; k < bytes.length && bytes[k] === 0; k++) out += MC_XRP_ALPH[0];
+      for (let q = digits.length - 1; q >= 0; q--) out += MC_XRP_ALPH[digits[q]];
+      return out;
+    }
+    function mcXrpParseAddress(input) {
+      const s = String(input || "").trim();
+      if (!s) return null;
+      try {
+        const raw = mcXrpB58Decode(s);
+        if (raw.length < 5) return null;
+        const body = raw.slice(0, raw.length - 4);
+        const chk = mcDoubleSha256(body);
+        for (let i = 0; i < 4; i++) {
+          if (chk[i] !== raw[raw.length - 4 + i]) return null;
+        }
+        if (body.length === 21 && body[0] === 0x00) {
+          return { classicAddr: s, accountId: body.slice(1, 21), tag: null, isXAddr: false };
+        }
+        if (body.length === 31 && body[0] === 0x05 && body[1] === 0x44) {
+          const accountId = body.slice(2, 22);
+          const flag = body[22];
+          let tag = null;
+          if (flag === 1) {
+            const dv = new DataView(body.buffer, body.byteOffset + 23, 8);
+            tag = dv.getUint32(0, true);
+          } else if (flag !== 0) {
+            return null;
+          }
+          const classicRaw = new Uint8Array(25);
+          classicRaw[0] = 0x00;
+          classicRaw.set(accountId, 1);
+          const c2 = mcDoubleSha256(classicRaw.slice(0, 21));
+          classicRaw.set(c2.slice(0, 4), 21);
+          return { classicAddr: mcXrpB58Encode(classicRaw), accountId, tag, isXAddr: true };
+        }
+      } catch (_) {}
+      return null;
+    }
+    async function mcXrpRpc(method, paramsObj = {}) {
+      const capHttp = window.Capacitor?.Plugins?.CapacitorHttp;
+      const endpoints = capHttp
+        ? ["https://xrplcluster.com", "https://s1.ripple.com:51234/", "https://s2.ripple.com:51234/"]
+        : ["https://xrplcluster.com"];
+      const payload = { method, params: [paramsObj] };
+      let lastErr = null;
+      for (const url of endpoints) {
+        try {
+          if (capHttp && !url.includes("xrplcluster.com")) {
+            const res = await capHttp.post({ url, headers: { "Content-Type": "application/json" }, data: payload });
+            const j = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+            if (j?.result) return j.result;
+          } else {
+            const r = await pfFetchTimeout(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            }, 6500);
+            if (!r.ok) throw new Error("XRPL HTTP " + r.status);
+            const j = await r.json();
+            if (j?.result) return j.result;
+          }
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error("XRPL RPC unavailable");
+    }
+    function mcXrpEncodeIouBytes(valStr) {
+      const s = String(valStr || "").trim();
+      if (!/^\d+(\.\d+)?$/.test(s)) throw new Error("Monto IOU inválido");
+      const [intPartRaw, fracPartRaw = ""] = s.split(".");
+      const intTrim = intPartRaw.replace(/^0+/, "");
+      const combined = (intTrim + fracPartRaw).replace(/^0+/, "");
+      if (!combined) {
+        return new Uint8Array([0x80, 0, 0, 0, 0, 0, 0, 0]);
+      }
+      let digits = combined;
+      let exp = -fracPartRaw.length;
+      if (intTrim.length === 0) {
+        const nzIdx = fracPartRaw.search(/[1-9]/);
+        digits = fracPartRaw.slice(nzIdx);
+        exp = -(fracPartRaw.length);
+      }
+      while (digits.length < 16) { digits += "0"; exp--; }
+      while (digits.length > 16) { digits = digits.slice(0, -1); exp++; }
+      const mantissa = BigInt(digits);
+      const biasedExp = BigInt(exp + 97);
+      const packed = (1n << 63n) | (1n << 62n) | (biasedExp << 54n) | mantissa;
+      const out = new Uint8Array(8);
+      new DataView(out.buffer).setBigUint64(0, packed, false);
+      return out;
+    }
+    function mcXrpEncodeAmountField(amount) {
+      if (typeof amount === "string" || typeof amount === "number" || typeof amount === "bigint") {
+        const drops = BigInt(amount);
+        if (drops <= 0n) throw new Error("Monto XRP debe ser mayor a 0");
+        const packed = (1n << 62n) | drops;
+        const out = new Uint8Array(8);
+        new DataView(out.buffer).setBigUint64(0, packed, false);
+        return out;
+      }
+      const valBytes = mcXrpEncodeIouBytes(amount.value);
+      const curBytes = mcHexToBytes(amount.currency);
+      const issParsed = mcXrpParseAddress(amount.issuer);
+      if (curBytes.length !== 20 || !issParsed) throw new Error("IOU XRPL inválido");
+      const out = new Uint8Array(48);
+      out.set(valBytes, 0);
+      out.set(curBytes, 8);
+      out.set(issParsed.accountId, 28);
+      return out;
+    }
+    function mcXrpBuildCanonicalTx(tx) {
+      const chunks = [];
+      const pushU16 = (v) => chunks.push(new Uint8Array([(v >> 8) & 0xff, v & 0xff]));
+      const pushU32 = (v) => {
+        const b = new Uint8Array(4);
+        new DataView(b.buffer).setUint32(0, v >>> 0, false);
+        chunks.push(b);
+      };
+      // 1. TransactionType (1, 2) -> Payment=0, TrustSet=20
+      chunks.push(new Uint8Array([0x12]));
+      pushU16(tx.txType);
+      // 2. Flags (2, 2)
+      if (tx.flags !== undefined && tx.flags !== null && tx.flags !== 0) {
+        chunks.push(new Uint8Array([0x22]));
+        pushU32(tx.flags);
+      }
+      // 3. Sequence (2, 4)
+      chunks.push(new Uint8Array([0x24]));
+      pushU32(tx.sequence);
+      // 4. DestinationTag (2, 14)
+      if (tx.destinationTag !== undefined && tx.destinationTag !== null) {
+        chunks.push(new Uint8Array([0x2e]));
+        pushU32(tx.destinationTag);
+      }
+      // 5. LastLedgerSequence (2, 27)
+      chunks.push(new Uint8Array([0x20, 0x1b]));
+      pushU32(tx.lastLedgerSequence);
+      // 6. Amount (6, 1)
+      if (tx.amount !== undefined && tx.amount !== null) {
+        chunks.push(new Uint8Array([0x61]));
+        chunks.push(mcXrpEncodeAmountField(tx.amount));
+      }
+      // 7. LimitAmount (6, 3) para TrustSet
+      if (tx.limitAmount !== undefined && tx.limitAmount !== null) {
+        chunks.push(new Uint8Array([0x63]));
+        chunks.push(mcXrpEncodeAmountField(tx.limitAmount));
+      }
+      // 8. Fee (6, 8)
+      chunks.push(new Uint8Array([0x68]));
+      chunks.push(mcXrpEncodeAmountField(tx.feeDrops));
+      // 9. SigningPubKey (7, 3) -> siempre 33 bytes
+      const spk = tx.signingPubKeyHex ? mcHexToBytes(tx.signingPubKeyHex) : new Uint8Array(33);
+      if (spk.length !== 33) throw new Error("SigningPubKey XRPL inválida");
+      chunks.push(new Uint8Array([0x73, 33]));
+      chunks.push(spk);
+      // 10. TxnSignature (7, 4) -> solo después de firmar en el ESP32
+      if (tx.signatureHex) {
+        const sig = mcHexToBytes(tx.signatureHex);
+        chunks.push(new Uint8Array([0x74, sig.length]));
+        chunks.push(sig);
+      }
+      // 11. Account (8, 1)
+      const acctParsed = mcXrpParseAddress(tx.account);
+      if (!acctParsed || acctParsed.isXAddr) throw new Error("Cuenta XRP origen inválida");
+      chunks.push(new Uint8Array([0x81, 20]));
+      chunks.push(acctParsed.accountId);
+      // 12. Destination (8, 3)
+      if (tx.destination) {
+        const dstParsed = mcXrpParseAddress(tx.destination);
+        if (!dstParsed) throw new Error("Destino XRP inválido");
+        chunks.push(new Uint8Array([0x83, 20]));
+        chunks.push(dstParsed.accountId);
+      }
+      const total = chunks.reduce((s, c) => s + c.length, 0);
+      const out = new Uint8Array(total);
+      let off = 0;
+      for (const c of chunks) { out.set(c, off); off += c.length; }
+      return out;
+    }
+    async function mcBuildAndSignXrpTx({ symbol, toInput, tagInput, amtStr }) {
+      const fromAddr = (localStorage.getItem("sivar_watch_xrp") || window._mcXrpAddr || "").trim();
+      if (!fromAddr) throw new Error("Falta dirección XRP sincronizada.");
+      const parsedDst = mcXrpParseAddress(toInput);
+      if (!parsedDst) throw new Error(_pfLang === "en" ? "Invalid XRP address (expected r... or X...)." : "Dirección XRP inválida (se espera r... o X...).");
+
+      let destTag = null;
+      if (tagInput !== undefined && tagInput !== null && String(tagInput).trim() !== "") {
+        if (!/^\d+$/.test(String(tagInput).trim())) throw new Error("Destination Tag debe ser numérico.");
+        const n = Number(tagInput);
+        if (!Number.isInteger(n) || n < 0 || n > 4294967295) throw new Error("Destination Tag fuera de rango (0..4294967295).");
+        destTag = n;
+      }
+      if (parsedDst.tag !== null) {
+        if (destTag !== null && destTag !== parsedDst.tag) {
+          throw new Error("El Destination Tag no coincide con el de la dirección X.");
+        }
+        destTag = parsedDst.tag;
+      }
+
+      const [acctRes, feeRes, srvRes, dstAcctRes, dstLinesRes] = await Promise.all([
+        mcXrpRpc("account_info", { account: fromAddr, ledger_index: "validated" }),
+        mcXrpRpc("fee", {}),
+        mcXrpRpc("server_info", {}),
+        mcXrpRpc("account_info", { account: parsedDst.classicAddr, ledger_index: "validated" }).catch(() => null),
+        symbol === "RLUSD" ? mcXrpRpc("account_lines", { account: parsedDst.classicAddr, peer: MC_XRP_RLUSD_ISSUER, ledger_index: "validated" }).catch(() => null) : Promise.resolve(null)
+      ]);
+      if (!acctRes?.account_data) {
+        throw new Error(_pfLang === "en" ? "Your XRP account is not activated yet (requires at least 1 XRP)." : "Tu cuenta XRP aún no está activada en la red (requiere mínimo 1 XRP).");
+      }
+
+      const dropsAvail = BigInt(acctRes.account_data.Balance || "0");
+      const ownerCount = Number(acctRes.account_data.OwnerCount || 0);
+      const baseResXrp = Number(srvRes?.info?.validated_ledger?.reserve_base_xrp ?? 1);
+      const incResXrp = Number(srvRes?.info?.validated_ledger?.reserve_inc_xrp ?? 0.2);
+      const reserveDrops = BigInt(Math.round((baseResXrp + ownerCount * incResXrp) * 1e6));
+      const baseFee = Number(feeRes?.drops?.open_ledger_fee || feeRes?.drops?.minimum_fee || 12);
+      const feeDrops = String(Math.min(5000, Math.max(12, baseFee)));
+      const feeBig = BigInt(feeDrops);
+      const spendableDrops = dropsAvail > (reserveDrops + feeBig) ? (dropsAvail - reserveDrops - feeBig) : 0n;
+
+      const dstExists = !!dstAcctRes?.account_data;
+      if (symbol === "XRP") {
+        const sendDrops = BigInt(Math.round(parseFloat(amtStr) * 1e6));
+        if (sendDrops <= 0n) throw new Error("Monto XRP inválido.");
+        if (sendDrops > spendableDrops) {
+          throw new Error(`Saldo disponible insuficiente tras reserva (${(Number(reserveDrops) / 1e6).toFixed(2)} XRP bloqueados). Máximo gastable: ${(Number(spendableDrops) / 1e6).toFixed(6)} XRP.`);
+        }
+        if (!dstExists && sendDrops < BigInt(Math.round(baseResXrp * 1e6))) {
+          throw new Error(_pfLang === "en"
+            ? `Destination is a new XRP account and requires at least ${baseResXrp} XRP to activate.`
+            : `La dirección destino es una cuenta nueva y requiere al menos ${baseResXrp} XRP para activarse.`);
+        }
+      } else if (symbol === "RLUSD") {
+        if (dropsAvail < reserveDrops + feeBig) {
+          throw new Error("Necesitas al menos 0.000012 XRP disponible sobre tu reserva para pagar la comisión de red.");
+        }
+        if (!dstExists) {
+          throw new Error(_pfLang === "en" ? "Destination account is not activated on XRPL yet." : "La cuenta destino aún no está activada en XRPL.");
+        }
+        const hasDstLine = Array.isArray(dstLinesRes?.lines) && dstLinesRes.lines.some(l => l.currency === MC_XRP_RLUSD_CUR_HEX);
+        if (!hasDstLine) {
+          throw new Error(_pfLang === "en"
+            ? "Destination wallet has not activated the RLUSD TrustLine yet."
+            : "La wallet destino aún no ha activado su línea RLUSD (TrustLine) en XRPL.");
+        }
+      }
+
+      const seq = Number(acctRes.account_data.Sequence);
+      const curLedger = Number(acctRes.ledger_current_index || acctRes.ledger_index || srvRes?.info?.validated_ledger?.seq || 0);
+      if (!curLedger) throw new Error("No se pudo obtener el ledger actual de XRPL.");
+
+      const txObj = {
+        txType: 0,
+        flags: 0,
+        sequence: seq,
+        destinationTag: destTag,
+        lastLedgerSequence: curLedger + 25,
+        amount: symbol === "RLUSD"
+          ? { value: amtStr, currency: MC_XRP_RLUSD_CUR_HEX, issuer: MC_XRP_RLUSD_ISSUER }
+          : String(Math.round(parseFloat(amtStr) * 1e6)),
+        feeDrops,
+        account: fromAddr,
+        destination: parsedDst.classicAddr
+      };
+      const unsignedBytes = mcXrpBuildCanonicalTx(txObj);
+      _mcPendingXrpPlan = { txObj };
+      await sendData(`SIGN_XRP:${mcBytesToHex(unsignedBytes)}\n`);
+      if (window._pfModalTxActive === "xrp") {
+        pfSetSendStatus(_pfLang === "en" ? "Confirm amount and destination on your Sivar Cold..." : "Confirma el monto y destino en tu Sivar Cold...");
+      }
+      log(`Transacción XRPL (${amtStr} ${symbol}) enviada al ESP32 para firma.`);
+    }
+    async function mcSignXrpTrustSet() {
+      if (!connMode) {
+        showToast({ title: _pfLang === "en" ? "ESP32 Not Connected" : "ESP32 sin conectar", message: _pfLang === "en" ? "Connect your Sivar Cold first in Settings or Send." : "Conecta primero tu Sivar Cold por BLE o USB." });
+        return;
+      }
+      const fromAddr = (localStorage.getItem("sivar_watch_xrp") || window._mcXrpAddr || "").trim();
+      if (!fromAddr) return;
+      const btn = document.getElementById("pfActivateRlusdBtn");
+      if (btn) { btn.disabled = true; btn.textContent = _pfLang === "en" ? "Confirm on ESP32..." : "Confirma en ESP32..."; }
+      try {
+        const [acctRes, feeRes, srvRes] = await Promise.all([
+          mcXrpRpc("account_info", { account: fromAddr, ledger_index: "validated" }),
+          mcXrpRpc("fee", {}),
+          mcXrpRpc("server_info", {})
+        ]);
+        if (!acctRes?.account_data) {
+          throw new Error(_pfLang === "en" ? "Activate your XRP account first (needs at least 1.2 XRP)." : "Activa primero tu cuenta con al menos 1.2 XRP antes de habilitar RLUSD.");
+        }
+        const bal = Number(acctRes.account_data.Balance || "0") / 1e6;
+        const ownerCount = Number(acctRes.account_data.OwnerCount || 0);
+        const baseResXrp = Number(srvRes?.info?.validated_ledger?.reserve_base_xrp ?? 1);
+        const incResXrp = Number(srvRes?.info?.validated_ledger?.reserve_inc_xrp ?? 0.2);
+        const needed = baseResXrp + (ownerCount + 1) * incResXrp + 0.001;
+        if (bal < needed) {
+          throw new Error(_pfLang === "en"
+            ? `Needs at least ${needed.toFixed(2)} XRP for the 0.2 XRP RLUSD reserve.`
+            : `Necesitas al menos ${needed.toFixed(2)} XRP totales para cubrir la reserva de 0.2 XRP del TrustLine.`);
+        }
+        const feeDrops = String(Math.min(5000, Math.max(12, Number(feeRes?.drops?.open_ledger_fee || 12))));
+        const curLedger = Number(acctRes.ledger_current_index || acctRes.ledger_index || srvRes?.info?.validated_ledger?.seq || 0);
+        const txObj = {
+          txType: 20, // TrustSet
+          flags: 0x00020000, // tfSetNoRipple
+          sequence: Number(acctRes.account_data.Sequence),
+          lastLedgerSequence: curLedger + 25,
+          limitAmount: { value: "1000000000", currency: MC_XRP_RLUSD_CUR_HEX, issuer: MC_XRP_RLUSD_ISSUER },
+          feeDrops,
+          account: fromAddr
+        };
+        const unsignedBytes = mcXrpBuildCanonicalTx(txObj);
+        _mcPendingXrpPlan = { txObj, isTrustSet: true };
+        window._pfModalTxActive = "xrp_trust";
+        await sendData("SET_USD:0\n").catch(() => {});
+        await sendData(`SIGN_XRP:${mcBytesToHex(unsignedBytes)}\n`);
+        showToast({ title: "TrustLine RLUSD", message: _pfLang === "en" ? "Confirm on your Sivar Cold screen." : "Confirma la activación en la pantalla de tu ESP32." });
+      } catch (e) {
+        if (btn) { btn.disabled = false; btn.textContent = _pfLang === "en" ? "Activate RLUSD (0.2 XRP reserve)" : "Activar RLUSD (reserva 0.2 XRP)"; }
+        showModal({ title: "RLUSD TrustLine", message: e.message, icon: "XRP", type: "warning" });
+      }
+    }
+    async function mcAssembleSignedXrp(pubHex, derHex) {
+      if (!_mcPendingXrpPlan || !pubHex || !derHex) return;
+      const plan = _mcPendingXrpPlan;
+      _mcPendingXrpPlan = null;
+      try {
+        const signedBytes = mcXrpBuildCanonicalTx({
+          ...plan.txObj,
+          signingPubKeyHex: pubHex.trim(),
+          signatureHex: derHex.trim()
+        });
+        const txBlobHex = mcBytesToHex(signedBytes).toUpperCase();
+        if (window._pfModalTxActive === "xrp") pfSetSendStatus(_pfLang === "en" ? "Signed on ESP32. Broadcasting to XRPL..." : "Firmado en ESP32. Transmitiendo a XRP Ledger...");
+        const sub = await mcXrpRpc("submit", { tx_blob: txBlobHex });
+        const code = sub?.engine_result || "";
+        const hash = sub?.tx_json?.hash || "";
+        if (!code.startsWith("tes") && code !== "terQUEUED") {
+          throw new Error(`${code}: ${sub?.engine_result_message || "XRPL rejected transaction"}`);
+        }
+        const expUrl = `https://xrpscan.com/tx/${hash}`;
+        log(`XRP Ledger TX transmitida (${code}): ${hash}`);
+        if (plan.isTrustSet) {
+          window._pfModalTxActive = null;
+          showToast({ title: _pfLang === "en" ? "RLUSD Activated!" : "¡RLUSD activado en XRPL!", message: hash.slice(0, 14) + "..." });
+          await pfRefreshAll();
+          const rlusdAsset = _pfLastAssets.find(a => a.type === "xrp" && a.symbol === "RLUSD");
+          if (rlusdAsset && document.getElementById("pfTxHistoryModal")?.classList.contains("open")) {
+            pfOpenHistoryModal("xrp", "", "RLUSD");
+          }
+        } else if (window._pfModalTxActive === "xrp") {
+          window._pfModalTxActive = null;
+          pfShowSendSuccess(hash, expUrl);
+          setTimeout(() => pfRefreshAll(), 3500);
+        }
+      } catch (e) {
+        if (window._pfModalTxActive === "xrp") {
+          window._pfModalTxActive = null;
+          pfSetSendStatus("Error XRPL: " + e.message, true);
+          const btn = document.getElementById("pfSendSubmitBtn");
+          if (btn) btn.disabled = false;
+        } else {
+          window._pfModalTxActive = null;
+          showModal({ title: "Error XRPL", message: e.message, icon: "ERR", type: "error" });
+        }
+      }
+    }
+
     async function mcBroadcastSolTx() {
       const st = document.getElementById("mcSolStatusText");
       if (!_mcSignedSolTxB64) {
@@ -5467,19 +5919,30 @@
     function pfFmtUsd(n) {
       return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
+    function pfFmtPrice(n) {
+      const v = Number(n || 0);
+      if (!v || v <= 0) return "—";
+      if (v >= 1) return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (v >= 0.01) return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+      if (v >= 0.0001) return "$" + v.toFixed(6).replace(/0+$/, "");
+      return "$" + v.toFixed(10).replace(/0+$/, "").replace(/\.$/, "");
+    }
 
     function pfLoadSavedInputs() {
       const z = localStorage.getItem("sivar_watch_zpub") || "";
       const e = localStorage.getItem("sivar_watch_evm") || "";
       const s = localStorage.getItem("sivar_watch_sol") || "";
+      const x = localStorage.getItem("sivar_watch_xrp") || "";
       const r = localStorage.getItem("sivar_custom_sol_rpc") || "";
       const iz = document.getElementById("pfInputZpub");
       const ie = document.getElementById("pfInputEvm");
       const is = document.getElementById("pfInputSol");
+      const ix = document.getElementById("pfInputXrp");
       const ir = document.getElementById("pfInputSolRpc");
       if (iz) iz.value = z;
       if (ie) ie.value = e;
       if (is) is.value = s;
+      if (ix) ix.value = x;
       if (ir) ir.value = r;
       if (typeof pfSyncWatchOnlyQrButtons === "function") pfSyncWatchOnlyQrButtons();
       if (e && !window._mcEvmAddr) {
@@ -5492,18 +5955,21 @@
         const el = document.getElementById("mcSolAddr");
         if (el) el.textContent = s;
       }
+      if (x && !window._mcXrpAddr) window._mcXrpAddr = x;
       const det = document.getElementById("pfConfigDetails");
-      if (det && !z && !e && !s) det.open = true;
+      if (det && !z && !e && !s && !x) det.open = true;
     }
 
     function pfSaveAndRefresh() {
       const z = (document.getElementById("pfInputZpub")?.value || "").trim();
       const e = (document.getElementById("pfInputEvm")?.value || "").trim();
       const s = (document.getElementById("pfInputSol")?.value || "").trim();
+      const x = (document.getElementById("pfInputXrp")?.value || "").trim();
       const r = (document.getElementById("pfInputSolRpc")?.value || "").trim();
       if (z) localStorage.setItem("sivar_watch_zpub", z); else localStorage.removeItem("sivar_watch_zpub");
       if (e) localStorage.setItem("sivar_watch_evm", e); else localStorage.removeItem("sivar_watch_evm");
       if (s) localStorage.setItem("sivar_watch_sol", s); else localStorage.removeItem("sivar_watch_sol");
+      if (x) { localStorage.setItem("sivar_watch_xrp", x); window._mcXrpAddr = x; } else { localStorage.removeItem("sivar_watch_xrp"); window._mcXrpAddr = ""; }
       if (r) localStorage.setItem("sivar_custom_sol_rpc", r); else localStorage.removeItem("sivar_custom_sol_rpc");
       const det = document.getElementById("pfConfigDetails");
       if (det) det.open = false;
@@ -5517,6 +5983,8 @@
       BTC: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#F7931A"/><path fill="#FFF" fill-rule="nonzero" d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"/></g></svg>`,
       ETH: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#627EEA"/><g fill="#FFF" fill-rule="nonzero"><path fill-opacity=".602" d="M16.498 4v8.87l7.497 3.35z"/><path d="M16.498 4L9 16.22l7.498-3.35z"/><path fill-opacity=".602" d="M16.498 21.968v6.027L24 17.616z"/><path d="M16.498 27.995v-6.028L9 17.616z"/><path fill-opacity=".2" d="M16.498 20.573l7.497-4.353-7.497-3.348z"/><path fill-opacity=".602" d="M9 16.22l7.498 4.353v-7.701z"/></g></g></svg>`,
       SOL: `<svg viewBox="0 0 32 32" width="38" height="38"><defs><linearGradient id="solGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
+      XRP: `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="#FFF" d="M23.15 8.5h-2.52l-3.9 3.96a1.02 1.02 0 01-1.46 0L11.37 8.5H8.85l4.98 5.05a3.05 3.05 0 004.34 0L23.15 8.5zm-14.3 15h2.52l3.9-3.96a1.02 1.02 0 011.46 0l3.9 3.96h2.52l-4.98-5.05a3.05 3.05 0 00-4.34 0L8.85 23.5z"/></svg>`,
+      RLUSD: `<svg viewBox="0 0 32 32" width="38" height="38"><circle cx="16" cy="16" r="16" fill="#0066CC"/><path fill="#FFF" d="M11 9.5h5.2c2.8 0 4.6 1.5 4.6 4.1 0 1.8-.9 3.1-2.5 3.7l2.9 5.2h-2.8l-2.5-4.7h-2.4v4.7H11V9.5zm2.5 2.1v4.2h2.6c1.4 0 2.2-.7 2.2-2.1s-.8-2.1-2.2-2.1h-2.6z"/><circle cx="23.5" cy="23.5" r="2.2" fill="#38BDF8"/></svg>`,
       USDC: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle fill="#2775CA" cx="16" cy="16" r="16"/><g fill="#FFF"><path d="M20.022 18.124c0-2.124-1.28-2.852-3.84-3.156-1.828-.243-2.193-.728-2.193-1.578 0-.85.61-1.396 1.828-1.396 1.097 0 1.707.364 2.011 1.275a.458.458 0 00.427.303h.975a.416.416 0 00.427-.425v-.06a3.04 3.04 0 00-2.743-2.489V9.142c0-.243-.183-.425-.487-.486h-.915c-.243 0-.426.182-.487.486v1.396c-1.829.242-2.986 1.456-2.986 2.974 0 2.002 1.218 2.791 3.778 3.095 1.707.303 2.255.668 2.255 1.639 0 .97-.853 1.638-2.011 1.638-1.585 0-2.133-.667-2.316-1.578-.06-.242-.244-.364-.427-.364h-1.036a.416.416 0 00-.426.425v.06c.243 1.518 1.219 2.61 3.23 2.914v1.457c0 .242.183.425.487.485h.915c.243 0 .426-.182.487-.485V21.34c1.829-.303 3.047-1.578 3.047-3.217z"/><path d="M12.892 24.497c-4.754-1.7-7.192-6.98-5.424-11.653.914-2.55 2.925-4.491 5.424-5.402.244-.121.365-.303.365-.607v-.85c0-.242-.121-.424-.365-.485-.061 0-.183 0-.244.06a10.895 10.895 0 00-7.13 13.717c1.096 3.4 3.717 6.01 7.13 7.102.244.121.488 0 .548-.243.061-.06.061-.122.061-.243v-.85c0-.182-.182-.424-.365-.546zm6.46-18.936c-.244-.122-.488 0-.548.242-.061.061-.061.122-.061.243v.85c0 .243.182.485.365.607 4.754 1.7 7.192 6.98 5.424 11.653-.914 2.55-2.925 4.491-5.424 5.402-.244.121-.365.303-.365.607v.85c0 .242.121.424.365.485.061 0 .183 0 .244-.06a10.895 10.895 0 007.13-13.717c-1.096-3.46-3.778-6.07-7.13-7.162z"/></g></g></svg>`,
       USDT: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none" fill-rule="evenodd"><circle cx="16" cy="16" r="16" fill="#26A17B"/><path fill="#FFF" d="M17.922 17.383v-.002c-.11.008-.677.042-1.942.042-1.01 0-1.721-.03-1.971-.042v.003c-3.888-.171-6.79-.848-6.79-1.658 0-.809 2.902-1.486 6.79-1.66v2.644c.254.018.982.061 1.988.061 1.207 0 1.812-.05 1.925-.06v-2.643c3.88.173 6.775.85 6.775 1.658 0 .81-2.895 1.485-6.775 1.657m0-3.59v-2.366h5.414V7.819H8.595v3.608h5.414v2.365c-4.4.202-7.709 1.074-7.709 2.118 0 1.044 3.309 1.915 7.709 2.118v7.582h3.913v-7.584c4.393-.202 7.694-1.073 7.694-2.116 0-1.043-3.301-1.914-7.694-2.117"/></g></svg>`,
       POL: `<svg viewBox="0 0 32 32" width="38" height="38"><g fill="none"><circle fill="#8247E5" cx="16" cy="16" r="16"/><path d="M21.092 12.693c-.369-.215-.848-.215-1.254 0l-2.879 1.654-1.955 1.078-2.879 1.653c-.369.216-.848.216-1.254 0l-2.288-1.294c-.369-.215-.627-.61-.627-1.042V12.19c0-.431.221-.826.627-1.042l2.25-1.258c.37-.216.85-.216 1.256 0l2.25 1.258c.37.216.628.611.628 1.042v1.654l1.955-1.115v-1.653a1.16 1.16 0 00-.627-1.042l-4.17-2.372c-.369-.216-.848-.216-1.254 0l-4.244 2.372A1.16 1.16 0 006 11.076v4.78c0 .432.221.827.627 1.043l4.244 2.372c.369.215.849.215 1.254 0l2.879-1.618 1.955-1.114 2.879-1.617c.369-.216.848-.216 1.254 0l2.251 1.258c.37.215.627.61.627 1.042v2.552c0 .431-.22.826-.627 1.042l-2.25 1.294c-.37.216-.85.216-1.255 0l-2.251-1.258c-.37-.216-.628-.611-.628-1.042v-1.654l-1.955 1.115v1.653c0 .431.221.827.627 1.042l4.244 2.372c.369.216.848.216 1.254 0l4.244-2.372c.369-.215.627-.61.627-1.042v-4.78a1.16 1.16 0 00-.627-1.042l-4.28-2.409z" fill="#FFF"/></g></svg>`,
@@ -5536,6 +6004,7 @@
     const PF_NET_BADGES = {
       "Solana": `<svg viewBox="0 0 32 32" width="16" height="16"><defs><linearGradient id="solNetGrad" x1="25.5" y1="6.5" x2="6.5" y2="25.5" gradientUnits="userSpaceOnUse"><stop stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient></defs><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="url(#solNetGrad)" d="M10.18 19.69c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm0-10.38c.14-.14.33-.22.53-.22h13.06c.33 0 .5.4.26.64l-2.58 2.58c-.14.14-.33.22-.53.22H7.86c-.33 0-.5-.4-.26-.64l2.58-2.58zm11.27 5.16c-.14-.14-.33-.22-.53-.22H7.86c-.33 0-.5.4-.26.64l2.58 2.58c.14.14.33.22.53.22h13.06c.33 0 .5-.4.26-.64l-2.58-2.58z"/></svg>`,
       "Ethereum": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#627EEA"/><path fill="#FFF" d="M16.5 4L9 16.2l7.5 4.4 7.5-4.4L16.5 4zm0 18L9 17.6 16.5 28 24 17.6 16.5 22z"/></svg>`,
+      "XRP Ledger": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#0B0F1A"/><path fill="#FFF" d="M23.15 8.5h-2.52l-3.9 3.96a1.02 1.02 0 01-1.46 0L11.37 8.5H8.85l4.98 5.05a3.05 3.05 0 004.34 0L23.15 8.5zm-14.3 15h2.52l3.9-3.96a1.02 1.02 0 011.46 0l3.9 3.96h2.52l-4.98-5.05a3.05 3.05 0 00-4.34 0L8.85 23.5z"/></svg>`,
       "Base": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#0052FF"/><path fill="#FFF" d="M16 25a9 9 0 100-18 9 9 0 00-8.95 8.1h11.8v1.8H7.05A9 9 0 0016 25z"/></svg>`,
       "Arbitrum": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#213147"/><path fill="#28A0F0" d="M17.2 9h3.4l5.4 13.5-2.4 1.5L17.2 9zm-4.4 0h3.3l5.5 14-2.5 1.5-6.3-15.5z"/><path fill="#FFF" d="M11.6 11.5L6.5 22.5l2.6 1.5 4.2-9.2-1.7-3.3z"/></svg>`,
       "Polygon": `<svg viewBox="0 0 32 32" width="16" height="16"><circle cx="16" cy="16" r="16" fill="#8247E5"/><path fill="#FFF" d="M21 12.7c-.4-.2-.9-.2-1.3 0l-4.8 2.7-2.9 1.7c-.4.2-.9.2-1.3 0l-2.2-1.3c-.4-.2-.6-.6-.6-1v-2.6c0-.4.2-.8.6-1l2.2-1.3c.4-.2.9-.2 1.3 0l2.2 1.3c.4.2.6.6.6 1v1.7l2-1.1v-1.7c0-.4-.2-.8-.6-1L12 7.7c-.4-.2-.9-.2-1.3 0L6.5 10c-.4.2-.6.6-.6 1v4.8c0 .4.2.8.6 1l4.2 2.4c.4.2.9.2 1.3 0l4.8-2.7 2.9-1.6c.4-.2.9-.2 1.3 0l2.2 1.3c.4.2.6.6.6 1v2.5c0 .4-.2.8-.6 1l-2.2 1.3c-.4.2-.9.2-1.3 0l-2.2-1.3c-.4-.2-.6-.6-.6-1v-1.7l-2 1.1v1.7c0 .4.2.8.6 1l4.2 2.4c.4.2.9.2 1.3 0l4.2-2.4c.4-.2.6-.6.6-1v-4.8c0-.4-.2-.8-.6-1L21 12.7z"/></svg>`,
@@ -5765,7 +6234,8 @@
       const pairs = [
         ["pfInputZpub", "pfQrBtnZpub"],
         ["pfInputEvm", "pfQrBtnEvm"],
-        ["pfInputSol", "pfQrBtnSol"]
+        ["pfInputSol", "pfQrBtnSol"],
+        ["pfInputXrp", "pfQrBtnXrp"]
       ];
       pairs.forEach(([inpId, btnId]) => {
         const inp = document.getElementById(inpId);
@@ -5780,7 +6250,7 @@
       const tabsEl = document.getElementById("pfRecSegTabs");
       const titleEl = document.getElementById("pfRecTitle");
       if (lockedAsset && lockedAsset.type) {
-        const tab = lockedAsset.type === "btc" ? "btc" : (lockedAsset.type === "sol" ? "sol" : "evm");
+        const tab = lockedAsset.type === "btc" ? "btc" : (lockedAsset.type === "sol" ? "sol" : (lockedAsset.type === "xrp" ? "xrp" : "evm"));
         if (tabsEl) tabsEl.style.display = "none";
         if (titleEl) titleEl.textContent = (_pfLang === "en" ? "Receive " : "Recibir ") + `${lockedAsset.name} (${lockedAsset.symbol})`;
         document.getElementById("pfReceiveModal").classList.add("open");
@@ -5868,7 +6338,9 @@
       const sub = document.getElementById("pfRecSubtitle");
       const btcTools = document.getElementById("pfRecBtcTools");
       const btcList = document.getElementById("pfRecBtcAddrList");
+      const xrpHint = document.getElementById("pfRecXrpHint");
       if (btcList) btcList.style.display = "none";
+      if (xrpHint) xrpHint.style.display = "none";
       let addr = "";
       if (tab === "btc") {
         sub.textContent = _pfLang === "en" ? "Bitcoin Mainnet (Native SegWit bc1q...)" : "Red Bitcoin Mainnet (Native SegWit bc1q...)";
@@ -5899,6 +6371,16 @@
         if (btcTools) btcTools.style.display = "none";
         sub.textContent = _pfLang === "en" ? "Solana Mainnet (SOL, USDC & USDT SPL)" : "Red Solana Mainnet (SOL, USDC y USDT SPL)";
         addr = (localStorage.getItem("sivar_watch_sol") || window._mcSolAddr || "").trim();
+      } else if (tab === "xrp") {
+        if (btcTools) btcTools.style.display = "none";
+        sub.textContent = _pfLang === "en" ? "XRP Ledger (Native XRP & RLUSD)" : "Red XRP Ledger (XRP nativo y RLUSD)";
+        addr = (localStorage.getItem("sivar_watch_xrp") || window._mcXrpAddr || "").trim();
+        if (xrpHint && addr) {
+          xrpHint.style.display = "block";
+          xrpHint.textContent = _pfLang === "en"
+            ? "Destination Tag is NOT required for self-custody. New XRPL accounts require 1 XRP reserve (+0.2 XRP per TrustLine to hold RLUSD)."
+            : "Tu billetera personal no necesita Destination Tag. Las cuentas nuevas de XRPL bloquean 1 XRP de reserva (+0.2 XRP para activar RLUSD).";
+        }
       } else {
         if (btcTools) btcTools.style.display = "none";
         sub.textContent = _pfLang === "en" ? "Same 0x address for Ethereum, Base, Arbitrum, Polygon, Optimism & BSC" : "Misma dirección 0x para Ethereum, Base, Arbitrum, Polygon, Optimism y BSC";
@@ -5975,7 +6457,7 @@
       if (btn) btn.textContent = showing ? (_pfLang === "en" ? "Show" : "Mostrar") : (_pfLang === "en" ? "Hide" : "Ocultar");
     }
     function pfMaskAllKeyFields() {
-      ["pfInputZpub", "pfInputEvm", "pfInputSol", "pfInputSolRpc"].forEach(id => {
+      ["pfInputZpub", "pfInputEvm", "pfInputSol", "pfInputXrp", "pfInputSolRpc"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.type = "password";
       });
@@ -6089,10 +6571,17 @@
         ? `<span class="pf-net-badge" style="background:transparent; overflow:hidden;">${PF_NET_BADGES[asset.network]}</span>` : "";
       document.getElementById("pfSendIcon").innerHTML = `<div class="pf-icon-main">${icSvg}</div>${badge}`;
       document.getElementById("pfSendTitle").textContent = `Enviar ${asset.name} (${asset.symbol})`;
-      document.getElementById("pfSendAvail").textContent = `Disponible: ${asset.amount.toFixed(asset.decimalsShow)} ${asset.symbol} (${pfFmtUsd(asset.usd)})`;
+      if (asset.type === "xrp" && asset.symbol === "XRP") {
+        const sp = Math.max(0, Number(asset.spendable ?? asset.amount) || 0);
+        document.getElementById("pfSendAvail").textContent = `Gastable: ${sp.toFixed(4)} XRP (${pfFmtUsd(sp * (asset.price || 0))}) · Reserva: ${(asset.reserve || 1).toFixed(1)} XRP`;
+      } else {
+        document.getElementById("pfSendAvail").textContent = `Disponible: ${asset.amount.toFixed(asset.decimalsShow)} ${asset.symbol} (${pfFmtUsd(asset.usd)})`;
+      }
       document.getElementById("pfSendNetTag").textContent = asset.network;
       document.getElementById("pfSendDest").value = "";
       document.getElementById("pfSendAmt").value = "";
+      const tagInp = document.getElementById("pfSendXrpTag");
+      if (tagInp) tagInp.value = "";
       document.getElementById("pfSendUsdHint").textContent = "≈ $0.00 USD";
       document.getElementById("pfSendAtaBox").style.display = "none";
       const extBan = document.getElementById("pfSendExtBanner");
@@ -6105,15 +6594,17 @@
       const destInput = document.getElementById("pfSendDest");
       const feeWrap = document.getElementById("pfSendBtcFeeWrap");
       const otherFeeRow = document.getElementById("pfSendOtherFeeRow");
+      const xrpTagWrap = document.getElementById("pfSendXrpTagWrap");
       const unitBtn = document.getElementById("pfSendUnitBtn");
       const unitTag = document.getElementById("pfSendAmtUnitTag");
       _pfSendInputMode = "crypto";
       if (unitBtn) {
-        const showToggle = !!(asset.price && asset.price > 0 && asset.symbol !== "USDC" && asset.symbol !== "USDT");
+        const showToggle = !!(asset.price && asset.price > 0 && asset.symbol !== "USDC" && asset.symbol !== "USDT" && asset.symbol !== "RLUSD");
         unitBtn.style.display = showToggle ? "inline-flex" : "none";
         unitBtn.textContent = `USD ⇄ ${asset.symbol}`;
       }
       if (unitTag) unitTag.textContent = asset.symbol;
+      if (xrpTagWrap) xrpTagWrap.style.display = asset.type === "xrp" ? "block" : "none";
       if (asset.type === "btc") {
         destInput.placeholder = "bc1q... / bc1p... / 1... / 3...";
         feeWrap.style.display = "block";
@@ -6129,6 +6620,20 @@
           if (lbl) lbl.textContent = _pfLang === "en" ? "Estimated network fee" : "Comisión estimada de red";
           if (val) val.textContent = "~0.000005 SOL (<$0.01)";
         }
+      } else if (asset.type === "xrp") {
+        destInput.placeholder = _pfLang === "en" ? "XRP address (r... or X...)" : "Dirección XRP (r... o X...)";
+        feeWrap.style.display = "none";
+        if (otherFeeRow) {
+          otherFeeRow.style.display = "flex";
+          const lbl = document.getElementById("pfSendOtherFeeLbl");
+          const val = document.getElementById("pfSendOtherFeeVal");
+          if (lbl) lbl.textContent = _pfLang === "en" ? "Estimated network fee" : "Comisión estimada de red";
+          if (val) val.textContent = "~0.000012 XRP (<$0.01)";
+        }
+        const tagLbl = document.getElementById("pfSendXrpTagLbl");
+        const tagSub = document.getElementById("pfSendXrpTagSub");
+        if (tagLbl) tagLbl.textContent = _pfLang === "en" ? "Destination Tag (Optional)" : "Destination Tag (Opcional)";
+        if (tagSub) tagSub.textContent = _pfLang === "en" ? "Exchanges only" : "Solo exchanges";
       } else {
         destInput.placeholder = "0x...";
         feeWrap.style.display = "none";
@@ -6265,6 +6770,8 @@
         maxVal = Math.max(0, maxVal - feeBtc);
       } else if (_pfSendAsset.type === "sol" && _pfSendAsset.symbol === "SOL") {
         maxVal = Math.max(0, maxVal - 0.001);
+      } else if (_pfSendAsset.type === "xrp" && _pfSendAsset.symbol === "XRP") {
+        maxVal = Math.max(0, (_pfSendAsset.spendable ?? (_pfSendAsset.amount - (_pfSendAsset.reserve || 1))) - 0.0001);
       }
       if (_pfSendInputMode === "usd" && _pfSendAsset.price > 0) {
         document.getElementById("pfSendAmt").value = maxVal > 0 ? (maxVal * _pfSendAsset.price).toFixed(2) : "0";
@@ -6311,7 +6818,21 @@
       document.getElementById("pfSendSubmitBtn").disabled = true;
 
       if (_pfSendAsset.price && _pfSendAsset.price > 0) {
-        try { await sendData(`SET_USD:${Number(_pfSendAsset.price).toFixed(4)}\n`); } catch (_) {}
+        try { await sendData(`SET_USD:${Number(_pfSendAsset.price).toFixed(6)}\n`); } catch (_) {}
+      }
+
+      if (_pfSendAsset.type === "xrp") {
+        try {
+          window._pfModalTxActive = "xrp";
+          const tagStr = (document.getElementById("pfSendXrpTag")?.value || "").trim();
+          pfSetSendStatus(_pfLang === "en" ? "Checking XRPL ledger & building transaction..." : "Verificando XRP Ledger y preparando transacción...");
+          await mcBuildAndSignXrpTx({ symbol: _pfSendAsset.symbol, toInput: dest, tagInput: tagStr, amtStr });
+        } catch (e) {
+          window._pfModalTxActive = null;
+          pfSetSendStatus(e.message, true);
+          document.getElementById("pfSendSubmitBtn").disabled = false;
+        }
+        return;
       }
 
       if (_pfSendAsset.type === "sol") {
@@ -6438,7 +6959,7 @@
       const o1t = en ? "Connect Sivar Cold (BLE)" : "Conectar mi Sivar Cold (BLE)";
       const o1s = en ? "Pair your ESP32 device to sync & sign" : "Vincula tu ESP32 para sincronizar y firmar";
       const o2t = en ? "Watch-Only Mode" : "Usar en modo Watch-Only";
-      const o2s = en ? "Paste public BTC, EVM or Solana addresses" : "Pega direcciones públicas BTC, EVM o Solana";
+      const o2s = en ? "Paste public BTC, EVM, Solana or XRP addresses" : "Pega direcciones públicas BTC, EVM, Solana o XRP";
       const o3t = en ? "Get Sivar Cold Hardware" : "Obtener mi Sivar Cold";
       const o3s = en ? "Don't have a device yet? Explore editions" : "¿Aún no tienes el dispositivo? Ver modelos";
 
@@ -6492,17 +7013,17 @@
 
     let _pfNetFilter = localStorage.getItem("sivar_pf_net_filter") || "ALL";
     const PF_NET_ORDER = {
-      "Bitcoin": 1, "Solana": 2, "Ethereum": 3, "Base": 4,
-      "Arbitrum": 5, "Polygon": 6, "Optimism": 7, "BSC": 8
+      "Bitcoin": 1, "Solana": 2, "Ethereum": 3, "XRP Ledger": 4,
+      "Base": 5, "Arbitrum": 6, "Polygon": 7, "Optimism": 8, "BSC": 9, "BNB Chain": 9
     };
     function pfAssetFilterNet(a) {
       return a.type === "btc" ? "Bitcoin" : a.network;
     }
     function pfAssetRoleRank(a) {
       if (a.custom) return 3;
-      if (a.symbol === "USDC") return 1;
+      if (a.symbol === "USDC" || a.symbol === "RLUSD") return 1;
       if (a.symbol === "USDT") return 2;
-      return 0; // Native (BTC, SOL, ETH, POL, BNB)
+      return 0; // Native (BTC, SOL, XRP, ETH, POL, BNB)
     }
     function pfSetNetFilter(net) {
       _pfNetFilter = net || "ALL";
@@ -6539,7 +7060,7 @@
         return;
       }
       const byNet = _pfNetFilter === "ALL" ? _pfLastAssets : _pfLastAssets.filter(a => pfAssetFilterNet(a) === _pfNetFilter);
-      const list = showZero ? byNet : byNet.filter(a => a.custom || a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0));
+      const list = showZero ? byNet : byNet.filter(a => a.custom || a.usd >= 0.01 || (a.symbol === "BTC" && a.amount > 0) || (a.symbol === "XRP" && (a.amount > 0 || !a.xrpActivated)));
 
       if (list.length === 0) {
         box.innerHTML = `<div class="pf-empty-state">${_pfLang === "en" ? 'No assets with balance in this filter. Enable "Show $0" to view all.' : 'Sin activos con saldo en este filtro. Activa "Mostrar $0" para ver todos.'}</div>`;
@@ -6554,10 +7075,10 @@
         const bHas = (b.amount || 0) > 0 ? 1 : 0;
         if (bHas !== aHas) return bHas - aHas;
         if (aHas && bHas && b.amount !== a.amount) return b.amount - a.amount;
-        // 3. Jerarquía de red (BTC -> SOL -> ETH -> Base -> Arb -> Pol -> OP -> BSC)
+        // 3. Jerarquía de red (BTC -> SOL -> ETH -> XRP -> Base -> Arb -> Pol -> OP -> BSC)
         const netDiff = (PF_NET_ORDER[pfAssetFilterNet(a)] || 99) - (PF_NET_ORDER[pfAssetFilterNet(b)] || 99);
         if (netDiff !== 0) return netDiff;
-        // 4. Dentro de la red: Nativo -> USDC -> USDT -> Custom
+        // 4. Dentro de la red: Nativo -> USDC/RLUSD -> USDT -> Custom
         return pfAssetRoleRank(a) - pfAssetRoleRank(b);
       });
       box.innerHTML = sorted.map(a => {
@@ -6565,7 +7086,7 @@
         const badge = a.showNetBadge && PF_NET_BADGES[a.network]
           ? `<span class="pf-net-badge">${PF_NET_BADGES[a.network]}</span>`
           : "";
-        const priceStr = a.price ? `${pfFmtUsd(a.price)}` : "—";
+        const priceStr = a.price ? `${pfFmtPrice(a.price)}` : "—";
         const amtStr = _pfHideBalances ? `•••• ${a.symbol}` : `${a.amount.toFixed(a.decimalsShow)} ${a.symbol}`;
         const usdStr = _pfHideBalances ? "••••" : pfFmtUsd(a.usd);
         return `
@@ -6600,7 +7121,10 @@
       localStorage.removeItem("sivar_watch_zpub");
       localStorage.removeItem("sivar_watch_evm");
       localStorage.removeItem("sivar_watch_sol");
+      localStorage.removeItem("sivar_watch_xrp");
+      localStorage.removeItem("sivar_pf_assets_cache");
       localStorage.removeItem("sivar_tx_hist_cache");
+      localStorage.removeItem("sivar_tx_hist_cache_v2");
       _pfLastAssets = [];
       _pfBtcUtxos = [];
     if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
@@ -6608,8 +7132,8 @@
     }
     pfLoadSavedInputs();
       document.getElementById("pfTotalUsd").textContent = "$0.00";
-      ["pfSegBtc", "pfSegStable", "pfSegSol", "pfSegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = "0%"; });
-      ["pfLegBtc", "pfLegStable", "pfLegSol", "pfLegEvm"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = "0%"; });
+      ["pfSegBtc", "pfSegStable", "pfSegSol", "pfSegEvm", "pfSegXrp"].forEach(id => { const el = document.getElementById(id); if (el) el.style.width = "0%"; });
+      ["pfLegBtc", "pfLegStable", "pfLegSol", "pfLegEvm", "pfLegXrp"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = "0%"; });
       pfRenderAssets();
       document.getElementById("pfStatusLine").textContent = "Datos públicos locales borrados.";
     }
@@ -6620,7 +7144,7 @@
         return;
       }
       await sendData("GET_ACCOUNTS\n");
-      document.getElementById("pfStatusLine").textContent = "Solicitando ZPUB, EVM y Solana al ESP32...";
+      document.getElementById("pfStatusLine").textContent = "Solicitando ZPUB, EVM, Solana y XRP al ESP32...";
     }
 
     async function pfFetchTimeout(url, opts = {}, ms = 6500) {
@@ -6649,7 +7173,7 @@
         return p;
       };
       try {
-        const r = await pfFetchTimeout("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,polygon-ecosystem-token,binancecoin&vs_currencies=usd", {}, 5000);
+        const r = await pfFetchTimeout("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,polygon-ecosystem-token,binancecoin,ripple&vs_currencies=usd", {}, 5000);
         if (r.ok) {
           const j = await r.json();
           if (j.bitcoin?.usd) {
@@ -6658,13 +7182,14 @@
               ETH: j.ethereum?.usd || 0,
               SOL: j.solana?.usd || 0,
               POL: j["polygon-ecosystem-token"]?.usd || 0,
-              BNB: j.binancecoin?.usd || 0
+              BNB: j.binancecoin?.usd || 0,
+              XRP: j.ripple?.usd || 0
             });
           }
         }
       } catch (_) { }
-      const out = { BTC: 0, ETH: 0, SOL: 0, POL: 0, BNB: 0 };
-      const syms = [["BTC", "BTCUSDT"], ["ETH", "ETHUSDT"], ["SOL", "SOLUSDT"], ["POL", "POLUSDT"], ["BNB", "BNBUSDT"]];
+      const out = { BTC: 0, ETH: 0, SOL: 0, POL: 0, BNB: 0, XRP: 0 };
+      const syms = [["BTC", "BTCUSDT"], ["ETH", "ETHUSDT"], ["SOL", "SOLUSDT"], ["POL", "POLUSDT"], ["BNB", "BNBUSDT"], ["XRP", "XRPUSDT"]];
       await Promise.allSettled(syms.map(async ([k, pair]) => {
         try {
           const r = await pfFetchTimeout(`https://api.binance.com/api/v3/ticker/price?symbol=${pair}`, {}, 4000);
@@ -6685,6 +7210,21 @@
 
     let _pfAutoLoadedOnce = false;
     let _pfRefreshInFlight = null;
+    let _pfLastRefreshDoneAt = 0;
+    function pfHasAnyWatchAddr() {
+      return !!(
+        (localStorage.getItem("sivar_watch_zpub") || "").trim() ||
+        (localStorage.getItem("sivar_watch_evm") || "").trim() ||
+        (localStorage.getItem("sivar_watch_sol") || "").trim() ||
+        (localStorage.getItem("sivar_watch_xrp") || "").trim()
+      );
+    }
+    function pfScheduleAutoRefresh(minAgeMs = 8000) {
+      if (!pfHasAnyWatchAddr() || _pfRefreshInFlight) return;
+      if (minAgeMs > 0 && (Date.now() - _pfLastRefreshDoneAt) < minAgeMs) return;
+      pfRestoreCachedPortfolio();
+      pfRefreshAll();
+    }
     function pfRestoreCachedPortfolio() {
       try {
         const raw = localStorage.getItem("sivar_pf_assets_cache");
@@ -6694,7 +7234,8 @@
         const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
         const evm = (localStorage.getItem("sivar_watch_evm") || "").trim();
         const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
-        if (c.key !== `${zpub}|${evm}|${sol}`) return false;
+        const xrp = (localStorage.getItem("sivar_watch_xrp") || "").trim();
+        if (c.key !== `${zpub}|${evm}|${sol}|${xrp}` && c.key !== `${zpub}|${evm}|${sol}`) return false;
         _pfLastAssets = c.assets;
         _pfLastGrandTotal = Number(c.total) || 0;
         pfRenderTotalUsd();
@@ -6707,12 +7248,12 @@
       document.body.classList.add("pf-native-app");
     }
     pfLoadSavedInputs();
-      if (!_pfAutoLoadedOnce) {
-        const hasAny = localStorage.getItem("sivar_watch_zpub") || localStorage.getItem("sivar_watch_evm") || localStorage.getItem("sivar_watch_sol");
-        if (hasAny) {
+      if (pfHasAnyWatchAddr()) {
+        if (!_pfAutoLoadedOnce) {
           _pfAutoLoadedOnce = true;
-          pfRestoreCachedPortfolio();
-          pfRefreshAll();
+          pfScheduleAutoRefresh(0);
+        } else {
+          pfScheduleAutoRefresh(8000);
         }
       }
     }
@@ -6727,8 +7268,9 @@
       const zpub = (localStorage.getItem("sivar_watch_zpub") || "").trim();
       const evm = (localStorage.getItem("sivar_watch_evm") || "").trim();
       const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
+      const xrp = (localStorage.getItem("sivar_watch_xrp") || "").trim();
       const statusEl = document.getElementById("pfStatusLine");
-      if (!zpub && !evm && !sol) {
+      if (!zpub && !evm && !sol && !xrp) {
         statusEl.textContent = _pfLang === "en" ? "Watch-only" : "Solo lectura";
         pfRenderAssets();
         return;
@@ -6741,10 +7283,10 @@
 
       const prices = await pfFetchPrices();
       const assets = [];
-      let btcOk = false, solOk = false;
+      let btcOk = false, solOk = false, xrpOk = false;
       const evmOkChains = new Set();
       const nextBtcUtxos = [];
-      let btcUsd = 0, stableUsd = 0, solUsd = 0, evmNatUsd = 0;
+      let btcUsd = 0, stableUsd = 0, solUsd = 0, evmNatUsd = 0, xrpUsd = 0;
 
       // 1. BITCOIN (ZPUB -> mempool.space con fallback a blockstream.info + timeout estricto)
       const btcPromise = (async () => {
@@ -6989,8 +7531,96 @@
         }));
       })();
 
+      // 4. XRP LEDGER (XRP NATIVO + RLUSD RIPPLE USD)
+      const xrpPromise = (async () => {
+        if (!xrp) return;
+        try {
+          let baseReserve = 1, incReserve = 0.2;
+          try {
+            const si = await mcXrpRpc("server_info", {});
+            const vl = si?.info?.validated_ledger;
+            if (vl?.reserve_base_xrp) baseReserve = Number(vl.reserve_base_xrp) || 1;
+            if (vl?.reserve_inc_xrp) incReserve = Number(vl.reserve_inc_xrp) || 0.2;
+          } catch (_) { }
+
+          const ai = await mcXrpRpc("account_info", { account: xrp, ledger_index: "validated" });
+          let xrpActivated = false, xrpBal = 0, ownerCount = 0, rlusdBal = 0, hasRlusdTrust = false;
+          if (ai?.account_data) {
+            xrpActivated = true;
+            xrpBal = Number(ai.account_data.Balance || 0) / 1e6;
+            ownerCount = Number(ai.account_data.OwnerCount || 0);
+            try {
+              const al = await mcXrpRpc("account_lines", { account: xrp, ledger_index: "validated", peer: MC_XRP_RLUSD_ISSUER });
+              if (Array.isArray(al?.lines)) {
+                const line = al.lines.find(l => (l.currency === "RLUSD" || (l.currency || "").toUpperCase() === MC_XRP_RLUSD_CUR_HEX));
+                if (line) {
+                  hasRlusdTrust = true;
+                  rlusdBal = Math.max(0, Number(line.balance || 0));
+                }
+              }
+            } catch (_) { }
+            xrpOk = true;
+          } else if (ai?.error === "actNotFound") {
+            xrpActivated = false;
+            xrpOk = true;
+          }
+          if (!xrpOk) return;
+
+          const totalReserve = baseReserve + ownerCount * incReserve;
+          const spendable = xrpActivated ? Math.max(0, xrpBal - totalReserve) : 0;
+          const xrpPx = prices.XRP || 0;
+          const xrpUsdVal = xrpBal * xrpPx;
+          xrpUsd += xrpUsdVal;
+          const expUrl = `https://livenet.xrpl.org/accounts/${xrp}`;
+
+          assets.push({
+            type: "xrp",
+            chainId: "",
+            name: "XRP",
+            symbol: "XRP",
+            network: "XRP Ledger",
+            showNetBadge: false,
+            price: xrpPx,
+            amount: xrpBal,
+            usd: xrpUsdVal,
+            decimalsShow: 4,
+            explorerUrl: expUrl,
+            xrpActivated,
+            xrpReserve: totalReserve,
+            xrpReserveBase: baseReserve,
+            xrpReserveInc: incReserve,
+            xrpSpendable: spendable,
+            xrpOwnerCount: ownerCount,
+            xrpHasRlusdTrust: hasRlusdTrust
+          });
+
+          const rlusdUsdVal = rlusdBal * 1;
+          stableUsd += rlusdUsdVal;
+          assets.push({
+            type: "xrp",
+            chainId: "",
+            name: "Ripple USD",
+            symbol: "RLUSD",
+            network: "XRP Ledger",
+            showNetBadge: true,
+            price: 1,
+            amount: rlusdBal,
+            usd: rlusdUsdVal,
+            decimalsShow: 2,
+            explorerUrl: expUrl,
+            xrpActivated,
+            xrpReserve: totalReserve,
+            xrpReserveBase: baseReserve,
+            xrpReserveInc: incReserve,
+            xrpSpendable: spendable,
+            xrpOwnerCount: ownerCount,
+            xrpHasRlusdTrust: hasRlusdTrust
+          });
+        } catch (_) { }
+      })();
+
       await Promise.race([
-        Promise.allSettled([btcPromise, solPromise, evmPromise]),
+        Promise.allSettled([btcPromise, solPromise, evmPromise, xrpPromise]),
         new Promise(res => setTimeout(res, 15000))
       ]);
 
@@ -7003,6 +7633,13 @@
           assets.push(a);
           if (a.symbol === "USDC" || a.symbol === "USDT") stableUsd += (a.usd || 0);
           else solUsd += (a.usd || 0);
+        });
+      }
+      if (xrp && !xrpOk) {
+        prevAssets.filter(a => a.type === "xrp").forEach(a => {
+          assets.push(a);
+          if (a.symbol === "RLUSD") stableUsd += (a.usd || 0);
+          else xrpUsd += (a.usd || 0);
         });
       }
       if (evm) {
@@ -7018,11 +7655,11 @@
       }
 
       _pfLastAssets = assets;
-      _pfLastGrandTotal = btcUsd + stableUsd + solUsd + evmNatUsd;
+      _pfLastGrandTotal = btcUsd + stableUsd + solUsd + evmNatUsd + xrpUsd;
       const grandTotal = _pfLastGrandTotal;
       try {
         localStorage.setItem("sivar_pf_assets_cache", JSON.stringify({
-          key: `${zpub}|${evm}|${sol}`,
+          key: `${zpub}|${evm}|${sol}|${xrp}`,
           total: grandTotal,
           assets
         }));
@@ -7034,14 +7671,17 @@
       const pStb = grandTotal > 0 ? (stableUsd / grandTotal) * 100 : 0;
       const pSol = grandTotal > 0 ? (solUsd / grandTotal) * 100 : 0;
       const pEvm = grandTotal > 0 ? (evmNatUsd / grandTotal) * 100 : 0;
+      const pXrp = grandTotal > 0 ? (xrpUsd / grandTotal) * 100 : 0;
       document.getElementById("pfSegBtc").style.width = pBtc.toFixed(2) + "%";
       document.getElementById("pfSegStable").style.width = pStb.toFixed(2) + "%";
       document.getElementById("pfSegSol").style.width = pSol.toFixed(2) + "%";
       document.getElementById("pfSegEvm").style.width = pEvm.toFixed(2) + "%";
+      const segXrp = document.getElementById("pfSegXrp"); if (segXrp) segXrp.style.width = pXrp.toFixed(2) + "%";
       document.getElementById("pfLegBtc").textContent = pct(btcUsd) + "%";
       document.getElementById("pfLegStable").textContent = pct(stableUsd) + "%";
       document.getElementById("pfLegSol").textContent = pct(solUsd) + "%";
       document.getElementById("pfLegEvm").textContent = pct(evmNatUsd) + "%";
+      const legXrp = document.getElementById("pfLegXrp"); if (legXrp) legXrp.textContent = pct(xrpUsd) + "%";
 
       pfRenderAssets();
       const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -7054,6 +7694,7 @@
         pfRenderAssets();
       }).finally(() => {
         _pfRefreshInFlight = null;
+        _pfLastRefreshDoneAt = Date.now();
       });
       return _pfRefreshInFlight;
     }
@@ -7096,12 +7737,13 @@
         cancel: "Cancelar",
         settingsTitle: "Sivar Cold · Hardware y Ajustes",
         watchOnlyTab: "Watch-Only y RPC",
-        hwDesc: "Conecta tu Sivar Cold Wallet para sincronizar direcciones o firmar transacciones de Bitcoin, Solana y EVM.",
+        hwDesc: "Conecta tu Sivar Cold Wallet para sincronizar direcciones o firmar transacciones de Bitcoin, Solana, EVM y XRP.",
         syncAuth: "Sincronizar direcciones (AUTH 30s)",
         advTools: "Herramientas avanzadas (uso 100% offline)",
-        manualEvmSol: "EVM / SOL Manual",
+        manualEvmSol: "EVM / SOL / XRP Manual",
         evmAddrLabel: "Dirección EVM (0x...)",
         solAddrLabel: "Dirección Solana (Base58)",
+        xrpAddrLabel: "Dirección XRP Ledger (r...)",
         solRpcLabel: "RPC Solana personalizado (Opcional)",
         saveAndRefresh: "Guardar y Consultar",
         clear: "Borrar",
@@ -7142,12 +7784,13 @@
         cancel: "Cancel",
         settingsTitle: "Sivar Cold · Hardware & Settings",
         watchOnlyTab: "Watch-Only & RPC",
-        hwDesc: "Connect your Sivar Cold Wallet to sync addresses or sign Bitcoin, Solana, and EVM transactions.",
+        hwDesc: "Connect your Sivar Cold Wallet to sync addresses or sign Bitcoin, Solana, EVM, and XRP transactions.",
         syncAuth: "Sync addresses (AUTH 30s)",
         advTools: "Advanced tools (100% offline)",
-        manualEvmSol: "Manual EVM / SOL",
+        manualEvmSol: "Manual EVM / SOL / XRP",
         evmAddrLabel: "EVM Address (0x...)",
         solAddrLabel: "Solana Address (Base58)",
+        xrpAddrLabel: "XRP Ledger Address (r...)",
         solRpcLabel: "Custom Solana RPC (Optional)",
         saveAndRefresh: "Save & Refresh",
         clear: "Clear",
@@ -7426,6 +8069,60 @@
       } catch (_) {}
     }
 
+    async function pfFetchXrpHistory(asset) {
+      const xrp = (localStorage.getItem("sivar_watch_xrp") || "").trim();
+      if (!xrp) return [];
+      const res = await mcXrpRpc("account_tx", { account: xrp, ledger_index_min: -1, ledger_index_max: -1, limit: 25 });
+      const txs = Array.isArray(res?.transactions) ? res.transactions : [];
+      const out = [];
+      for (const item of txs) {
+        const t = item.tx || item.tx_json || {};
+        const m = item.meta || {};
+        if (m.TransactionResult && m.TransactionResult !== "tesSUCCESS") continue;
+        const hash = item.hash || t.hash || "";
+        const ts = t.date
+          ? (Number(t.date) + 946684800)
+          : (item.close_time_iso ? Math.floor(Date.parse(item.close_time_iso) / 1000) : 0);
+        if (t.TransactionType === "Payment") {
+          const isIn = t.Destination === xrp && t.Account !== xrp;
+          const deliv = (m.delivered_amount !== undefined) ? m.delivered_amount : ((m.DeliveredAmount !== undefined) ? m.DeliveredAmount : t.Amount);
+          if (asset.symbol === "XRP") {
+            if (typeof deliv === "string" || typeof deliv === "number") {
+              out.push({
+                hash,
+                ts,
+                dir: isIn ? "in" : "out",
+                amount: Number(deliv) / 1e6,
+                peer: isIn ? (t.Account || "") : (t.Destination || ""),
+                explorerUrl: `https://livenet.xrpl.org/transactions/${hash}`
+              });
+            }
+          } else if (asset.symbol === "RLUSD") {
+            if (deliv && typeof deliv === "object" && deliv.issuer === MC_XRP_RLUSD_ISSUER && (deliv.currency === "RLUSD" || String(deliv.currency || "").toUpperCase() === MC_XRP_RLUSD_CUR_HEX)) {
+              out.push({
+                hash,
+                ts,
+                dir: isIn ? "in" : "out",
+                amount: Number(deliv.value || 0),
+                peer: isIn ? (t.Account || "") : (t.Destination || ""),
+                explorerUrl: `https://livenet.xrpl.org/transactions/${hash}`
+              });
+            }
+          }
+        } else if (asset.symbol === "RLUSD" && t.TransactionType === "TrustSet" && t.LimitAmount?.issuer === MC_XRP_RLUSD_ISSUER) {
+          out.push({
+            hash,
+            ts,
+            dir: "out",
+            amount: 0,
+            peer: "RLUSD TrustLine",
+            explorerUrl: `https://livenet.xrpl.org/transactions/${hash}`
+          });
+        }
+      }
+      return out;
+    }
+
     async function pfRefreshActiveHistory(silent) {
       const asset = _pfHistAsset;
       if (!asset) return;
@@ -7439,6 +8136,7 @@
         let items = [];
         if (asset.type === "btc") items = await pfFetchBtcHistory();
         else if (asset.type === "sol") items = await pfFetchSolHistory(asset);
+        else if (asset.type === "xrp") items = await pfFetchXrpHistory(asset);
         else items = await pfFetchEvmHistory(asset);
         const cacheKey = pfHistCacheKey(asset);
         pfWriteHistCache(cacheKey, items);
@@ -7737,10 +8435,32 @@
       const netPill = document.getElementById("pfHistNetPill");
       if (netPill) netPill.textContent = asset.network;
       const priceLine = document.getElementById("pfHistPriceLine");
-      if (priceLine) priceLine.textContent = asset.price ? pfFmtUsd(asset.price) : "—";
+      if (priceLine) priceLine.textContent = asset.price ? pfFmtPrice(asset.price) : "—";
       const balUsdEl = document.getElementById("pfHistBalUsd");
       if (balUsdEl) balUsdEl.textContent = _pfHideBalances ? "••••••" : pfFmtUsd(asset.usd);
       document.getElementById("pfHistSub").textContent = _pfHideBalances ? `•••• ${asset.symbol}` : `${asset.amount.toFixed(asset.decimalsShow)} ${asset.symbol}`;
+      const xrpBan = document.getElementById("pfHistXrpBanner");
+      if (xrpBan) {
+        if (asset.type === "xrp") {
+          const en = _pfLang === "en";
+          if (!asset.xrpActivated) {
+            xrpBan.style.display = "block";
+            xrpBan.innerHTML = `<div style="font-weight:700; color:#f8fafc; margin-bottom:2px;">${en ? "XRPL Account Not Activated" : "Cuenta XRPL sin activar"}</div><div style="color:#94a3b8;">${en ? `Deposit at least ${(asset.xrpReserve || 1).toFixed(1)} XRP to activate your on-ledger wallet.` : `Recibe al menos ${(asset.xrpReserve || 1).toFixed(1)} XRP para activar tu billetera en la red.`}</div>`;
+          } else {
+            const resText = en
+              ? `Available: ${(asset.xrpSpendable || 0).toFixed(4)} XRP · Reserve: ${(asset.xrpReserve || 1).toFixed(1)} XRP`
+              : `Disponible: ${(asset.xrpSpendable || 0).toFixed(4)} XRP · Reserva: ${(asset.xrpReserve || 1).toFixed(1)} XRP`;
+            const trustHtml = (!asset.xrpHasRlusdTrust && (asset.xrpSpendable || 0) >= 0.25)
+              ? `<div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;"><span style="color:#cbd5e1;">${en ? "RLUSD TrustLine not enabled (+0.2 XRP reserve)" : "TrustLine RLUSD no activada (+0.2 XRP reserva)"}</span><button type="button" id="pfActivateRlusdBtn" onclick="mcSignXrpTrustSet()" style="background:#0052FF; color:#fff; border:none; border-radius:8px; padding:6px 11px; font-size:11px; font-weight:700; cursor:pointer;">${en ? "Enable RLUSD" : "Activar RLUSD"}</button></div>`
+              : (asset.xrpHasRlusdTrust ? `<div style="margin-top:4px; color:#34d399; font-weight:600;">✓ ${en ? "RLUSD TrustLine active" : "TrustLine RLUSD activa"}</div>` : "");
+            xrpBan.style.display = "block";
+            xrpBan.innerHTML = `<div style="color:#93c5fd; font-weight:600;">${resText}</div>${trustHtml}`;
+          }
+        } else {
+          xrpBan.style.display = "none";
+          xrpBan.innerHTML = "";
+        }
+      }
       document.getElementById("pfHistSendBtn").textContent = _pfLang === "en" ? "Send" : "Enviar";
       document.getElementById("pfHistRecvBtn").textContent = _pfLang === "en" ? "Receive" : "Recibir";
       document.getElementById("pfHistSectionLbl").textContent = _pfLang === "en" ? "Recent Activity" : "Actividad reciente";
@@ -7856,7 +8576,28 @@
       }
     }
 
+    function pfInitAppLifecycleRefresh() {
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) pfScheduleAutoRefresh(8000);
+      });
+      window.addEventListener("pageshow", () => {
+        pfScheduleAutoRefresh(8000);
+      });
+      window.addEventListener("focus", () => {
+        pfScheduleAutoRefresh(10000);
+      });
+      try {
+        const capApp = window.Capacitor?.Plugins?.App;
+        if (capApp && typeof capApp.addListener === "function") {
+          capApp.addListener("appStateChange", (state) => {
+            if (state && state.isActive) pfScheduleAutoRefresh(8000);
+          });
+        }
+      } catch (_) {}
+    }
+
     function pfInitBiometricUI() {
+      pfInitAppLifecycleRefresh();
       const row = document.getElementById("pfBioSettingRow");
       const toggle = document.getElementById("pfBioToggle");
       const bio = getSivarBio();
@@ -7903,7 +8644,8 @@
       } catch (_) {}
       const evm = (localStorage.getItem("sivar_watch_evm") || "").trim();
       const sol = (localStorage.getItem("sivar_watch_sol") || "").trim();
-      return { btc, evm, sol };
+      const xrp = (localStorage.getItem("sivar_watch_xrp") || "").trim();
+      return { btc, evm, sol, xrp };
     }
 
     function pfBuildSivarExchangeHashUrl(addrs) {
@@ -7911,6 +8653,7 @@
       if (addrs.btc) params.push("dest_btc=" + encodeURIComponent(addrs.btc));
       if (addrs.evm) params.push("dest_evm=" + encodeURIComponent(addrs.evm));
       if (addrs.sol) params.push("dest_sol=" + encodeURIComponent(addrs.sol));
+      if (addrs.xrp) params.push("dest_xrp=" + encodeURIComponent(addrs.xrp));
       const hash = params.length ? ("#" + params.join("&")) : "";
       return "https://sivarexchange.com/" + hash;
     }
@@ -7936,7 +8679,7 @@
 
     async function pfOpenConnectShareModal() {
       const addrs = await pfCollectPublicShareAddrs();
-      if (!addrs.btc && !addrs.evm && !addrs.sol) {
+      if (!addrs.btc && !addrs.evm && !addrs.sol && !addrs.xrp) {
         showToast({
           title: _pfLang === "en" ? "No addresses configured" : "Sin direcciones configuradas",
           message: _pfLang === "en" ? "Sync your ESP32 or save Watch-Only addresses first." : "Sincroniza primero tu ESP32 o guarda tus direcciones Watch-Only."
@@ -7964,6 +8707,7 @@
       if (addrs.btc) rows.push(`<div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#f59e0b; font-weight:700;">BTC</span><span>${shortA(addrs.btc)}</span></div>`);
       if (addrs.evm) rows.push(`<div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#60a5fa; font-weight:700;">EVM</span><span>${shortA(addrs.evm)}</span></div>`);
       if (addrs.sol) rows.push(`<div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#a855f7; font-weight:700;">SOL</span><span>${shortA(addrs.sol)}</span></div>`);
+      if (addrs.xrp) rows.push(`<div style="display:flex; justify-content:space-between; gap:8px;"><span style="color:#38bdf8; font-weight:700;">XRP</span><span>${shortA(addrs.xrp)}</span></div>`);
       if (prev) prev.innerHTML = rows.join("");
 
       if (typeof pfCloseHistoryModal === "function") pfCloseHistoryModal();
@@ -7984,6 +8728,9 @@
       if (type === "sol") {
         try { return a.length >= 32 && a.length <= 44 && mcB58Decode(a).length === 32; } catch (_) { return false; }
       }
+      if (type === "xrp") {
+        try { return !!mcXrpParseAddress(a); } catch (_) { return false; }
+      }
       return false;
     }
 
@@ -7998,6 +8745,20 @@
       };
       if (type === "btc") {
         return { type: "btc", name: "Bitcoin", symbol: "BTC", network: "Bitcoin", amount: 0, price: 0, usd: 0, decimalsShow: 8, showNetBadge: false };
+      }
+      if (type === "xrp") {
+        const isRlusd = symbol === "RLUSD";
+        return {
+          type: "xrp",
+          name: isRlusd ? "Ripple USD" : "XRP",
+          symbol: isRlusd ? "RLUSD" : "XRP",
+          network: "XRP Ledger",
+          amount: 0,
+          price: isRlusd ? 1 : 0,
+          usd: 0,
+          decimalsShow: isRlusd ? 2 : 4,
+          showNetBadge: isRlusd
+        };
       }
       if (type === "sol") {
         const isStable = symbol === "USDC" || symbol === "USDT";
@@ -8050,7 +8811,10 @@
         optimism: { type: "evm", chainId: 10, defSym: "ETH" },
         op: { type: "evm", chainId: 10, defSym: "ETH" },
         bsc: { type: "evm", chainId: 56, defSym: "BNB" },
-        bnb: { type: "evm", chainId: 56, defSym: "BNB" }
+        bnb: { type: "evm", chainId: 56, defSym: "BNB" },
+        xrp: { type: "xrp", chainId: "", defSym: "XRP" },
+        xrpl: { type: "xrp", chainId: "", defSym: "XRP" },
+        ripple: { type: "xrp", chainId: "", defSym: "XRP" }
       };
 
       if (lower.startsWith("sivarcold://")) {
@@ -8063,12 +8827,25 @@
           const cm = chainMap[chainKey];
           if (!cm) return null;
           const tokenRaw = (u.searchParams.get("token") || u.searchParams.get("asset") || cm.defSym).toUpperCase().trim();
-          const symbol = (tokenRaw === "USDC" || tokenRaw === "USDT") ? tokenRaw : cm.defSym;
+          const symbol = (tokenRaw === "USDC" || tokenRaw === "USDT" || (cm.type === "xrp" && tokenRaw === "RLUSD")) ? tokenRaw : cm.defSym;
           const to = (u.searchParams.get("to") || u.searchParams.get("address") || "").trim();
           const amtRaw = (u.searchParams.get("amount") || "").trim().replace(",", ".");
           const amount = amtRaw && isFinite(parseFloat(amtRaw)) && parseFloat(amtRaw) > 0 ? amtRaw : "";
-          return { type: cm.type, chainId: cm.chainId, symbol, to, amount };
+          const tagRaw = (u.searchParams.get("dt") || u.searchParams.get("tag") || "").trim();
+          return { type: cm.type, chainId: cm.chainId, symbol, to, amount, tag: tagRaw };
         } catch (_) { return null; }
+      }
+
+      if (lower.startsWith("xrpl:") || lower.startsWith("ripple:")) {
+        const rest = trimmed.replace(/^(xrpl|ripple):(\/\/)?/i, "");
+        const [addrPart, qPart] = rest.split("?");
+        const params = new URLSearchParams(qPart || "");
+        const amtRaw = (params.get("amount") || "").trim().replace(",", ".");
+        const amount = amtRaw && isFinite(parseFloat(amtRaw)) && parseFloat(amtRaw) > 0 ? amtRaw : "";
+        const tagRaw = (params.get("dt") || params.get("tag") || "").trim();
+        const curRaw = (params.get("currency") || "").toUpperCase().trim();
+        const symbol = (curRaw === "RLUSD") ? "RLUSD" : "XRP";
+        return { type: "xrp", chainId: "", symbol, to: (addrPart || "").trim(), amount, tag: tagRaw };
       }
 
       if (lower.startsWith("bitcoin:")) {
@@ -8149,8 +8926,19 @@
       pfOpenSendModal(asset);
       const destEl = document.getElementById("pfSendDest");
       const amtEl = document.getElementById("pfSendAmt");
+      const tagEl = document.getElementById("pfSendXrpTag");
       if (destEl) destEl.value = parsed.to;
       if (amtEl && parsed.amount) amtEl.value = parsed.amount;
+      if (tagEl && parsed.tag && /^[0-9]+$/.test(parsed.tag)) tagEl.value = parsed.tag;
+      if (parsed.type === "xrp") {
+        try {
+          const dec = mcXrpParseAddress(parsed.to);
+          if (dec && dec.tag !== null && destEl && tagEl) {
+            destEl.value = dec.classicAddr;
+            tagEl.value = String(dec.tag);
+          }
+        } catch (_) {}
+      }
       if (typeof pfOnSendInputChange === "function") pfOnSendInputChange();
 
       const extBan = document.getElementById("pfSendExtBanner");
