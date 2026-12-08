@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sivar Cold · Web Flasher Verificado (v1.3.1)</title>
+  <title>Sivar Cold · Web Flasher Verificado (v1.3.2)</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <style>
     :root {
@@ -155,13 +155,13 @@
         <img src="./icon.svg" alt="Sivar Cold" />
         <div>
           <div class="brand-title">Sivar Cold · Web Flasher</div>
-          <div class="brand-sub">Firmware v1.3.1 (UI v2) · Zero-CDN · SHA-256 Verified</div>
+          <div class="brand-sub">Firmware v1.3.2 (UI v2) · Zero-CDN · SHA-256 Verified</div>
         </div>
       </a>
       <div class="top-actions">
         <a class="pill-link" href="./index.html" data-i18n="backSigner">Abrir Signer</a>
         <a class="pill-link" href="./store.html" data-i18n="storeLink">Tienda</a>
-        <a class="pill-link" href="https://github.com/ItsTimmySV/sivar-cold-wallet/releases/tag/v1.3.1" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill-link" href="https://github.com/ItsTimmySV/sivar-cold-wallet/releases/tag/v1.3.2" target="_blank" rel="noopener">GitHub</a>
         <button type="button" class="lang-btn" id="langBtn">EN</button>
       </div>
     </div>
@@ -177,7 +177,7 @@
       <div class="sec-grid">
         <div class="sec-item">
           <b data-i18n="s1t">Verificación SHA-256 obligatoria</b>
-          <span data-i18n="s1d">Si 1 solo byte no coincide con el Release oficial v1.3.1, el flasheo se bloquea automáticamente.</span>
+          <span data-i18n="s1d">Si 1 solo byte no coincide con el Release oficial v1.3.2, el flasheo se bloquea automáticamente.</span>
         </div>
         <div class="sec-item">
           <b data-i18n="s2t">Conserva tu semilla en NVS</b>
@@ -220,7 +220,7 @@
             <option value="0x10000">App only @ 0x10000 (conserva NVS)</option>
             <option value="0x0">Merged image @ 0x0 (placa nueva / borra NVS)</option>
           </select>
-          <button type="button" class="pill-link" id="clearLocalBtn" data-i18n="useOfficial">Usar oficial v1.3.1</button>
+          <button type="button" class="pill-link" id="clearLocalBtn" data-i18n="useOfficial">Usar oficial v1.3.2</button>
         </div>
         <div id="localHashInfo" style="margin-top:8px; font-family:var(--mono); font-size:11px; color:#34d399;"></div>
       </details>
@@ -237,7 +237,7 @@
       </label>
 
       <button type="button" class="primary-btn" id="flashBtn" data-i18n="btnFlash">
-        Conectar ESP32 por USB y Flashear v1.3.1
+        Conectar ESP32 por USB y Flashear v1.3.2
       </button>
 
       <div class="progress-wrap" id="progressWrap">
@@ -254,7 +254,7 @@
     <div class="footer-note">
       Sivar Cold Wallet · Open-Source MIT ·
       <a href="https://github.com/ItsTimmySV/sivar-cold-wallet/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> ·
-      <a href="./firmware/v1.3.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+      <a href="./firmware/v1.3.2/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
     </div>
   </div>
 
@@ -262,7 +262,7 @@
     import { ESPLoader, Transport } from "./esptool-bundle.js";
 
     const BOOT_APP0 = {
-      path: "./firmware/v1.3.1/boot_app0.bin",
+      path: "./firmware/v1.3.2/boot_app0.bin",
       address: 0xe000,
       sha256: "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
       label: "boot_app0.bin"
@@ -270,33 +270,33 @@
 
     const BOARDS = {
       lilygo: {
-        name: "LilyGO T-Display (UI v2 v1.3.1)",
+        name: "LilyGO T-Display (UI v2 v1.3.2)",
         expectedChip: "ESP32",
         segments: [
-          { path: "./firmware/v1.3.1/lilygo-tdisplay-ui2/bootloader.bin", address: 0x1000, sha256: "f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29", label: "bootloader.bin" },
-          { path: "./firmware/v1.3.1/lilygo-tdisplay-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
+          { path: "./firmware/v1.3.2/lilygo-tdisplay-ui2/bootloader.bin", address: 0x1000, sha256: "f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29", label: "bootloader.bin" },
+          { path: "./firmware/v1.3.2/lilygo-tdisplay-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
           BOOT_APP0,
-          { path: "./firmware/v1.3.1/lilygo-tdisplay-ui2/app.bin", address: 0x10000, sha256: "a6f65b4af5cd107260780e67e7643b47500d07601551526ef93152bb7f01e8e4", label: "lilygo-app.bin" }
+          { path: "./firmware/v1.3.2/lilygo-tdisplay-ui2/app.bin", address: 0x10000, sha256: "5a367b954d0acc5e62d038c0dee14bc51e7d0433e9a3087a601aa4563980a049", label: "lilygo-app.bin" }
         ]
       },
       oled32: {
-        name: "ESP32 Classic OLED (UI v2 v1.3.1)",
+        name: "ESP32 Classic OLED (UI v2 v1.3.2)",
         expectedChip: "ESP32",
         segments: [
-          { path: "./firmware/v1.3.1/esp32-oled-ui2/bootloader.bin", address: 0x1000, sha256: "f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29", label: "bootloader.bin" },
-          { path: "./firmware/v1.3.1/esp32-oled-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
+          { path: "./firmware/v1.3.2/esp32-oled-ui2/bootloader.bin", address: 0x1000, sha256: "f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29", label: "bootloader.bin" },
+          { path: "./firmware/v1.3.2/esp32-oled-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
           BOOT_APP0,
-          { path: "./firmware/v1.3.1/esp32-oled-ui2/app.bin", address: 0x10000, sha256: "854ef2177ec7968dad9edf77795cc1be631a952aede02c63c1b0d08d416f9bee", label: "esp32-oled-app.bin" }
+          { path: "./firmware/v1.3.2/esp32-oled-ui2/app.bin", address: 0x10000, sha256: "3c466500aa67f6b0c0e819aa464c347c304a14702dc7695e0da16361705483a7", label: "esp32-oled-app.bin" }
         ]
       },
       oleds3: {
-        name: "ESP32-S3 OLED (UI v2 v1.3.1)",
+        name: "ESP32-S3 OLED (UI v2 v1.3.2)",
         expectedChip: "ESP32-S3",
         segments: [
-          { path: "./firmware/v1.3.1/esp32s3-oled-ui2/bootloader.bin", address: 0x0, sha256: "cc521020f118145ddb9841692442976c0feda6c5969147d51fb64dca8e1e497d", label: "bootloader-s3.bin" },
-          { path: "./firmware/v1.3.1/esp32s3-oled-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
+          { path: "./firmware/v1.3.2/esp32s3-oled-ui2/bootloader.bin", address: 0x0, sha256: "cc521020f118145ddb9841692442976c0feda6c5969147d51fb64dca8e1e497d", label: "bootloader-s3.bin" },
+          { path: "./firmware/v1.3.2/esp32s3-oled-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
           BOOT_APP0,
-          { path: "./firmware/v1.3.1/esp32s3-oled-ui2/app.bin", address: 0x10000, sha256: "aac366c8cec5dcf355d00c5360520a637e55304aaf6b28f432836e338d2834b8", label: "esp32s3-oled-app.bin" }
+          { path: "./firmware/v1.3.2/esp32s3-oled-ui2/app.bin", address: 0x10000, sha256: "4d9616410c11565126c59c5a2d04d89772ed466c51a2670910eafdf25bc532c4", label: "esp32s3-oled-app.bin" }
         ]
       }
     };
@@ -308,7 +308,7 @@
         heroTitle: "Instala o actualiza Sivar Cold en 30 segundos",
         heroDesc: "Flashea el firmware open-source oficial directamente desde Chrome, Brave o Edge por USB — sin instalar Arduino. Cada archivo se verifica con SHA-256 en tu navegador antes de escribir un solo byte en el ESP32.",
         s1t: "Verificación SHA-256 obligatoria",
-        s1d: "Si 1 solo byte no coincide con el Release oficial v1.3.1, el flasheo se bloquea automáticamente.",
+        s1d: "Si 1 solo byte no coincide con el Release oficial v1.3.2, el flasheo se bloquea automáticamente.",
         s2t: "Conserva tu semilla en NVS",
         s2d: "Por defecto no toca la partición NVS (0x9000), manteniendo intacta tu bóveda cifrada al actualizar.",
         s3t: "Cero CDNs externos",
@@ -318,10 +318,10 @@
         bOled32Desc: "WROOM-32 / Ideaspark OLED I2C · BTC, EVM, SOL, XRP/RLUSD.",
         bOledS3Desc: "DevKit / N16R8 con pantalla OLED externa · BTC, EVM, SOL, XRP/RLUSD.",
         localSummary: "Modo avanzado: flashear un .bin local (compilado por ti o descargado de GitHub)",
-        useOfficial: "Usar oficial v1.3.1",
+        useOfficial: "Usar oficial v1.3.2",
         step2: "2. Conectar USB y Flashear",
         eraseWarn: "<b>Borrado total de fábrica (opcional, solo placas nuevas o usadas):</b> borra toda la flash incluyendo NVS antes de instalar. Déjalo <b>desmarcado</b> si solo estás actualizando tu Sivar Cold actual.",
-        btnFlash: "Conectar ESP32 por USB y Flashear v1.3.1",
+        btnFlash: "Conectar ESP32 por USB y Flashear v1.3.2",
         noWebSerial: "Tu navegador no soporta WebSerial. Abre esta página en Google Chrome, Brave o Microsoft Edge desde computadora (Windows, macOS o Linux)."
       },
       en: {
@@ -330,7 +330,7 @@
         heroTitle: "Install or update Sivar Cold in 30 seconds",
         heroDesc: "Flash the official open-source firmware directly from Chrome, Brave, or Edge over USB — no Arduino IDE required. Every binary is SHA-256 verified in your browser before a single byte is written to your ESP32.",
         s1t: "Mandatory SHA-256 verification",
-        s1d: "If even 1 byte differs from the official v1.3.1 release, flashing is aborted automatically.",
+        s1d: "If even 1 byte differs from the official v1.3.2 release, flashing is aborted automatically.",
         s2t: "Preserves your NVS seed",
         s2d: "Default mode skips the NVS partition (0x9000), keeping your encrypted vault intact during updates.",
         s3t: "Zero external CDNs",
@@ -340,10 +340,10 @@
         bOled32Desc: "WROOM-32 / Ideaspark I2C OLED · BTC, EVM, SOL, XRP/RLUSD.",
         bOledS3Desc: "DevKit / N16R8 with external OLED · BTC, EVM, SOL, XRP/RLUSD.",
         localSummary: "Advanced mode: flash a local .bin file (self-compiled or downloaded from GitHub)",
-        useOfficial: "Use official v1.3.1",
+        useOfficial: "Use official v1.3.2",
         step2: "2. Connect USB & Flash",
         eraseWarn: "<b>Full factory flash erase (optional, new or second-hand boards only):</b> wipes the entire flash including NVS before installing. Leave <b>unchecked</b> when updating an existing Sivar Cold wallet.",
-        btnFlash: "Connect ESP32 via USB & Flash v1.3.1",
+        btnFlash: "Connect ESP32 via USB & Flash v1.3.2",
         noWebSerial: "Your browser does not support WebSerial. Open this page in Google Chrome, Brave, or Microsoft Edge on desktop (Windows, macOS, or Linux)."
       }
     };
@@ -376,7 +376,7 @@
       const b = BOARDS[selectedBoard];
       const appSeg = b.segments[b.segments.length - 1];
       const box = document.getElementById("expectedHashBox");
-      box.innerHTML = `<span class="lbl">${lang === "en" ? "Expected SHA-256 (App binary · v1.3.1):" : "SHA-256 esperado (App · v1.3.1):"}</span>${appSeg.sha256}`;
+      box.innerHTML = `<span class="lbl">${lang === "en" ? "Expected SHA-256 (App binary · v1.3.2):" : "SHA-256 esperado (App · v1.3.2):"}</span>${appSeg.sha256}`;
     }
 
     function applyLang() {
@@ -531,8 +531,8 @@
         progressLabel.textContent = "100%";
         progressFile.textContent = lang === "en" ? "DONE ✓" : "LISTO ✓";
         appendLog(lang === "en"
-          ? "✓ SUCCESS! Sivar Cold v1.3.1 flashed & verified. You can disconnect USB now."
-          : "✓ ¡ÉXITO! Sivar Cold v1.3.1 flasheado y verificado. Ya puedes desconectar el USB.");
+          ? "✓ SUCCESS! Sivar Cold v1.3.2 flashed & verified. You can disconnect USB now."
+          : "✓ ¡ÉXITO! Sivar Cold v1.3.2 flasheado y verificado. Ya puedes desconectar el USB.");
       } catch (err) {
         appendLog("ERROR: " + (err?.message || err));
       } finally {
