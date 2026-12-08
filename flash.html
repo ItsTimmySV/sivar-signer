@@ -193,7 +193,7 @@
     <div class="section">
       <div class="step-title" data-i18n="step1">1. Elige tu placa ESP32</div>
       <div class="boards" id="boardGrid">
-        <button type="button" class="board-card active" data-board="lilygo">
+        <button type="button" class="board-card" data-board="lilygo">
           <div class="board-name">LilyGO T-Display</div>
           <div class="board-chip">ESP32 · 1.14" IPS Color (UI v2)</div>
           <div class="board-desc" data-i18n="bLilyDesc">Recomendada · Soporta batería LiPo 3.7V + BTC, EVM, SOL, XRP/RLUSD.</div>
@@ -349,7 +349,7 @@
     };
 
     let lang = localStorage.getItem("sivar_lang") === "en" ? "en" : "es";
-    let selectedBoard = "lilygo";
+    let selectedBoard = null;
     let localBinData = null;
     let localBinName = "";
     let localBinHash = "";
@@ -373,10 +373,16 @@
     }
 
     function renderExpectedHash() {
+      const box = document.getElementById("expectedHashBox");
+      if (!selectedBoard) {
+        box.innerHTML = `<span class="lbl">${lang === "en" ? "Select your exact board above to enable flashing." : "Selecciona arriba tu placa exacta para habilitar el botón de flasheo."}</span>—`;
+        if ("serial" in navigator) flashBtn.disabled = !localBinData;
+        return;
+      }
       const b = BOARDS[selectedBoard];
       const appSeg = b.segments[b.segments.length - 1];
-      const box = document.getElementById("expectedHashBox");
       box.innerHTML = `<span class="lbl">${lang === "en" ? "Expected SHA-256 (App binary · v1.3.2):" : "SHA-256 esperado (App · v1.3.2):"}</span>${appSeg.sha256}`;
+      if ("serial" in navigator) flashBtn.disabled = false;
     }
 
     function applyLang() {
@@ -421,6 +427,7 @@
       localBinHash = await sha256Hex(buf);
       info.textContent = `Local: ${f.name} (${buf.length} B) · SHA-256: ${localBinHash}`;
       appendLog(`Local binary loaded: ${f.name} · SHA-256=${localBinHash}`);
+      renderExpectedHash();
     });
 
     document.getElementById("clearLocalBtn").addEventListener("click", () => {
@@ -429,6 +436,7 @@
       localBinHash = "";
       document.getElementById("localBinInput").value = "";
       document.getElementById("localHashInfo").textContent = "";
+      renderExpectedHash();
     });
 
     flashBtn.addEventListener("click", async () => {
@@ -461,7 +469,7 @@
           appendLog(`Downloading & verifying official ${boardCfg.name} binaries...`);
           for (const seg of boardCfg.segments) {
             progressFile.textContent = `SHA-256: ${seg.label}`;
-            const resp = await fetch(seg.path, { cache: "no-store" });
+            const resp = await fetch(`${seg.path}?v=${seg.sha256.slice(0, 12)}`, { cache: "no-store" });
             if (!resp.ok) throw new Error(`HTTP ${resp.status} downloading ${seg.label}`);
             const u8 = new Uint8Array(await resp.arrayBuffer());
             const gotHash = await sha256Hex(u8);
