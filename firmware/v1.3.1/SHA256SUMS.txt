@@ -1,0 +1,10 @@
+f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0  ./boot_app0.bin
+854ef2177ec7968dad9edf77795cc1be631a952aede02c63c1b0d08d416f9bee  ./esp32-oled-ui2/app.bin
+f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29  ./esp32-oled-ui2/bootloader.bin
+aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd  ./esp32-oled-ui2/partitions.bin
+aac366c8cec5dcf355d00c5360520a637e55304aaf6b28f432836e338d2834b8  ./esp32s3-oled-ui2/app.bin
+cc521020f118145ddb9841692442976c0feda6c5969147d51fb64dca8e1e497d  ./esp32s3-oled-ui2/bootloader.bin
+aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd  ./esp32s3-oled-ui2/partitions.bin
+a6f65b4af5cd107260780e67e7643b47500d07601551526ef93152bb7f01e8e4  ./lilygo-tdisplay-ui2/app.bin
+f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29  ./lilygo-tdisplay-ui2/bootloader.bin
+aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd  ./lilygo-tdisplay-ui2/partitions.bin

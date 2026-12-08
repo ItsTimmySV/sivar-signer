@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sivar Cold · Web Flasher Verificado (v1.3.1)</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #05070b;
+      --card: #0c1018;
+      --card2: #080b11;
+      --border: rgba(255,255,255,0.08);
+      --blue: #0052FF;
+      --blue-glow: rgba(0,82,255,0.22);
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top center, rgba(0,82,255,0.14), transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-link, .lang-btn {
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: #cbd5e1; border-radius: 10px; padding: 7px 12px; font-size: 12px;
+      font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .pill-link:hover, .lang-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+    .hero {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 22px; margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+      color: #34d399; font-size: 11px; font-weight: 700; padding: 4px 10px;
+      border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .lead { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .sec-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px; margin-top: 16px;
+    }
+    .sec-item {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; font-size: 12px; color: #cbd5e1;
+    }
+    .sec-item b { display: block; color: #fff; margin-bottom: 2px; font-size: 12.5px; }
+    .section {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px; margin-bottom: 16px;
+    }
+    .step-title {
+      font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--cyan); margin: 0 0 12px;
+    }
+    .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .board-card {
+      background: var(--card2); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 14px; cursor: pointer; text-align: left; color: inherit; transition: 0.15s;
+    }
+    .board-card:hover { border-color: rgba(56,189,248,0.45); }
+    .board-card.active {
+      border-color: var(--blue); background: rgba(0,82,255,0.12);
+      box-shadow: 0 0 0 1px rgba(0,82,255,0.35);
+    }
+    .board-name { font-size: 14px; font-weight: 800; color: #fff; }
+    .board-chip { font-size: 11px; color: var(--cyan); font-family: var(--mono); margin-top: 2px; }
+    .board-desc { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .hash-box {
+      margin-top: 14px; background: #05080f; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-family: var(--mono); font-size: 11px;
+      color: #93c5fd; word-break: break-all;
+    }
+    .hash-box .lbl { color: var(--muted); font-family: var(--sans); font-size: 11px; font-weight: 700; margin-bottom: 4px; display: block; }
+    .opt-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.28);
+      border-radius: 12px; padding: 11px 13px; margin-top: 12px; font-size: 12px; color: #fde68a;
+    }
+    .opt-row input { margin-top: 3px; accent-color: var(--amber); }
+    .primary-btn {
+      width: 100%; border: none; border-radius: 14px; padding: 14px 18px;
+      background: var(--blue); color: #fff; font-size: 15px; font-weight: 800;
+      cursor: pointer; margin-top: 14px; transition: 0.15s;
+    }
+    .primary-btn:hover:not(:disabled) { filter: brightness(1.1); }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .progress-wrap {
+      margin-top: 14px; display: none;
+    }
+    .progress-bar-bg {
+      height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transition: width 0.12s linear;
+    }
+    .progress-meta {
+      display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1;
+      margin-top: 6px; font-family: var(--mono);
+    }
+    .log-box {
+      margin-top: 12px; background: #030509; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; height: 170px; overflow-y: auto;
+      font-family: var(--mono); font-size: 11px; color: #94a3b8; white-space: pre-wrap;
+    }
+    .warn-browser {
+      display: none; background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35);
+      color: #fca5a5; border-radius: 14px; padding: 13px 15px; margin-bottom: 16px; font-size: 13px;
+    }
+    details.local-box {
+      margin-top: 12px; background: var(--card2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px; font-size: 12px; color: var(--muted);
+    }
+    details.local-box summary { cursor: pointer; color: #cbd5e1; font-weight: 700; }
+    .local-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    select, input[type="file"] {
+      background: #05080f; color: #fff; border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 12px;
+    }
+    .footer-note {
+      text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 18px;
+    }
+    .footer-note a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="./icon.svg" alt="Sivar Cold" />
+        <div>
+          <div class="brand-title">Sivar Cold · Web Flasher</div>
+          <div class="brand-sub">Firmware v1.3.1 (UI v2) · Zero-CDN · SHA-256 Verified</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <a class="pill-link" href="./index.html" data-i18n="backSigner">Abrir Signer</a>
+        <a class="pill-link" href="./store.html" data-i18n="storeLink">Tienda</a>
+        <a class="pill-link" href="https://github.com/ItsTimmySV/sivar-cold-wallet/releases/tag/v1.3.1" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" class="lang-btn" id="langBtn">EN</button>
+      </div>
+    </div>
+
+    <div id="browserWarn" class="warn-browser"></div>
+
+    <div class="hero">
+      <div class="badge">✓ 100% Client-Side · esptool-js self-hosted · SHA-256 Guard</div>
+      <h1 data-i18n="heroTitle">Instala o actualiza Sivar Cold en 30 segundos</h1>
+      <p class="lead" data-i18n="heroDesc">
+        Flashea el firmware open-source oficial directamente desde Chrome, Brave o Edge por USB — sin instalar Arduino. Cada archivo se verifica con SHA-256 en tu navegador antes de escribir un solo byte en el ESP32.
+      </p>
+      <div class="sec-grid">
+        <div class="sec-item">
+          <b data-i18n="s1t">Verificación SHA-256 obligatoria</b>
+          <span data-i18n="s1d">Si 1 solo byte no coincide con el Release oficial v1.3.1, el flasheo se bloquea automáticamente.</span>
+        </div>
+        <div class="sec-item">
+          <b data-i18n="s2t">Conserva tu semilla en NVS</b>
+          <span data-i18n="s2d">Por defecto no toca la partición NVS (0x9000), manteniendo intacta tu bóveda cifrada al actualizar.</span>
+        </div>
+        <div class="sec-item">
+          <b data-i18n="s3t">Cero CDNs externos</b>
+          <span data-i18n="s3d">esptool-js y los binarios viven en este mismo repo abierto (auditables en GitHub).</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="step-title" data-i18n="step1">1. Elige tu placa ESP32</div>
+      <div class="boards" id="boardGrid">
+        <button type="button" class="board-card active" data-board="lilygo">
+          <div class="board-name">LilyGO T-Display</div>
+          <div class="board-chip">ESP32 · 1.14" IPS Color (UI v2)</div>
+          <div class="board-desc" data-i18n="bLilyDesc">Recomendada · Soporta batería LiPo 3.7V + BTC, EVM, SOL, XRP/RLUSD.</div>
+        </button>
+        <button type="button" class="board-card" data-board="oled32">
+          <div class="board-name">ESP32 Clásico + OLED</div>
+          <div class="board-chip">ESP32 · 0.96" SSD1306 (UI v2)</div>
+          <div class="board-desc" data-i18n="bOled32Desc">WROOM-32 / Ideaspark OLED I2C · BTC, EVM, SOL, XRP/RLUSD.</div>
+        </button>
+        <button type="button" class="board-card" data-board="oleds3">
+          <div class="board-name">ESP32-S3 + OLED</div>
+          <div class="board-chip">ESP32-S3 · 0.96" SSD1306 (UI v2)</div>
+          <div class="board-desc" data-i18n="bOledS3Desc">DevKit / N16R8 con pantalla OLED externa · BTC, EVM, SOL, XRP/RLUSD.</div>
+        </button>
+      </div>
+
+      <div class="hash-box" id="expectedHashBox"></div>
+
+      <details class="local-box">
+        <summary data-i18n="localSummary">Modo avanzado: flashear un .bin local (compilado por ti o descargado de GitHub)</summary>
+        <div class="local-row">
+          <input type="file" id="localBinInput" accept=".bin" />
+          <select id="localOffsetSelect">
+            <option value="0x10000">App only @ 0x10000 (conserva NVS)</option>
+            <option value="0x0">Merged image @ 0x0 (placa nueva / borra NVS)</option>
+          </select>
+          <button type="button" class="pill-link" id="clearLocalBtn" data-i18n="useOfficial">Usar oficial v1.3.1</button>
+        </div>
+        <div id="localHashInfo" style="margin-top:8px; font-family:var(--mono); font-size:11px; color:#34d399;"></div>
+      </details>
+    </div>
+
+    <div class="section">
+      <div class="step-title" data-i18n="step2">2. Conectar USB y Flashear</div>
+
+      <label class="opt-row">
+        <input type="checkbox" id="eraseAllChk" />
+        <span data-i18n="eraseWarn">
+          <b>Borrado total de fábrica (opcional, solo placas nuevas o usadas):</b> borra toda la flash incluyendo NVS antes de instalar. Déjalo <b>desmarcado</b> si solo estás actualizando tu Sivar Cold actual.
+        </span>
+      </label>
+
+      <button type="button" class="primary-btn" id="flashBtn" data-i18n="btnFlash">
+        Conectar ESP32 por USB y Flashear v1.3.1
+      </button>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+        <div class="progress-meta">
+          <span id="progressLabel">0%</span>
+          <span id="progressFile">—</span>
+        </div>
+      </div>
+
+      <div class="log-box" id="logBox">Listo. Conecta tu placa ESP32 por cable USB de datos y pulsa el botón azul.</div>
+    </div>
+
+    <div class="footer-note">
+      Sivar Cold Wallet · Open-Source MIT ·
+      <a href="https://github.com/ItsTimmySV/sivar-cold-wallet/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> ·
+      <a href="./firmware/v1.3.1/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { ESPLoader, Transport } from "./esptool-bundle.js";
+
+    const BOOT_APP0 = {
+      path: "./firmware/v1.3.1/boot_app0.bin",
+      address: 0xe000,
+      sha256: "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+      label: "boot_app0.bin"
+    };
+
+    const BOARDS = {
+      lilygo: {
+        name: "LilyGO T-Display (UI v2 v1.3.1)",
+        expectedChip: "ESP32",
+        segments: [
+          { path: "./firmware/v1.3.1/lilygo-tdisplay-ui2/bootloader.bin", address: 0x1000, sha256: "f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29", label: "bootloader.bin" },
+          { path: "./firmware/v1.3.1/lilygo-tdisplay-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
+          BOOT_APP0,
+          { path: "./firmware/v1.3.1/lilygo-tdisplay-ui2/app.bin", address: 0x10000, sha256: "a6f65b4af5cd107260780e67e7643b47500d07601551526ef93152bb7f01e8e4", label: "lilygo-app.bin" }
+        ]
+      },
+      oled32: {
+        name: "ESP32 Classic OLED (UI v2 v1.3.1)",
+        expectedChip: "ESP32",
+        segments: [
+          { path: "./firmware/v1.3.1/esp32-oled-ui2/bootloader.bin", address: 0x1000, sha256: "f508dfe30f34c2490ec08caaa96f20dc2853f66a0a92f6fb759b205e82924f29", label: "bootloader.bin" },
+          { path: "./firmware/v1.3.1/esp32-oled-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
+          BOOT_APP0,
+          { path: "./firmware/v1.3.1/esp32-oled-ui2/app.bin", address: 0x10000, sha256: "854ef2177ec7968dad9edf77795cc1be631a952aede02c63c1b0d08d416f9bee", label: "esp32-oled-app.bin" }
+        ]
+      },
+      oleds3: {
+        name: "ESP32-S3 OLED (UI v2 v1.3.1)",
+        expectedChip: "ESP32-S3",
+        segments: [
+          { path: "./firmware/v1.3.1/esp32s3-oled-ui2/bootloader.bin", address: 0x0, sha256: "cc521020f118145ddb9841692442976c0feda6c5969147d51fb64dca8e1e497d", label: "bootloader-s3.bin" },
+          { path: "./firmware/v1.3.1/esp32s3-oled-ui2/partitions.bin", address: 0x8000, sha256: "aaae2888c5a6a348004b5b436f47abb25ae32e72d9003902955a998eda723edd", label: "partitions.bin" },
+          BOOT_APP0,
+          { path: "./firmware/v1.3.1/esp32s3-oled-ui2/app.bin", address: 0x10000, sha256: "aac366c8cec5dcf355d00c5360520a637e55304aaf6b28f432836e338d2834b8", label: "esp32s3-oled-app.bin" }
+        ]
+      }
+    };
+
+    const I18N = {
+      es: {
+        backSigner: "Abrir Signer",
+        storeLink: "Tienda",
+        heroTitle: "Instala o actualiza Sivar Cold en 30 segundos",
+        heroDesc: "Flashea el firmware open-source oficial directamente desde Chrome, Brave o Edge por USB — sin instalar Arduino. Cada archivo se verifica con SHA-256 en tu navegador antes de escribir un solo byte en el ESP32.",
+        s1t: "Verificación SHA-256 obligatoria",
+        s1d: "Si 1 solo byte no coincide con el Release oficial v1.3.1, el flasheo se bloquea automáticamente.",
+        s2t: "Conserva tu semilla en NVS",
+        s2d: "Por defecto no toca la partición NVS (0x9000), manteniendo intacta tu bóveda cifrada al actualizar.",
+        s3t: "Cero CDNs externos",
+        s3d: "esptool-js y los binarios viven en este mismo repo abierto (auditables en GitHub).",
+        step1: "1. Elige tu placa ESP32",
+        bLilyDesc: "Recomendada · Soporta batería LiPo 3.7V + BTC, EVM, SOL, XRP/RLUSD.",
+        bOled32Desc: "WROOM-32 / Ideaspark OLED I2C · BTC, EVM, SOL, XRP/RLUSD.",
+        bOledS3Desc: "DevKit / N16R8 con pantalla OLED externa · BTC, EVM, SOL, XRP/RLUSD.",
+        localSummary: "Modo avanzado: flashear un .bin local (compilado por ti o descargado de GitHub)",
+        useOfficial: "Usar oficial v1.3.1",
+        step2: "2. Conectar USB y Flashear",
+        eraseWarn: "<b>Borrado total de fábrica (opcional, solo placas nuevas o usadas):</b> borra toda la flash incluyendo NVS antes de instalar. Déjalo <b>desmarcado</b> si solo estás actualizando tu Sivar Cold actual.",
+        btnFlash: "Conectar ESP32 por USB y Flashear v1.3.1",
+        noWebSerial: "Tu navegador no soporta WebSerial. Abre esta página en Google Chrome, Brave o Microsoft Edge desde computadora (Windows, macOS o Linux)."
+      },
+      en: {
+        backSigner: "Open Signer",
+        storeLink: "Store",
+        heroTitle: "Install or update Sivar Cold in 30 seconds",
+        heroDesc: "Flash the official open-source firmware directly from Chrome, Brave, or Edge over USB — no Arduino IDE required. Every binary is SHA-256 verified in your browser before a single byte is written to your ESP32.",
+        s1t: "Mandatory SHA-256 verification",
+        s1d: "If even 1 byte differs from the official v1.3.1 release, flashing is aborted automatically.",
+        s2t: "Preserves your NVS seed",
+        s2d: "Default mode skips the NVS partition (0x9000), keeping your encrypted vault intact during updates.",
+        s3t: "Zero external CDNs",
+        s3d: "esptool-js and firmware binaries are self-hosted in this open-source repo for full auditability.",
+        step1: "1. Choose your ESP32 board",
+        bLilyDesc: "Recommended · 3.7V LiPo support + BTC, EVM, SOL, XRP/RLUSD.",
+        bOled32Desc: "WROOM-32 / Ideaspark I2C OLED · BTC, EVM, SOL, XRP/RLUSD.",
+        bOledS3Desc: "DevKit / N16R8 with external OLED · BTC, EVM, SOL, XRP/RLUSD.",
+        localSummary: "Advanced mode: flash a local .bin file (self-compiled or downloaded from GitHub)",
+        useOfficial: "Use official v1.3.1",
+        step2: "2. Connect USB & Flash",
+        eraseWarn: "<b>Full factory flash erase (optional, new or second-hand boards only):</b> wipes the entire flash including NVS before installing. Leave <b>unchecked</b> when updating an existing Sivar Cold wallet.",
+        btnFlash: "Connect ESP32 via USB & Flash v1.3.1",
+        noWebSerial: "Your browser does not support WebSerial. Open this page in Google Chrome, Brave, or Microsoft Edge on desktop (Windows, macOS, or Linux)."
+      }
+    };
+
+    let lang = localStorage.getItem("sivar_lang") === "en" ? "en" : "es";
+    let selectedBoard = "lilygo";
+    let localBinData = null;
+    let localBinName = "";
+    let localBinHash = "";
+
+    const logBox = document.getElementById("logBox");
+    const flashBtn = document.getElementById("flashBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressFile = document.getElementById("progressFile");
+
+    function appendLog(msg) {
+      const t = new Date().toLocaleTimeString([], { hour12: false });
+      logBox.textContent += `\n[${t}] ${msg}`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    async function sha256Hex(u8) {
+      const digest = await crypto.subtle.digest("SHA-256", u8);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function renderExpectedHash() {
+      const b = BOARDS[selectedBoard];
+      const appSeg = b.segments[b.segments.length - 1];
+      const box = document.getElementById("expectedHashBox");
+      box.innerHTML = `<span class="lbl">${lang === "en" ? "Expected SHA-256 (App binary · v1.3.1):" : "SHA-256 esperado (App · v1.3.1):"}</span>${appSeg.sha256}`;
+    }
+
+    function applyLang() {
+      const d = I18N[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("langBtn").textContent = lang === "en" ? "ES" : "EN";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (d[k]) el.innerHTML = d[k];
+      });
+      if (!("serial" in navigator)) {
+        const w = document.getElementById("browserWarn");
+        w.style.display = "block";
+        w.textContent = d.noWebSerial;
+        flashBtn.disabled = true;
+      }
+      renderExpectedHash();
+    }
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "es" : "en";
+      localStorage.setItem("sivar_lang", lang);
+      applyLang();
+    });
+
+    document.querySelectorAll(".board-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".board-card").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedBoard = btn.getAttribute("data-board");
+        renderExpectedHash();
+      });
+    });
+
+    document.getElementById("localBinInput").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      const info = document.getElementById("localHashInfo");
+      if (!f) { localBinData = null; info.textContent = ""; return; }
+      const buf = new Uint8Array(await f.arrayBuffer());
+      localBinData = buf;
+      localBinName = f.name;
+      localBinHash = await sha256Hex(buf);
+      info.textContent = `Local: ${f.name} (${buf.length} B) · SHA-256: ${localBinHash}`;
+      appendLog(`Local binary loaded: ${f.name} · SHA-256=${localBinHash}`);
+    });
+
+    document.getElementById("clearLocalBtn").addEventListener("click", () => {
+      localBinData = null;
+      localBinName = "";
+      localBinHash = "";
+      document.getElementById("localBinInput").value = "";
+      document.getElementById("localHashInfo").textContent = "";
+    });
+
+    flashBtn.addEventListener("click", async () => {
+      if (!("serial" in navigator)) return;
+      const eraseAll = document.getElementById("eraseAllChk").checked;
+      if (eraseAll) {
+        const ok = confirm(lang === "en"
+          ? "WARNING: Full flash erase will permanently wipe any existing wallet on this ESP32. Make sure you have your 12 words + Passphrase backed up. Continue?"
+          : "ATENCIÓN: El borrado total eliminará cualquier billetera guardada en este ESP32. Asegúrate de tener respaldadas tus 12 palabras + Passphrase. ¿Continuar?");
+        if (!ok) return;
+      }
+
+      flashBtn.disabled = true;
+      progressWrap.style.display = "block";
+      progressFill.style.width = "0%";
+      progressLabel.textContent = "0%";
+      logBox.textContent = "";
+
+      let transport = null;
+      try {
+        const fileArray = [];
+        const boardCfg = BOARDS[selectedBoard];
+
+        if (localBinData) {
+          const offset = parseInt(document.getElementById("localOffsetSelect").value, 16);
+          appendLog(`Local mode: ${localBinName} @ 0x${offset.toString(16)}`);
+          appendLog(`SHA-256: ${localBinHash}`);
+          fileArray.push({ data: localBinData, address: offset, label: localBinName });
+        } else {
+          appendLog(`Downloading & verifying official ${boardCfg.name} binaries...`);
+          for (const seg of boardCfg.segments) {
+            progressFile.textContent = `SHA-256: ${seg.label}`;
+            const resp = await fetch(seg.path, { cache: "no-store" });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status} downloading ${seg.label}`);
+            const u8 = new Uint8Array(await resp.arrayBuffer());
+            const gotHash = await sha256Hex(u8);
+            if (gotHash !== seg.sha256) {
+              throw new Error(`SECURITY ABORT: SHA-256 mismatch on ${seg.label}! Expected ${seg.sha256}, got ${gotHash}`);
+            }
+            appendLog(`✓ SHA-256 OK: ${seg.label} (${u8.length} B)`);
+            fileArray.push({ data: u8, address: seg.address, label: seg.label });
+          }
+        }
+
+        appendLog("Requesting USB Serial port...");
+        const port = await navigator.serial.requestPort();
+        transport = new Transport(port, true);
+
+        const terminal = {
+          clean() {},
+          writeLine(l) { if (l && l.trim()) appendLog(l.trim()); },
+          write(s) { /* quiet raw chunks */ }
+        };
+
+        const esploader = new ESPLoader({
+          transport,
+          baudrate: 921600,
+          romBaudrate: 115200,
+          terminal
+        });
+
+        appendLog("Connecting to ESP32 bootloader (hold BOOT if needed)...");
+        const chipName = await esploader.main();
+        appendLog(`Detected chip: ${chipName}`);
+
+        if (!localBinData) {
+          const detectedUpper = String(chipName || "").toUpperCase();
+          const wantS3 = boardCfg.expectedChip === "ESP32-S3";
+          const isS3 = detectedUpper.includes("ESP32-S3");
+          if (wantS3 !== isS3) {
+            throw new Error(`Chip mismatch! Selected ${boardCfg.expectedChip}, but connected ${chipName}. Aborting to protect your board.`);
+          }
+        }
+
+        const totalBytes = fileArray.reduce((s, f) => s + f.data.length, 0);
+        const writtenBefore = [];
+        let acc = 0;
+        for (const f of fileArray) { writtenBefore.push(acc); acc += f.data.length; }
+
+        appendLog(eraseAll ? "Erasing full flash & writing firmware..." : "Writing verified firmware segments (preserving NVS)...");
+        await esploader.writeFlash({
+          fileArray: fileArray.map(f => ({ data: f.data, address: f.address })),
+          flashSize: "keep",
+          flashMode: "keep",
+          flashFreq: "keep",
+          eraseAll,
+          compress: true,
+          reportProgress: (fileIdx, written, total) => {
+            const globalWritten = (writtenBefore[fileIdx] || 0) + written;
+            const pct = Math.min(100, Math.round((globalWritten / totalBytes) * 100));
+            progressFill.style.width = pct + "%";
+            progressLabel.textContent = pct + "%";
+            progressFile.textContent = fileArray[fileIdx]?.label || "";
+          }
+        });
+
+        appendLog("Resetting ESP32...");
+        await esploader.after("hard_reset");
+        progressFill.style.width = "100%";
+        progressLabel.textContent = "100%";
+        progressFile.textContent = lang === "en" ? "DONE ✓" : "LISTO ✓";
+        appendLog(lang === "en"
+          ? "✓ SUCCESS! Sivar Cold v1.3.1 flashed & verified. You can disconnect USB now."
+          : "✓ ¡ÉXITO! Sivar Cold v1.3.1 flasheado y verificado. Ya puedes desconectar el USB.");
+      } catch (err) {
+        appendLog("ERROR: " + (err?.message || err));
+      } finally {
+        if (transport) { try { await transport.disconnect(); } catch (_) {} }
+        flashBtn.disabled = false;
+      }
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>
